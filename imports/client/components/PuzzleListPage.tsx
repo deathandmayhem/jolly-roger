@@ -7,7 +7,7 @@ import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 import {
   buildPuzzleList,
   type PuzzleListSection,
@@ -29,28 +29,14 @@ import usePuzzleListCollapse, {
 } from "../hooks/usePuzzleListCollapse";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
-import HuntNav from "./HuntNav";
 import PuzzleListControls from "./PuzzleListControls";
 import PuzzleSection from "./PuzzleSection";
-import { mediaBreakpointDown } from "./styling/responsive";
 
 const PuzzleListToolbar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 0.5em;
-`;
-
-const HuntNavWrapper = styled.div`
-  display: none;
-  ${mediaBreakpointDown(
-    "sm",
-    css`
-      display: flex;
-      width: 100%;
-      margin-bottom: 8px;
-    `,
-  )}
 `;
 
 const anyCollapsed = (
@@ -239,10 +225,6 @@ const PuzzleListPage = () => {
     <span>{t("common.loading", "loading")}...</span>
   ) : (
     <div>
-      <HuntNavWrapper>
-        <HuntNav />
-      </HuntNavWrapper>
-
       <PuzzleListView huntId={huntId} canUpdate={canUpdate} />
     </div>
   );
