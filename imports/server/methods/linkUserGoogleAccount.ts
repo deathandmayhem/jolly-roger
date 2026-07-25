@@ -16,14 +16,6 @@ const GoogleIdentity = z.object({
 });
 
 defineMethod(linkUserGoogleAccount, {
-  validate(arg) {
-    check(arg, {
-      key: String,
-      secret: String,
-    });
-    return arg;
-  },
-
   async run({ key, secret }) {
     check(this.userId, String);
 
