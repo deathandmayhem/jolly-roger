@@ -1,10 +1,12 @@
 import { promisify } from "node:util";
 import { Accounts } from "meteor/accounts-base";
-import { check, Match } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { assert } from "chai";
+import z from "zod";
 import ChatMessageRevisions from "../../imports/lib/models/ChatMessageRevisions";
-import ChatMessages from "../../imports/lib/models/ChatMessages";
+import ChatMessages, {
+  ChatMessageContent,
+} from "../../imports/lib/models/ChatMessages";
 import chatMessagesForPuzzle from "../../imports/lib/publications/chatMessagesForPuzzle";
 import createFixtureHunt from "../../imports/methods/createFixtureHunt";
 import deleteChatMessage from "../../imports/methods/deleteChatMessage";
@@ -15,15 +17,29 @@ import TypedMethod from "../../imports/methods/TypedMethod";
 import resetDatabase from "../lib/resetDatabase";
 import { USER_EMAIL, USER_PASSWORD } from "./lib";
 
-const createUser = new TypedMethod<
-  { email: string; password: string; hunts?: string[] },
-  string
->("test.methods.chatActions.createUser");
+const createUser = new TypedMethod(
+  "test.methods.chatActions.createUser",
+  z.tuple([
+    z.strictObject({
+      email: z.string(),
+      password: z.string(),
+      hunts: z.string().array().optional(),
+    }),
+  ]),
+  z.string(),
+);
 
-const getRevisions = new TypedMethod<
-  { chatMessageId: string },
-  { _id: string; chatMessage: string; content: any }[]
->("test.methods.chatActions.getRevisions");
+const getRevisions = new TypedMethod(
+  "test.methods.chatActions.getRevisions",
+  z.tuple([z.strictObject({ chatMessageId: z.string() })]),
+  z
+    .object({
+      _id: z.string(),
+      chatMessage: z.string(),
+      content: ChatMessageContent,
+    })
+    .array(),
+);
 
 if (Meteor.isServer) {
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
@@ -32,14 +48,6 @@ if (Meteor.isServer) {
     require("../../imports/lib/models/MeteorUsers").default;
 
   defineMethod(createUser, {
-    validate(arg: unknown) {
-      check(arg, {
-        email: String,
-        password: String,
-        hunts: Match.Optional([String]),
-      });
-      return arg;
-    },
     async run({ email, password, hunts }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");
@@ -53,12 +61,6 @@ if (Meteor.isServer) {
   });
 
   defineMethod(getRevisions, {
-    validate(arg: unknown) {
-      check(arg, {
-        chatMessageId: String,
-      });
-      return arg;
-    },
     async run({ chatMessageId }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");
