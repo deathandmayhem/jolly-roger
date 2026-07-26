@@ -18,4 +18,5 @@ import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
 import "./acceptance/emails";
 import "./acceptance/profiles";
+import "./acceptance/typedMethods";
 import "./acceptance/smoke";
