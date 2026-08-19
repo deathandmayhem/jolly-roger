@@ -65,6 +65,7 @@ import "./removeUserAccountEmail";
 import "./removePuzzleAnswer";
 import "./removePuzzleTag";
 import "./renameTag";
+import "./reportAttention";
 import "./sendChatMessage";
 import "./sendUserVerificationEmail";
 import "./setFeatureFlag";
