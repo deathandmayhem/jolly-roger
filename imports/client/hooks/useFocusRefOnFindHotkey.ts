@@ -1,18 +1,19 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect } from "react";
 
-function useFocusRefOnFindHotkey<T extends HTMLElement | null>(
-  nodeRef: RefObject<T>,
-) {
+function useFocusRefOnFindHotkey(nodeRef: RefObject<HTMLInputElement | null>) {
   const maybeStealCtrlF = useCallback(
     (e: KeyboardEvent) => {
       const isMac = navigator.userAgent.includes("Mac");
       if (e.key === "f" && (isMac ? e.metaKey : e.ctrlKey)) {
-        e.preventDefault();
         const node = nodeRef.current;
-        if (node) {
-          node.focus();
+        // A second press lets the browser's own find through
+        if (!node || document.activeElement === node) {
+          return;
         }
+        e.preventDefault();
+        node.focus();
+        node.select();
       }
     },
     [nodeRef],
