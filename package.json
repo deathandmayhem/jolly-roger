@@ -15,6 +15,7 @@
     "lint:oxlint": "oxlint --tsconfig tsconfig.json --type-aware --deny-warnings --report-unused-disable-directives",
     "lint:css": "stylelint '**/*.scss' '**/*.tsx'",
     "lint:docs": "node tests/check_docs.mts",
+    "lint:versions": "node tests/check_versions.mts",
     "lint:knip": "knip",
     "lint": "meteor types && concurrently npm:lint:*",
     "screenshots": "node scripts/generate_screenshots.mts",
