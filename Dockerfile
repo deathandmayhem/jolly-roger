@@ -5,7 +5,7 @@
 # We use separate stages for running lint and test vs. building the production
 # bundle so that they can run in parallel
 
-FROM ubuntu:22.04 AS buildenv
+FROM ubuntu:26.04 AS buildenv
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV METEOR_ALLOW_SUPERUSER=1
@@ -28,7 +28,7 @@ apt-get install --no-install-recommends -y \
 	git \
 	curl \
 	python3 python3-pip python3-dev python3-setuptools python3-wheel \
-	comerr-dev libkrb5-dev libreadline-dev libhesiod-dev libncurses5-dev autoconf
+	comerr-dev libkrb5-dev libreadline-dev libhesiod-dev libncurses-dev autoconf
 EOF
 
 FROM buildenv AS moiraenv
@@ -46,7 +46,8 @@ set -o pipefail
 # Update config.guess and config.sub to support aarch64 (note that in newer
 # Ubuntu releases, this has moved to /usr/share/autoconf/build-aux)
 cp /usr/share/autoconf/build-aux/config.{guess,sub} .
-./configure --with-krb5 --with-com_err --with-afs --with-hesiod --with-readline --without-zephyr --without-java --prefix=/usr
+# Moira calls functions it never declares, which GCC 14+ rejects by default
+CFLAGS="-g -O2 -fpermissive" ./configure --with-krb5 --with-com_err --with-afs --with-hesiod --with-readline --without-zephyr --without-java --prefix=/usr
 make -j
 make install DESTDIR=/moira/build
 EOF
@@ -134,7 +135,7 @@ EOF
 # Production image
 # (Be careful about creating as few layers as possible)
 
-FROM ubuntu:22.04 AS production
+FROM ubuntu:26.04 AS production
 
 ARG METEOR_GIT_COMMIT_HASH
 ENV METEOR_GIT_COMMIT_HASH=${METEOR_GIT_COMMIT_HASH}
@@ -155,7 +156,7 @@ apt-get update
 apt-get install --no-install-recommends -y apt-transport-https ca-certificates curl gpg
 
 # Install moira dependencies (use the dev packages to avoid pinning to specific sonames)
-apt-get install --no-install-recommends -y comerr-dev libkrb5-dev libreadline-dev libhesiod-dev libncurses5-dev
+apt-get install --no-install-recommends -y comerr-dev libkrb5-dev libreadline-dev libhesiod-dev libncurses-dev
 
 # Add node apt repo
 mkdir -p /etc/apt/keyrings
