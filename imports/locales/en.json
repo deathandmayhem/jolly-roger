@@ -28,6 +28,12 @@
     "viewer_other": "viewers"
   },
   "notification": {
+    "dingwords": {
+      "header_one": "Dingword matches · {{count}} puzzle",
+      "header_other": "Dingword matches · {{count}} puzzles",
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matches"
+    },
     "bookmark": {
       "message_1": "A puzzle you have bookmarked {{describeState}}. The answer is: <puzzleAnswer />",
       "message": "A puzzle you have bookmarked {{describeState}}. The new answer is: <puzzleAnswer />"
