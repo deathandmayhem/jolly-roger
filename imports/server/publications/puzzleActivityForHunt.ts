@@ -34,6 +34,8 @@ class HuntActivityAggregator {
 
   initializing: boolean;
 
+  closed = false;
+
   activitiesByPuzzle: Map<string, ActivityBuckets> = new Map();
 
   documentActivityHandle?: Meteor.LiveQueryHandle;
@@ -182,6 +184,7 @@ class HuntActivityAggregator {
   }
 
   close() {
+    this.closed = true;
     this.documentActivityHandle?.stop();
     this.callActivityHandle?.stop();
     this.chatMessageHandle?.stop();
@@ -295,7 +298,11 @@ definePublication(puzzleActivityForHunt, {
       return [];
     }
 
-    const aggregator = await HuntActivityAggregator.get(huntId);
+    let aggregator = await HuntActivityAggregator.get(huntId);
+    // Its last subscriber may close it while we wait for it to be ready
+    while (aggregator.closed) {
+      aggregator = await HuntActivityAggregator.get(huntId);
+    }
     aggregator.addSubscription(this);
     return undefined;
   },
