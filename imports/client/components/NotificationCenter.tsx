@@ -6,7 +6,7 @@ import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
@@ -48,6 +48,7 @@ import dismissPendingAnnouncement from "../../methods/dismissPendingAnnouncement
 import linkUserDiscordAccount from "../../methods/linkUserDiscordAccount";
 import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
+import partitionChatNotifications from "../chatNotificationGroups";
 import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import { useGuessQueueNotifications } from "../hooks/persisted-state";
@@ -58,11 +59,13 @@ import AnnouncementToast from "./AnnouncementToast";
 import CalendarTime from "./CalendarTime";
 import ChatMessage from "./ChatMessage";
 import CopyToClipboardButton from "./CopyToClipboardButton";
+import DingwordDigest from "./DingwordDigest";
 import { GuessConfidence, GuessDirection } from "./guessDetails";
 import Markdown from "./Markdown";
 import PuzzleAnswer from "./PuzzleAnswer";
 import { MinimumDesktopWidth } from "./PuzzlePage";
 import SpinnerTimer from "./SpinnerTimer";
+import { NavBarHeight } from "./styling/constants";
 
 const desktopQuery = `(min-width: ${MinimumDesktopWidth}px)`;
 
@@ -775,12 +778,25 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
 };
 
 const StyledToastContainer = styled(ToastContainer)`
-  z-index: 1050;
+  /* just below Bootstrap's dropdowns (1000), so an open menu draws over the toasts */
+  z-index: 999;
   display: flex;
   flex-direction: column-reverse;
 
   /* I like these toasts packed a little more efficiently */
   gap: 0.5rem;
+  max-height: calc(
+    100dvh - env(safe-area-inset-top, 0px) - ${NavBarHeight} - 1px
+  );
+  overflow: hidden;
+
+  /* the padding keeps the fade above the toasts unless they overflow */
+  padding: 3rem 1rem 1rem;
+  mask-image: linear-gradient(to bottom, transparent, black 3rem);
+
+  > * {
+    flex-shrink: 0;
+  }
 
   > *:not(:last-child) {
     margin-bottom: 0;
@@ -1056,6 +1072,11 @@ const NotificationCenter = () => {
     );
     return roles;
   }, [chatNotifications]);
+  const { mentions, dingwordGroups } = useMemo(
+    () =>
+      partitionChatNotifications(chatNotifications, selfUserId, rolesForChat),
+    [chatNotifications, selfUserId, rolesForChat],
+  );
 
   const [hideUpdateGoogleScriptMessage, setHideUpdateGoogleScriptMessage] =
     useState(false);
@@ -1196,7 +1217,7 @@ const NotificationCenter = () => {
     );
   });
 
-  chatNotifications.forEach((cn) => {
+  mentions.forEach((cn) => {
     const hunt = hunts.get(cn.hunt);
     const puzzle = puzzles.get(cn.puzzle);
     if (!hunt || !puzzle) return;
@@ -1227,13 +1248,20 @@ const NotificationCenter = () => {
     );
   });
 
+  messages.push(
+    <DingwordDigest
+      key="dingwords"
+      groups={dingwordGroups}
+      hunts={hunts}
+      puzzles={puzzles}
+      displayNames={displayNames}
+    />,
+  );
+
   return (
     <>
       {cookieCheckFrames}
-      <StyledToastContainer
-        position="bottom-end"
-        className="p-3 position-fixed"
-      >
+      <StyledToastContainer position="bottom-end" className="position-fixed">
         {messages}
       </StyledToastContainer>
     </>
