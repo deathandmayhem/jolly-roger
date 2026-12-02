@@ -341,13 +341,13 @@ const AppNavbar = ({
             </DropdownHeader>
             <DropdownItem
               onClick={() => changeLanguage("en")}
-              active={i18n.language === "en"}
+              active={i18n.resolvedLanguage === "en"}
             >
               English
             </DropdownItem>
             <DropdownItem
               onClick={() => changeLanguage("zh")}
-              active={i18n.language === "zh"}
+              active={i18n.resolvedLanguage === "zh"}
             >
               中文
             </DropdownItem>
