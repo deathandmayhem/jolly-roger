@@ -607,6 +607,11 @@ const ProfileMissingMessage = ({ onDismiss }: { onDismiss: () => void }) => {
   );
 };
 
+const StyledChatNotificationBody = styled(Toast.Body)`
+  max-height: 11rem;
+  overflow-y: auto;
+`;
+
 const ChatNotificationMessage = ({
   cn,
   hunt,
@@ -655,7 +660,7 @@ const ChatNotificationMessage = ({
           <CalendarTime date={cn.createdAt} />
         </StyledNotificationTimestamp>
       </Toast.Header>
-      <Toast.Body>
+      <StyledChatNotificationBody>
         <div>
           <ChatMessage
             message={cn.content}
@@ -664,7 +669,7 @@ const ChatNotificationMessage = ({
             roles={roles}
           />
         </div>
-      </Toast.Body>
+      </StyledChatNotificationBody>
     </Toast>
   );
 };
@@ -771,10 +776,18 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
 
 const StyledToastContainer = styled(ToastContainer)`
   z-index: 1050;
+  display: flex;
+  flex-direction: column-reverse;
+
+  /* I like these toasts packed a little more efficiently */
+  gap: 0.5rem;
 
   > *:not(:last-child) {
-    /* I like these toasts packed a little more efficiently */
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .toast {
+    --bs-toast-bg: var(--bs-body-bg);
   }
 `;
 
@@ -1104,6 +1117,9 @@ const NotificationCenter = () => {
   }
 
   // Build a list of uninstantiated messages with their props, then create them
+  //
+  // The first message goes in the bottom corner and the rest stack up above it,
+  // so put the most important messages first.
   const messages = [] as React.JSX.Element[];
 
   if (pendingUpdate && blockReasons.length > 0) {
