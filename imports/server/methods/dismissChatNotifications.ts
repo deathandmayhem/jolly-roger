@@ -1,14 +1,14 @@
 import { check } from "meteor/check";
 import ChatNotifications from "../../lib/models/ChatNotifications";
-import dismissChatNotification from "../../methods/dismissChatNotification";
+import dismissChatNotifications from "../../methods/dismissChatNotifications";
 import defineMethod from "./defineMethod";
 
-defineMethod(dismissChatNotification, {
-  async run({ chatNotificationId }) {
+defineMethod(dismissChatNotifications, {
+  async run({ chatNotificationIds }) {
     check(this.userId, String);
 
     await ChatNotifications.removeAsync({
-      _id: chatNotificationId,
+      _id: { $in: chatNotificationIds },
       user: this.userId,
     });
   },
