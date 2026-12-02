@@ -64,10 +64,13 @@ class HuntActivityAggregator {
     // call record can only ever flip into the speaking: true filter (never out
     // of it), which also arrives as an add.
     this.initializing = true;
-    this.documentActivityPromise = DocumentActivities.find({
-      hunt: this.hunt,
-      ts: { $gte: cutoff },
-    }).observeChangesAsync({
+    this.documentActivityPromise = DocumentActivities.find(
+      {
+        hunt: this.hunt,
+        ts: { $gte: cutoff },
+      },
+      { projection: { puzzle: 1, ts: 1, user: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { puzzle, ts } = fields;
         if (!puzzle || !ts) return;
@@ -83,11 +86,14 @@ class HuntActivityAggregator {
         }
       },
     });
-    this.callActivityPromise = CallActivities.find({
-      hunt: this.hunt,
-      ts: { $gte: cutoff },
-      speaking: true,
-    }).observeChangesAsync({
+    this.callActivityPromise = CallActivities.find(
+      {
+        hunt: this.hunt,
+        ts: { $gte: cutoff },
+        speaking: true,
+      },
+      { projection: { call: 1, ts: 1, user: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { call: puzzle, ts, user } = fields;
         if (!puzzle || !ts || !user) return;
@@ -102,10 +108,13 @@ class HuntActivityAggregator {
         }
       },
     });
-    this.chatMessagePromise = ChatMessages.find({
-      hunt: this.hunt,
-      createdAt: { $gte: cutoff },
-    }).observeChangesAsync({
+    this.chatMessagePromise = ChatMessages.find(
+      {
+        hunt: this.hunt,
+        createdAt: { $gte: cutoff },
+      },
+      { projection: { puzzle: 1, createdAt: 1, sender: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { puzzle, createdAt, sender } = fields;
         if (!puzzle || !createdAt || !sender) return;
