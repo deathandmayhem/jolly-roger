@@ -482,7 +482,10 @@ const GuessQueuePage = () => {
             as="input"
             type="text"
             ref={searchBarRef}
-            placeholder={t("guessQueue.filterBy", "Filter by title or answer")}
+            placeholder={t(
+              "guessQueue.filterBy",
+              "Filter by title, answer, or submitter",
+            )}
             value={searchString}
             onChange={onSearchStringChange}
           />

@@ -508,7 +508,7 @@
       "confidence": "信心指数",
       "confidenceTooltip": "提交者估计该答案正确的可能性"
     },
-    "filterBy": "按标题或答案筛选",
+    "filterBy": "按标题、答案、或提交者筛选",
     "openDiscussionTooltip": "打开 Jolly Roger 讨论区",
     "openPuzzleTooltip": "打开谜题页面",
     "returnToQueue": "返回队列"
