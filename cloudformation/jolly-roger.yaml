@@ -313,7 +313,8 @@ Resources:
               // EC2 returns "x86_64" or "arm64"; Ubuntu/Docker use "amd64" or "arm64"
               const normalized = arch === 'x86_64' ? 'amd64' : arch;
 
-              const ssmPath = `/aws/service/canonical/ubuntu/server/22.04/stable/current/${normalized}/hvm/ebs-gp2/ami-id`;
+              const release = event.ResourceProperties.UbuntuRelease;
+              const ssmPath = `/aws/service/canonical/ubuntu/server/${release}/stable/current/${normalized}/hvm/ebs-gp3/ami-id`;
               const ssm = new SSMClient({ region });
               const param = await ssm.send(new GetParameterCommand({ Name: ssmPath }));
               const amiId = param.Parameter.Value;
@@ -332,6 +333,8 @@ Resources:
       ServiceToken: !GetAtt ArchitectureLookupFunction.Arn
       Region: !Ref "AWS::Region"
       InstanceType: !Ref AppInstanceType
+      # CloudFormation only re-runs the lookup when one of these properties changes
+      UbuntuRelease: "26.04"
 
   VPC:
     Type: AWS::EC2::VPC
@@ -672,8 +675,7 @@ Resources:
                 - containerd.io
                 - htop
                 - moreutils
-                - python3-dev
-                - python3-pip
+                - pipx
                 - certbot
                 - python3-certbot-dns-route53
                 - socat
@@ -974,7 +976,7 @@ Resources:
                 - set -eux
 
                 # Whatever happens, let cloudformation know
-                - pip3 install https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-latest.tar.gz
+                - pipx install --global https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-latest.tar.gz
                 - cleanup() { ret=$?; set +e; cfn-signal -e $ret -r "runcmds complete" --stack=${AWS::StackName} --region=${AWS::Region} --resource=AppAsg; exit $ret; }
                 - trap cleanup EXIT
 
