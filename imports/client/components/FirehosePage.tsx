@@ -16,10 +16,8 @@ import type { ChatMessageType } from "../../lib/models/ChatMessages";
 import ChatMessages from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
-import nodeIsImage from "../../lib/nodeIsImage";
-import nodeIsMention from "../../lib/nodeIsMention";
-import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
+import flattenChatContent from "../flattenChatContent";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useObservedFind from "../hooks/useObservedFind";
@@ -63,19 +61,7 @@ function asFlatString(
   if (!chatMessage.content) {
     return t("chat.deleted", "(message deleted)");
   }
-  const text = chatMessage.content.children
-    .map((child) => {
-      if (nodeIsMention(child)) {
-        return ` @${displayNames.get(child.userId) ?? "???"} `;
-      } else if (nodeIsRoleMention(child)) {
-        return ` @${child.roleId} `;
-      } else if (nodeIsImage(child)) {
-        return t("chat.image", "[image]");
-      } else {
-        return child.text;
-      }
-    })
-    .join(" ");
+  const text = flattenChatContent(chatMessage.content, displayNames, t);
   return chatMessage.edited ? `${text} ${t("chat.edited", "(edited)")}` : text;
 }
 
