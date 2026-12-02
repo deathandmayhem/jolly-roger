@@ -234,14 +234,14 @@ Resources:
     Condition: HaveServing
     Properties:
       Description: Generate the SSH users docker config from the raw input parameter
-      Runtime: nodejs22.x
+      Runtime: nodejs26.x
       Handler: "index.main"
       Role: !GetAtt LambdaExecutionRole.Arn
       Code:
         ZipFile: |
           const response = require('cfn-response');
 
-          exports.main = function (event, context) {
+          exports.main = async function (event, context) {
             const sshUsers = event.ResourceProperties.SshUsers.split(',');
             var output = 'users:\n'
             sshUsers.forEach((sshUser) => {
@@ -251,7 +251,7 @@ Resources:
                 output += `    ssh_import_id: ${parts[1]}\n`
                 output += `    sudo: ALL=(ALL) NOPASSWD:ALL\n`
             });
-            response.send(event, context, response.SUCCESS, { Output: output });
+            await response.send(event, context, response.SUCCESS, { Output: output });
           };
   SshUsersParsing:
     Type: Custom::SshUsersParsing
@@ -265,7 +265,7 @@ Resources:
     Condition: HaveServing
     Properties:
       Description: Look up CPU architecture and AMI ID for the given instance type
-      Runtime: nodejs22.x
+      Runtime: nodejs26.x
       Handler: "index.main"
       Role: !GetAtt LambdaExecutionRole.Arn
       Code:
