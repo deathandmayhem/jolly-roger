@@ -43,7 +43,7 @@ import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncem
 import pendingGuessesForSelf from "../../lib/publications/pendingGuessesForSelf";
 import configureEnsureGoogleScript from "../../methods/configureEnsureGoogleScript";
 import dismissBookmarkNotification from "../../methods/dismissBookmarkNotification";
-import dismissChatNotification from "../../methods/dismissChatNotification";
+import dismissChatNotifications from "../../methods/dismissChatNotifications";
 import dismissPendingAnnouncement from "../../methods/dismissPendingAnnouncement";
 import linkUserDiscordAccount from "../../methods/linkUserDiscordAccount";
 import setGuessState from "../../methods/setGuessState";
@@ -629,7 +629,7 @@ const ChatNotificationMessage = ({
 }) => {
   const id = cn._id;
   const dismiss = useCallback(
-    () => dismissChatNotification.call({ chatNotificationId: id }),
+    () => dismissChatNotifications.call({ chatNotificationIds: [id] }),
     [id],
   );
 
