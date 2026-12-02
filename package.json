@@ -114,7 +114,7 @@
     "knip": "^6.48.0",
     "mocha": "^12.0.3",
     "oxlint": "^1.95.0",
-    "oxlint-tsgolint": "^7.0.2006",
+    "oxlint-tsgolint": "^7.0.2009",
     "playwright": "^1.65.1",
     "postcss-scss": "^4.0.9",
     "postcss-styled-syntax": "^0.7.4",
