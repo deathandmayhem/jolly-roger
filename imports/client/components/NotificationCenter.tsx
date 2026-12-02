@@ -605,6 +605,11 @@ const ProfileMissingMessage = ({ onDismiss }: { onDismiss: () => void }) => {
   );
 };
 
+const StyledChatNotificationBody = styled(Toast.Body)`
+  max-height: 11rem;
+  overflow-y: auto;
+`;
+
 const ChatNotificationMessage = ({
   cn,
   hunt,
@@ -653,7 +658,7 @@ const ChatNotificationMessage = ({
           {calendarTimeFormat(cn.createdAt, t, i18n.language)}
         </StyledNotificationTimestamp>
       </Toast.Header>
-      <Toast.Body>
+      <StyledChatNotificationBody>
         <div>
           <ChatMessage
             message={cn.content}
@@ -662,7 +667,7 @@ const ChatNotificationMessage = ({
             roles={roles}
           />
         </div>
-      </Toast.Body>
+      </StyledChatNotificationBody>
     </Toast>
   );
 };
@@ -773,6 +778,10 @@ const StyledToastContainer = styled(ToastContainer)`
   > *:not(:last-child) {
     /* I like these toasts packed a little more efficiently */
     margin-bottom: 0.5rem;
+  }
+
+  .toast {
+    --bs-toast-bg: var(--bs-body-bg);
   }
 `;
 
@@ -1112,7 +1121,75 @@ const NotificationCenter = () => {
   }
 
   // Build a list of uninstantiated messages with their props, then create them
+  //
+  // The stack grows up from the bottom corner, so when it overflows, earlier
+  // messages run off the top of the screen. Put the most important messages
+  // last.
   const messages = [] as React.JSX.Element[];
+
+  chatNotifications.forEach((cn) => {
+    const hunt = hunts.get(cn.hunt);
+    const puzzle = puzzles.get(cn.puzzle);
+    if (!hunt || !puzzle) return;
+    messages.push(
+      <ChatNotificationMessage
+        key={cn._id}
+        cn={cn}
+        hunt={hunt}
+        puzzle={puzzle}
+        displayNames={displayNames}
+        selfUserId={selfUserId}
+        roles={rolesForChat.get(cn.hunt) ?? []}
+      />,
+    );
+  });
+
+  bookmarkNotifications.forEach((bn) => {
+    const hunt = hunts.get(bn.hunt);
+    const puzzle = puzzles.get(bn.puzzle);
+    if (!hunt || !puzzle) return;
+    messages.push(
+      <BookmarkNotificationMessage
+        key={bn._id}
+        bn={bn}
+        hunt={hunt}
+        puzzle={puzzle}
+      />,
+    );
+  });
+
+  pendingAnnouncements.forEach((pa) => {
+    const announcement = announcements.get(pa.announcement);
+    if (!announcement) return;
+    messages.push(
+      <AnnouncementMessage
+        key={pa._id}
+        id={pa._id}
+        announcement={announcement}
+        createdByDisplayName={displayNames.get(pa.createdBy) ?? "???"}
+      />,
+    );
+  });
+
+  guesses.forEach((g) => {
+    const dismissedAt = dismissedGuesses[g._id];
+    if (dismissedAt && dismissedAt > (g.updatedAt ?? g.createdAt)) return;
+    if (operatorActionsHidden[g.hunt]) return;
+    const hunt = hunts.get(g.hunt);
+    const puzzle = puzzles.get(g.puzzle);
+    if (!hunt || !puzzle) return;
+    if (!hunt.hasGuessQueue) return;
+    messages.push(
+      <GuessMessage
+        key={g._id}
+        guess={g}
+        puzzle={puzzle}
+        hunt={hunt}
+        guesser={displayNames.get(g.createdBy) ?? "???"}
+        onDismiss={dismissGuess}
+      />,
+    );
+  });
 
   if (pendingUpdate && blockReasons.length > 0) {
     messages.push(<ReloadRequiredNotification reasons={blockReasons} />);
@@ -1154,70 +1231,6 @@ const NotificationCenter = () => {
       />,
     );
   }
-
-  guesses.forEach((g) => {
-    const dismissedAt = dismissedGuesses[g._id];
-    if (dismissedAt && dismissedAt > (g.updatedAt ?? g.createdAt)) return;
-    if (operatorActionsHidden[g.hunt]) return;
-    const hunt = hunts.get(g.hunt);
-    const puzzle = puzzles.get(g.puzzle);
-    if (!hunt || !puzzle) return;
-    if (!hunt.hasGuessQueue) return;
-    messages.push(
-      <GuessMessage
-        key={g._id}
-        guess={g}
-        puzzle={puzzle}
-        hunt={hunt}
-        guesser={displayNames.get(g.createdBy) ?? "???"}
-        onDismiss={dismissGuess}
-      />,
-    );
-  });
-
-  pendingAnnouncements.forEach((pa) => {
-    const announcement = announcements.get(pa.announcement);
-    if (!announcement) return;
-    messages.push(
-      <AnnouncementMessage
-        key={pa._id}
-        id={pa._id}
-        announcement={announcement}
-        createdByDisplayName={displayNames.get(pa.createdBy) ?? "???"}
-      />,
-    );
-  });
-
-  chatNotifications.forEach((cn) => {
-    const hunt = hunts.get(cn.hunt);
-    const puzzle = puzzles.get(cn.puzzle);
-    if (!hunt || !puzzle) return;
-    messages.push(
-      <ChatNotificationMessage
-        key={cn._id}
-        cn={cn}
-        hunt={hunt}
-        puzzle={puzzle}
-        displayNames={displayNames}
-        selfUserId={selfUserId}
-        roles={rolesForChat.get(cn.hunt) ?? []}
-      />,
-    );
-  });
-
-  bookmarkNotifications.forEach((bn) => {
-    const hunt = hunts.get(bn.hunt);
-    const puzzle = puzzles.get(bn.puzzle);
-    if (!hunt || !puzzle) return;
-    messages.push(
-      <BookmarkNotificationMessage
-        key={bn._id}
-        bn={bn}
-        hunt={hunt}
-        puzzle={puzzle}
-      />,
-    );
-  });
 
   return (
     <>
