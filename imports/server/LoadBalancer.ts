@@ -173,7 +173,7 @@ export default class LoadBalancer {
     const newListener = function (
       req: IncomingMessage,
       socket: stream.Duplex,
-      head: Buffer,
+      head: Buffer<ArrayBuffer>,
     ) {
       if (!wsHandler.apply(httpServer, [req, socket, head])) {
         oldHttpServerListeners.forEach((oldListener) => {

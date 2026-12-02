@@ -160,7 +160,7 @@ apt-get install --no-install-recommends -y comerr-dev libkrb5-dev libreadline-de
 # Add node apt repo
 mkdir -p /etc/apt/keyrings
 curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
-echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/node.list
+echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_26.x nodistro main" > /etc/apt/sources.list.d/node.list
 apt-get update
 
 apt-get install --no-install-recommends -y awscli nodejs kstart
