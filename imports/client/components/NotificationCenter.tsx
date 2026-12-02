@@ -6,7 +6,7 @@ import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
@@ -49,6 +49,7 @@ import dismissPendingAnnouncement from "../../methods/dismissPendingAnnouncement
 import linkUserDiscordAccount from "../../methods/linkUserDiscordAccount";
 import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
+import partitionChatNotifications from "../chatNotificationGroups";
 import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import { useOperatorActionsHidden } from "../hooks/persisted-state";
@@ -58,11 +59,13 @@ import indexedDisplayNames from "../indexedDisplayNames";
 import AnnouncementToast from "./AnnouncementToast";
 import ChatMessage from "./ChatMessage";
 import CopyToClipboardButton from "./CopyToClipboardButton";
+import DingwordDigest from "./DingwordDigest";
 import { GuessConfidence, GuessDirection } from "./guessDetails";
 import Markdown from "./Markdown";
 import PuzzleAnswer from "./PuzzleAnswer";
 import { MinimumDesktopWidth } from "./PuzzlePage";
 import SpinnerTimer from "./SpinnerTimer";
+import { NavBarHeight } from "./styling/constants";
 
 const desktopQuery = `(min-width: ${MinimumDesktopWidth}px)`;
 
@@ -773,7 +776,20 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
 };
 
 const StyledToastContainer = styled(ToastContainer)`
-  z-index: 1050;
+  /* just below Bootstrap's dropdowns (1000), so an open menu draws over the toasts */
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+
+  /* with a max-height, overflow would otherwise spill off the bottom */
+  justify-content: flex-end;
+  max-height: calc(
+    100dvh - env(safe-area-inset-top, 0px) - ${NavBarHeight} - 1px
+  );
+
+  > * {
+    flex-shrink: 0;
+  }
 
   > *:not(:last-child) {
     /* I like these toasts packed a little more efficiently */
@@ -1060,6 +1076,11 @@ const NotificationCenter = () => {
     );
     return roles;
   }, [chatNotifications]);
+  const { mentions, dingwordGroups } = useMemo(
+    () =>
+      partitionChatNotifications(chatNotifications, selfUserId, rolesForChat),
+    [chatNotifications, selfUserId, rolesForChat],
+  );
 
   const [hideUpdateGoogleScriptMessage, setHideUpdateGoogleScriptMessage] =
     useState(false);
@@ -1125,9 +1146,31 @@ const NotificationCenter = () => {
   // The stack grows up from the bottom corner, so when it overflows, earlier
   // messages run off the top of the screen. Put the most important messages
   // last.
-  const messages = [] as React.JSX.Element[];
+  const messages = [
+    <DingwordDigest
+      key="dingwords"
+      groups={dingwordGroups}
+      hunts={hunts}
+      puzzles={puzzles}
+      displayNames={displayNames}
+    />,
+  ];
 
-  chatNotifications.forEach((cn) => {
+  bookmarkNotifications.forEach((bn) => {
+    const hunt = hunts.get(bn.hunt);
+    const puzzle = puzzles.get(bn.puzzle);
+    if (!hunt || !puzzle) return;
+    messages.push(
+      <BookmarkNotificationMessage
+        key={bn._id}
+        bn={bn}
+        hunt={hunt}
+        puzzle={puzzle}
+      />,
+    );
+  });
+
+  mentions.forEach((cn) => {
     const hunt = hunts.get(cn.hunt);
     const puzzle = puzzles.get(cn.puzzle);
     if (!hunt || !puzzle) return;
@@ -1140,20 +1183,6 @@ const NotificationCenter = () => {
         displayNames={displayNames}
         selfUserId={selfUserId}
         roles={rolesForChat.get(cn.hunt) ?? []}
-      />,
-    );
-  });
-
-  bookmarkNotifications.forEach((bn) => {
-    const hunt = hunts.get(bn.hunt);
-    const puzzle = puzzles.get(bn.puzzle);
-    if (!hunt || !puzzle) return;
-    messages.push(
-      <BookmarkNotificationMessage
-        key={bn._id}
-        bn={bn}
-        hunt={hunt}
-        puzzle={puzzle}
       />,
     );
   });
