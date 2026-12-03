@@ -9,6 +9,7 @@ import {
 } from "../../lib/config/activityTracking";
 import ChatMessages from "../../lib/models/ChatMessages";
 import DocumentActivities from "../../lib/models/DocumentActivities";
+import MeteorUsers from "../../lib/models/MeteorUsers";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import roundedTime from "../../lib/roundedTime";
 import CallActivities from "../models/CallActivities";
@@ -32,6 +33,8 @@ class HuntActivityAggregator {
   hunt: string;
 
   initializing: boolean;
+
+  closed = false;
 
   activitiesByPuzzle: Map<string, ActivityBuckets> = new Map();
 
@@ -63,10 +66,13 @@ class HuntActivityAggregator {
     // call record can only ever flip into the speaking: true filter (never out
     // of it), which also arrives as an add.
     this.initializing = true;
-    this.documentActivityPromise = DocumentActivities.find({
-      hunt: this.hunt,
-      ts: { $gte: cutoff },
-    }).observeChangesAsync({
+    this.documentActivityPromise = DocumentActivities.find(
+      {
+        hunt: this.hunt,
+        ts: { $gte: cutoff },
+      },
+      { projection: { puzzle: 1, ts: 1, user: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { puzzle, ts } = fields;
         if (!puzzle || !ts) return;
@@ -82,11 +88,14 @@ class HuntActivityAggregator {
         }
       },
     });
-    this.callActivityPromise = CallActivities.find({
-      hunt: this.hunt,
-      ts: { $gte: cutoff },
-      speaking: true,
-    }).observeChangesAsync({
+    this.callActivityPromise = CallActivities.find(
+      {
+        hunt: this.hunt,
+        ts: { $gte: cutoff },
+        speaking: true,
+      },
+      { projection: { call: 1, ts: 1, user: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { call: puzzle, ts, user } = fields;
         if (!puzzle || !ts || !user) return;
@@ -101,10 +110,13 @@ class HuntActivityAggregator {
         }
       },
     });
-    this.chatMessagePromise = ChatMessages.find({
-      hunt: this.hunt,
-      createdAt: { $gte: cutoff },
-    }).observeChangesAsync({
+    this.chatMessagePromise = ChatMessages.find(
+      {
+        hunt: this.hunt,
+        createdAt: { $gte: cutoff },
+      },
+      { projection: { puzzle: 1, createdAt: 1, sender: 1 } },
+    ).observeChangesAsync({
       added: (_, fields) => {
         const { puzzle, createdAt, sender } = fields;
         if (!puzzle || !createdAt || !sender) return;
@@ -172,6 +184,7 @@ class HuntActivityAggregator {
   }
 
   close() {
+    this.closed = true;
     this.documentActivityHandle?.stop();
     this.callActivityHandle?.stop();
     this.chatMessageHandle?.stop();
@@ -276,7 +289,20 @@ definePublication(puzzleActivityForHunt, {
   },
 
   async run({ huntId }) {
-    const aggregator = await HuntActivityAggregator.get(huntId);
+    if (!this.userId) {
+      return [];
+    }
+
+    const user = await MeteorUsers.findOneAsync(this.userId);
+    if (!user?.hunts?.includes(huntId)) {
+      return [];
+    }
+
+    let aggregator = await HuntActivityAggregator.get(huntId);
+    // Its last subscriber may close it while we wait for it to be ready
+    while (aggregator.closed) {
+      aggregator = await HuntActivityAggregator.get(huntId);
+    }
     aggregator.addSubscription(this);
     return undefined;
   },
