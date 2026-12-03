@@ -20,6 +20,7 @@ import {
 import relativeTimeFormat from "../../lib/relativeTimeFormat";
 import roundedTime from "../../lib/roundedTime";
 import ActivityBuckets from "../ActivityBuckets";
+import HuntActivityStats from "../HuntActivityStats";
 import RelativeTime from "./RelativeTime";
 import { mediaBreakpointDown } from "./styling/responsive";
 
@@ -118,7 +119,12 @@ const PuzzleActivity = ({
     [finalBucket],
   );
 
-  const { totals, chats, calls, documents, maxTotalCount } = useTracker(() => {
+  const maxTotalCount = useTracker(
+    () => Math.max(1, HuntActivityStats.findOne(huntId)?.maxTotalUsers ?? 0),
+    [huntId],
+  );
+
+  const { totals, chats, calls, documents } = useTracker(() => {
     // Build an array starting from now - ACTIVITY_GRANULARITY * ACTIVITY_BUCKETS to now
     // with ACTIVITY_GRANULARITY intervals.
     const counts = {
@@ -126,17 +132,6 @@ const PuzzleActivity = ({
       chats: [] as number[],
       calls: [] as number[],
       documents: [] as number[],
-      maxTotalCount: Math.max(
-        1,
-        ActivityBuckets.findOne(
-          {
-            hunt: huntId,
-          },
-          {
-            sort: { totalUsers: -1 },
-          },
-        )?.totalUsers ?? 0,
-      ),
     };
 
     for (let i = 0; i < ACTIVITY_SEGMENTS; i++) {
