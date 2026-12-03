@@ -19,12 +19,10 @@ class BugsnagTransport extends Transport {
       error?: unknown;
       [key: string]: any;
     },
-    next: () => void = () => {
-      /* noop */
-    },
+    next: () => void,
   ) {
-    if (!Bugsnag.isStarted()) return;
-    if (!error || !(error instanceof Error)) return;
+    if (!Bugsnag.isStarted()) return next();
+    if (!error || !(error instanceof Error)) return next();
 
     Bugsnag.notify(
       error,
