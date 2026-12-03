@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { check, Match } from "meteor/check";
+import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import {
   DeleteObjectCommand,
@@ -16,17 +16,6 @@ import defineMethod from "./defineMethod";
 const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2MB
 
 defineMethod(uploadCustomAvatar, {
-  validate(arg) {
-    check(arg, {
-      data: Match.Where(
-        (x: unknown): x is Uint8Array => x instanceof Uint8Array,
-      ),
-      mimeType: "image/jpeg",
-    });
-
-    return arg;
-  },
-
   async run({ data, mimeType }) {
     check(this.userId, String);
 

@@ -11,6 +11,7 @@ import "./unit/imports/lib/inferPuzzleTitle";
 import "./unit/imports/lib/permission_stubs";
 import "./unit/imports/lib/puzzle-sort-and-group";
 import "./unit/imports/lib/relativeTimeFormat";
+import "./unit/imports/lib/TypedPublication";
 import "./unit/imports/lib/ValidateShape";
 import "./unit/imports/methods/TypedMethod";
 
@@ -41,4 +42,5 @@ import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
 import "./acceptance/emails";
 import "./acceptance/profiles";
+import "./acceptance/typedMethods";
 import "./acceptance/smoke";
