@@ -6,7 +6,7 @@ import { faFilePen } from "@fortawesome/free-solid-svg-icons/faFilePen";
 import { faPeopleGroup } from "@fortawesome/free-solid-svg-icons/faPeopleGroup";
 import { faPhoneVolume } from "@fortawesome/free-solid-svg-icons/faPhoneVolume";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
@@ -124,7 +124,16 @@ const PuzzleActivity = ({
     [huntId],
   );
 
-  const { totals, chats, calls, documents } = useTracker(() => {
+  const buckets = useTracker(
+    () => ActivityBuckets.find({ hunt: huntId, puzzle: puzzleId }).fetch(),
+    [huntId, puzzleId],
+  );
+
+  const { totals, chats, calls, documents } = useMemo(() => {
+    const bucketsByTime = new Map(
+      buckets.map((bucket) => [bucket.ts.getTime(), bucket]),
+    );
+
     // Build an array starting from now - ACTIVITY_GRANULARITY * ACTIVITY_BUCKETS to now
     // with ACTIVITY_GRANULARITY intervals.
     const counts = {
@@ -135,11 +144,9 @@ const PuzzleActivity = ({
     };
 
     for (let i = 0; i < ACTIVITY_SEGMENTS; i++) {
-      const bucket = ActivityBuckets.findOne({
-        hunt: huntId,
-        puzzle: puzzleId,
-        ts: new Date(finalBucket.getTime() - i * ACTIVITY_GRANULARITY),
-      });
+      const bucket = bucketsByTime.get(
+        finalBucket.getTime() - i * ACTIVITY_GRANULARITY,
+      );
 
       counts.totals.unshift(bucket?.totalUsers ?? 0);
       counts.chats.unshift(bucket?.chatUsers ?? 0);
@@ -169,7 +176,7 @@ const PuzzleActivity = ({
     );
 
     return counts;
-  }, [finalBucket, huntId, puzzleId]);
+  }, [buckets, finalBucket]);
 
   const idPrefix = useId();
 
