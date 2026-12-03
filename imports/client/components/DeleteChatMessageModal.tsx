@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { ChatMessageContentType } from "../../lib/models/ChatMessages";
+import { useBootstrapContainer } from "./BootstrapScopeContext";
 import ChatMessage from "./ChatMessage";
 
 const MessagePreviewContainer = styled.div`
@@ -37,6 +37,7 @@ const DeleteChatMessageModal = ({
   onConfirm,
 }: DeleteChatMessageModalProps) => {
   const { t } = useTranslation();
+  const container = useBootstrapContainer();
 
   const handleConfirm = useCallback(() => {
     onConfirm();
@@ -48,7 +49,7 @@ const DeleteChatMessageModal = ({
   }
 
   const modal = (
-    <Modal show={show} onHide={onHide}>
+    <Modal show={show} onHide={onHide} container={container}>
       <Modal.Header closeButton>
         <Modal.Title>
           {t("chat.deleteModal.title", "Delete Message")}
@@ -83,7 +84,7 @@ const DeleteChatMessageModal = ({
     </Modal>
   );
 
-  return createPortal(modal, document.body);
+  return modal;
 };
 
 export default DeleteChatMessageModal;
