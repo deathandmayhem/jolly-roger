@@ -98,6 +98,7 @@ import useBlockUpdate from "../hooks/useBlockUpdate";
 import type { Action, CallState } from "../hooks/useCallState";
 import useCallState from "../hooks/useCallState";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -199,12 +200,19 @@ export const MinimumDesktopWidth = MinimumSidebarWidth + MinimumDocumentWidth;
 
 const ChatHistoryDiv = styled.div`
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
 
   /* Nothing should overflow the box, but if you nest blockquotes super deep you
      can do horrible things.  We should still avoid horizontal scroll bars,
      since they make the log harder to read at the bottom. */
   overflow-x: hidden;
+`;
+
+const ChatHistoryContent = styled.div`
+  /* Bottom-align short histories */
+  margin-top: auto;
 `;
 
 const PUZZLE_PAGE_PADDING = 8;
@@ -731,7 +739,6 @@ const ChatHistoryMessage = React.memo(
     roles,
     users,
     isEditing,
-    imageOnLoad,
     onEdit,
     onDelete,
     onSaveEdit,
@@ -746,7 +753,6 @@ const ChatHistoryMessage = React.memo(
     roles: string[];
     users: Meteor.User[];
     isEditing?: boolean;
-    imageOnLoad: () => void;
     onEdit?: (message: FilteredChatMessageType) => void;
     onDelete?: (message: FilteredChatMessageType) => void;
     onSaveEdit?: (messageId: string, content: Descendant[]) => void;
@@ -829,7 +835,6 @@ const ChatHistoryMessage = React.memo(
             displayNames={displayNames}
             selfUserId={selfUserId}
             roles={roles}
-            imageOnLoad={imageOnLoad}
             isEdited={message.edited}
           />
         )}
@@ -839,9 +844,7 @@ const ChatHistoryMessage = React.memo(
 );
 
 type ChatHistoryHandle = {
-  saveScrollBottomTarget: () => void;
-  snapToBottom: () => void;
-  scrollToTarget: () => void;
+  scrollToBottom: () => void;
 };
 
 const ChatHistory = React.memo(
@@ -868,123 +871,9 @@ const ChatHistory = React.memo(
       ).fetch();
     }, [puzzleId]);
 
-    const historyRef = useRef<HTMLDivElement>(null);
-    const scrollBottomTarget = useRef(0);
-    const shouldIgnoreNextScrollEvent = useRef(false);
+    const { scrollRef, contentRef, scrollToBottom } = useStickToBottom();
 
-    const saveScrollBottomTarget = useCallback(() => {
-      if (historyRef.current) {
-        const rect = historyRef.current.getClientRects()[0]!;
-        const scrollHeight = historyRef.current.scrollHeight;
-        const scrollTop = historyRef.current.scrollTop;
-        const hiddenHeight = scrollHeight - rect.height;
-        const distanceFromBottom = hiddenHeight - scrollTop;
-        trace("ChatHistory saveScrollBottomTarget", {
-          distanceFromBottom,
-          scrollHeight,
-          scrollTop,
-          rectHeight: rect.height,
-          hiddenHeight,
-        });
-        scrollBottomTarget.current = distanceFromBottom;
-      }
-    }, []);
-
-    const onScrollObserved = useCallback(() => {
-      // When we call scrollToTarget and it actually changes scrollTop, this triggers a scroll event.
-      // If the element's scrollHeight or clientHeight changed after scrollToTarget was called, we'd
-      // mistakenly save an incorrect scrollBottomTarget.  So skip one scroll event when we self-induce
-      // this callback, so we only update the target distance from bottom when the user is actually
-      // scrolling.
-      trace("ChatHistory onScrollObserved", {
-        ignoring: shouldIgnoreNextScrollEvent.current,
-      });
-      if (shouldIgnoreNextScrollEvent.current) {
-        shouldIgnoreNextScrollEvent.current = false;
-      } else {
-        saveScrollBottomTarget();
-      }
-    }, [saveScrollBottomTarget]);
-
-    const scrollToTarget = useCallback(() => {
-      if (historyRef.current) {
-        const rect = historyRef.current.getClientRects()[0]!;
-        const scrollHeight = historyRef.current.scrollHeight;
-        const scrollTop = historyRef.current.scrollTop;
-        const hiddenHeight = scrollHeight - rect.height;
-        // if distanceFromBottom is hiddenHeight - scrollTop, then
-        // our desired scrollTop is hiddenHeight - distanceFromBottom
-        const scrollTopTarget = hiddenHeight - scrollBottomTarget.current;
-        trace("ChatHistory scrollToTarget", {
-          hasRef: true,
-          target: scrollBottomTarget.current,
-          scrollHeight,
-          scrollTop,
-          rectHeight: rect.height,
-          hiddenHeight,
-          alreadyIgnoringNextScrollEvent: shouldIgnoreNextScrollEvent.current,
-        });
-        if (scrollTop !== scrollTopTarget) {
-          shouldIgnoreNextScrollEvent.current = true;
-          historyRef.current.scrollTop = scrollTopTarget;
-        }
-      } else {
-        trace("ChatHistory scrollToTarget", {
-          hasRef: false,
-          target: scrollBottomTarget.current,
-        });
-      }
-    }, []);
-
-    const snapToBottom = useCallback(() => {
-      trace("ChatHistory snapToBottom");
-      scrollBottomTarget.current = 0;
-      scrollToTarget();
-    }, [scrollToTarget]);
-
-    useImperativeHandle(ref, () => ({
-      saveScrollBottomTarget,
-      snapToBottom,
-      scrollToTarget,
-    }));
-
-    useLayoutEffect(() => {
-      // Scroll to end of chat on initial mount.
-      trace("ChatHistory snapToBottom on mount");
-      snapToBottom();
-    }, [snapToBottom]);
-
-    useEffect(() => {
-      // Add resize handler that scrolls to target
-      window.addEventListener("resize", scrollToTarget);
-
-      return () => {
-        window.removeEventListener("resize", scrollToTarget);
-      };
-    }, [scrollToTarget]);
-
-    const scrollChat = useCallback(() => {
-      // Whenever we rerender due to new messages arriving, make our
-      // distance-from-bottom match the previous one, if it's larger than some
-      // small fudge factor.  But if the user has actually scrolled into the backlog,
-      // don't move the backlog while they're reading it -- instead, assume they want
-      // to see the same messages in the same position, and adapt the target bottom
-      // distance instead.
-      trace("ChatHistory useLayoutEffect", {
-        scrollBottomTarget: scrollBottomTarget.current,
-        action: scrollBottomTarget.current > 10 ? "save" : "snap",
-        messageCount: chatMessages.length,
-      });
-      if (scrollBottomTarget.current > 10) {
-        saveScrollBottomTarget();
-      } else {
-        snapToBottom();
-      }
-    }, [chatMessages.length, saveScrollBottomTarget, snapToBottom]);
-
-    useLayoutEffect(() => {
-      scrollChat();
-    }, [scrollChat]);
+    useImperativeHandle(ref, () => ({ scrollToBottom }), [scrollToBottom]);
 
     const roles = useMemo(
       () => listAllRolesForHunt(selfUser, { _id: huntId }),
@@ -1047,7 +936,7 @@ const ChatHistory = React.memo(
 
     trace("ChatHistory render", { messageCount: chatMessages.length });
     return (
-      <ChatHistoryDiv ref={historyRef} onScroll={onScrollObserved}>
+      <ChatHistoryDiv ref={scrollRef}>
         <DeleteChatMessageModal
           show={showDeleteModal}
           messageContent={deleteTargetMessage?.content}
@@ -1057,47 +946,50 @@ const ChatHistory = React.memo(
           onHide={handleHideDeleteModal}
           onConfirm={handleConfirmDelete}
         />
-        {chatMessages.length === 0 ? (
-          <ChatMessageDiv
-            key="no-message"
-            $isSystemMessage={false}
-            $isHighlighted={false}
-            $isEditable={false}
-          >
-            <span>{t("chat.noChatter", "No chatter yet. Say something?")}</span>
-          </ChatMessageDiv>
-        ) : undefined}
-        {chatMessages.map((msg, index, messages) => {
-          // Only suppress sender and timestamp if:
-          // * this is not the first message
-          // * this message was sent by the same person as the previous message
-          // * this message was sent within 60 seconds (60000 milliseconds) of the previous message
-          const lastMessage = index > 0 ? messages[index - 1] : undefined;
-          const suppressSender =
-            !!lastMessage &&
-            lastMessage.sender === msg.sender &&
-            lastMessage.timestamp.getTime() + 60000 > msg.timestamp.getTime();
-          const isHighlighted = messageDingsUser(msg, selfUser);
-          return (
-            <ChatHistoryMessage
-              key={msg._id}
-              message={msg}
-              displayNames={displayNames}
-              isSystemMessage={msg.sender === undefined}
-              isHighlighted={isHighlighted}
-              suppressSender={suppressSender}
-              selfUserId={selfUser._id}
-              roles={roles}
-              users={users}
-              isEditing={editingMessageId === msg._id}
-              imageOnLoad={scrollChat}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onSaveEdit={handleSaveEdit}
-              onCancelEdit={handleCancelEdit}
-            />
-          );
-        })}
+        <ChatHistoryContent ref={contentRef}>
+          {chatMessages.length === 0 ? (
+            <ChatMessageDiv
+              key="no-message"
+              $isSystemMessage={false}
+              $isHighlighted={false}
+              $isEditable={false}
+            >
+              <span>
+                {t("chat.noChatter", "No chatter yet. Say something?")}
+              </span>
+            </ChatMessageDiv>
+          ) : undefined}
+          {chatMessages.map((msg, index, messages) => {
+            // Only suppress sender and timestamp if:
+            // * this is not the first message
+            // * this message was sent by the same person as the previous message
+            // * this message was sent within 60 seconds (60000 milliseconds) of the previous message
+            const lastMessage = index > 0 ? messages[index - 1] : undefined;
+            const suppressSender =
+              !!lastMessage &&
+              lastMessage.sender === msg.sender &&
+              lastMessage.timestamp.getTime() + 60000 > msg.timestamp.getTime();
+            const isHighlighted = messageDingsUser(msg, selfUser);
+            return (
+              <ChatHistoryMessage
+                key={msg._id}
+                message={msg}
+                displayNames={displayNames}
+                isSystemMessage={msg.sender === undefined}
+                isHighlighted={isHighlighted}
+                suppressSender={suppressSender}
+                selfUserId={selfUser._id}
+                roles={roles}
+                users={users}
+                isEditing={editingMessageId === msg._id}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onSaveEdit={handleSaveEdit}
+                onCancelEdit={handleCancelEdit}
+              />
+            );
+          })}
+        </ChatHistoryContent>
       </ChatHistoryDiv>
     );
   },
@@ -1129,13 +1021,11 @@ const initialValue: Descendant[] = [
 
 const ChatInput = React.memo(
   ({
-    onHeightChange,
     onMessageSent,
     puzzleId,
     disabled,
     users,
   }: {
-    onHeightChange: () => void;
     onMessageSent: () => void;
     puzzleId: string;
     disabled: boolean;
@@ -1149,23 +1039,6 @@ const ChatInput = React.memo(
         fancyEditorRef,
       });
 
-    const onHeightChangeCb = useCallback(
-      (newHeight: number) => {
-        if (onHeightChange) {
-          trace("ChatInput onHeightChange", { newHeight });
-          onHeightChange();
-        }
-      },
-      [onHeightChange],
-    );
-
-    const onContentChange = useCallback(
-      (newContent: Descendant[]) => {
-        setContent(newContent);
-        onHeightChangeCb(0);
-      },
-      [onHeightChangeCb],
-    );
     const isContentNonTrivial = useMemo(() => {
       return hasNonTrivialContent(content);
     }, [content]);
@@ -1237,7 +1110,7 @@ const ChatInput = React.memo(
             initialContent={content}
             placeholder={t("chat.chatPrompt", "Chat")}
             users={users}
-            onContentChange={onContentChange}
+            onContentChange={setContent}
             onSubmit={sendContentMessage}
             uploadImageFile={uploadImageFile}
             disabled={disabled}
@@ -1269,10 +1142,6 @@ const ChatInput = React.memo(
   },
 );
 
-interface ChatSectionHandle {
-  scrollHistoryToTarget: () => void;
-}
-
 const ChatSection = React.memo(
   ({
     chatDataLoading,
@@ -1284,7 +1153,6 @@ const ChatSection = React.memo(
     callDispatch,
     joinCall,
     selfUser,
-    ref,
   }: {
     chatDataLoading: boolean;
     disabled: boolean;
@@ -1295,49 +1163,15 @@ const ChatSection = React.memo(
     callDispatch: React.Dispatch<Action>;
     joinCall: () => void;
     selfUser: Meteor.User;
-    ref: React.Ref<ChatSectionHandle>;
   }) => {
     const historyRef = useRef<React.ComponentRef<typeof ChatHistory>>(null);
-    const scrollToTargetRequestRef = useRef(false);
-
-    const scrollHistoryToTarget = useCallback(() => {
-      trace("ChatSection scrollHistoryToTarget", {
-        hasRef: !!historyRef.current,
-        alreadyWantsDeferredScroll: scrollToTargetRequestRef.current,
-      });
-      if (historyRef.current) {
-        historyRef.current.scrollToTarget();
-      } else {
-        // useLayoutEffect runs effects depth-first, which means when this
-        // component is being rendered, the layout effects of our children
-        // will fire while historyRef is null.  So if we get a request to
-        // scroll to target during that time window, save it for later, and
-        // fire it off again in our own useLayoutEffect hook.
-        scrollToTargetRequestRef.current = true;
-      }
-    }, []);
 
     const onMessageSent = useCallback(() => {
       trace("ChatSection onMessageSent", { hasRef: !!historyRef.current });
       if (historyRef.current) {
-        historyRef.current.snapToBottom();
+        historyRef.current.scrollToBottom();
       }
     }, []);
-
-    useImperativeHandle(ref, () => ({
-      scrollHistoryToTarget,
-    }));
-
-    useLayoutEffect(() => {
-      trace("ChatSection useLayoutEffect", {
-        wantDeferredScroll: scrollToTargetRequestRef.current,
-        hasRef: !!historyRef.current,
-      });
-      if (scrollToTargetRequestRef.current && historyRef.current) {
-        scrollToTargetRequestRef.current = false;
-        historyRef.current.scrollToTarget();
-      }
-    });
 
     // We want to have hunt profile data around so we can autocomplete from multiple fields.
     const profilesLoadingFunc = useSubscribe("huntProfiles", huntId);
@@ -1363,7 +1197,6 @@ const ChatSection = React.memo(
           huntId={huntId}
           puzzleId={puzzleId}
           disabled={disabled}
-          onHeightChange={scrollHistoryToTarget}
           callState={callState}
           callDispatch={callDispatch}
           joinCall={joinCall}
@@ -1380,7 +1213,6 @@ const ChatSection = React.memo(
           puzzleId={puzzleId}
           disabled={disabled}
           users={users}
-          onHeightChange={scrollHistoryToTarget}
           onMessageSent={onMessageSent}
         />
       </ChatSectionDiv>
@@ -2520,7 +2352,6 @@ const PuzzleDeletedModal = ({
 
 const PuzzlePage = React.memo(() => {
   const puzzlePageDivRef = useRef<HTMLDivElement | null>(null);
-  const chatSectionRef = useRef<ChatSectionHandle | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState(DefaultSidebarWidth);
   const [isChatMinimized, setIsChatMinimized] = useState(false);
   const [isMetadataMinimized, setIsMetadataMinimized] = useState(false);
@@ -2639,10 +2470,7 @@ const PuzzlePage = React.memo(() => {
 
   const onResize = useCallback(() => {
     setIsDesktop(window.innerWidth >= MinimumDesktopWidth);
-    trace("PuzzlePage onResize", { hasRef: !!chatSectionRef.current });
-    if (chatSectionRef.current) {
-      chatSectionRef.current.scrollHistoryToTarget();
-    }
+    trace("PuzzlePage onResize");
   }, []);
 
   const minimizeChat = useCallback(() => {
@@ -2679,13 +2507,7 @@ const PuzzlePage = React.memo(() => {
       // of 0.
       if (!isChatMinimized) {
         setSidebarWidth(newSize);
-        trace("PuzzlePage onChangeSideBarSize", {
-          hasRef: !!chatSectionRef.current,
-          newSize,
-        });
-        if (chatSectionRef.current) {
-          chatSectionRef.current.scrollHistoryToTarget();
-        }
+        trace("PuzzlePage onChangeSideBarSize", { newSize });
       }
     },
     [isChatMinimized],
@@ -2704,19 +2526,6 @@ const PuzzlePage = React.memo(() => {
     // change so solvers don't miss that it was solved, so use answersCount as a
     // trigger for the effect even though the effect doesn't actually use it.
     [answersCount],
-  );
-
-  useLayoutEffect(
-    () => {
-      trace("PuzzlePage useLayoutEffect", { hasRef: !!chatSectionRef.current });
-      if (chatSectionRef.current) {
-        chatSectionRef.current.scrollHistoryToTarget();
-      }
-    },
-    // Use scrollbarWidth as a trigger for this effect (even though it's not
-    // actually used in the effect) so that when the sidebar width changes, we
-    // scroll to the target
-    [sidebarWidth],
   );
 
   useEffect(() => {
@@ -2780,7 +2589,6 @@ const PuzzlePage = React.memo(() => {
 
   const chat = isChatMinimized ? null : (
     <ChatSection
-      ref={chatSectionRef}
       chatDataLoading={chatDataLoading}
       disabled={activePuzzle.deleted ?? true /* disable while still loading */}
       displayNames={displayNames}
