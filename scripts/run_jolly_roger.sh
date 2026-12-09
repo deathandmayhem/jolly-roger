@@ -20,6 +20,12 @@ if [ -z "${CLUSTER_WORKERS_COUNT+set}" ]; then
     fi
 fi
 
+if [ -z "${METEOR_REACTIVITY_ORDER+set}" ]; then
+    # Meteor's change-stream observers can hang methods on Atlas free and Flex
+    # tiers (meteor/meteor#14872)
+    export METEOR_REACTIVITY_ORDER=oplog,polling
+fi
+
 get_ssm_parameter() { aws ssm get-parameter --name "$1" --query "Parameter.Value" --output text --with-decryption; }
 
 if [ -z "${MONGO_URL}" ]; then
