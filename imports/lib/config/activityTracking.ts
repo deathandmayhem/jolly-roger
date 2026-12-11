@@ -23,3 +23,10 @@ export type PublishedBucket = {
 };
 
 export const ACTIVITY_COLLECTION = "puzzle_activities";
+
+export type PublishedHuntActivityStats = {
+  _id: string;
+  maxTotalUsers: number;
+};
+
+export const HUNT_ACTIVITY_STATS_COLLECTION = "hunt_activity_stats";

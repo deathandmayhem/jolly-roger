@@ -6,6 +6,7 @@ import {
   ACTIVITY_COLLECTION,
   ACTIVITY_GRANULARITY,
   ACTIVITY_SEGMENTS,
+  HUNT_ACTIVITY_STATS_COLLECTION,
 } from "../../lib/config/activityTracking";
 import ChatMessages from "../../lib/models/ChatMessages";
 import DocumentActivities from "../../lib/models/DocumentActivities";
@@ -37,6 +38,8 @@ class HuntActivityAggregator {
   closed = false;
 
   activitiesByPuzzle: Map<string, ActivityBuckets> = new Map();
+
+  maxTotalUsers = 0;
 
   documentActivityHandle?: Meteor.LiveQueryHandle;
 
@@ -146,6 +149,7 @@ class HuntActivityAggregator {
       this.chatMessagePromise,
     ]);
     this.initializing = false;
+    this.updateMaxTotalUsers();
   }
 
   bucketId(puzzle: string, ts: Date) {
@@ -181,6 +185,23 @@ class HuntActivityAggregator {
     } else {
       this.changed(publishedBucket._id, publishedBucket);
     }
+    this.updateMaxTotalUsers();
+  }
+
+  updateMaxTotalUsers() {
+    let maxTotalUsers = 0;
+    this.activitiesByPuzzle.forEach((buckets) => {
+      buckets.forEach((bucket) => {
+        maxTotalUsers = Math.max(maxTotalUsers, bucket.allUsers.size);
+      });
+    });
+    if (maxTotalUsers === this.maxTotalUsers) return;
+    this.maxTotalUsers = maxTotalUsers;
+    this.subscriptions.forEach((sub) =>
+      sub.changed(HUNT_ACTIVITY_STATS_COLLECTION, this.hunt, {
+        maxTotalUsers,
+      }),
+    );
   }
 
   close() {
@@ -249,6 +270,7 @@ class HuntActivityAggregator {
     buckets.delete(time.getTime());
     this.removed(this.bucketId(puzzle, time));
     this.timeouts.delete(this.bucketId(puzzle, time));
+    this.updateMaxTotalUsers();
   }
 
   static async get(hunt: string) {
@@ -269,6 +291,9 @@ class HuntActivityAggregator {
         const publishedBucket = this.buildBucket(puzzle, new Date(ts), bucket);
         sub.added(ACTIVITY_COLLECTION, publishedBucket._id, publishedBucket);
       });
+    });
+    sub.added(HUNT_ACTIVITY_STATS_COLLECTION, this.hunt, {
+      maxTotalUsers: this.maxTotalUsers,
     });
     sub.ready();
 
