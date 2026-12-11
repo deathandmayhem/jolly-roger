@@ -83,7 +83,7 @@
     "zod-to-mongo-schema": "^1.2.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@meteorjs/rspack": "^3.0.0",
     "@rsbuild/plugin-check-syntax": "^2.1.0",
     "@rsdoctor/rspack-plugin": "^1.6.5",
