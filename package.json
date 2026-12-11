@@ -57,7 +57,7 @@
     "logfmt": "^1.4.0",
     "marked": "^18.4.0",
     "mediasoup": "^3.34.1",
-    "mediasoup-client": "^3.26.0",
+    "mediasoup-client": "^3.27.0",
     "meteor-node-stubs": "^1.2.32",
     "mime-types": "^3.0.2",
     "mustache": "^4.2.0",
