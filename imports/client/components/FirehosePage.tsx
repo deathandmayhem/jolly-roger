@@ -2,15 +2,7 @@ import { useTracker } from "meteor/react-meteor-data";
 import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { TFunction } from "i18next";
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useId, useMemo, useRef } from "react";
 import Button from "react-bootstrap/Button";
 import type { FormControlProps } from "react-bootstrap/FormControl";
 import FormControl from "react-bootstrap/FormControl";
@@ -31,6 +23,7 @@ import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -127,11 +120,36 @@ const Message = React.memo(({ msg, displayNames, puzzle }: MessageProps) => {
 const MessagesPane = styled.div`
   overflow-y: scroll;
   flex: 1;
-
-  &.live {
-    border-bottom: 1px solid black;
-  }
 `;
+
+const MessageLog = ({
+  chats,
+  puzzles,
+  displayNames,
+}: {
+  chats: ChatMessageType[];
+  puzzles: Map<string, PuzzleType>;
+  displayNames: Map<string, string>;
+}) => {
+  const { scrollRef, contentRef } = useStickToBottom();
+
+  return (
+    <MessagesPane ref={scrollRef}>
+      <div ref={contentRef}>
+        {chats.map((msg) => {
+          return (
+            <Message
+              key={msg._id}
+              msg={msg}
+              puzzle={puzzles.get(msg.puzzle)}
+              displayNames={displayNames}
+            />
+          );
+        })}
+      </div>
+    </MessagesPane>
+  );
+};
 
 // Could probably move to imports/client/search some day.
 // Still in this file for now since we use asFlatString.
@@ -216,7 +234,6 @@ const FirehosePage = () => {
     [loading, huntId],
   );
 
-  const messagesPaneRef = useRef<HTMLDivElement>(null);
   const searchBarRef = useRef<HTMLInputElement>(null);
 
   useFocusRefOnFindHotkey(searchBarRef);
@@ -271,58 +288,9 @@ const FirehosePage = () => {
     [searchString, puzzles, displayNames, t],
   );
 
-  const [shouldScrollBottom, setShouldScrollBottom] = useState(true);
-
-  const saveShouldScroll = useCallback(() => {
-    const pane = messagesPaneRef.current;
-    if (pane) {
-      const basicallyAtBottom =
-        pane.clientHeight + pane.scrollTop + 5 >= pane.scrollHeight;
-      setShouldScrollBottom(basicallyAtBottom);
-    }
-  }, []);
-
-  const forceScrollBottom = useCallback(() => {
-    const pane = messagesPaneRef.current;
-    if (pane) {
-      pane.scrollTop = pane.scrollHeight;
-    }
-  }, []);
-  const maybeForceScrollBottom = useCallback(() => {
-    if (shouldScrollBottom) {
-      forceScrollBottom();
-    }
-  }, [shouldScrollBottom, forceScrollBottom]);
-
   const chats = useMemo(() => {
     return filteredChats(chatMessages ?? []);
   }, [filteredChats, chatMessages]);
-
-  const onLayoutMaybeChanged = useCallback(() => {
-    // Any time the length of the chat changes, jump to the end if we were already there
-    maybeForceScrollBottom();
-
-    // Any time the contents of the backscroll become shorter than the space
-    // available, stick to the bottom.
-    saveShouldScroll();
-  }, [maybeForceScrollBottom, saveShouldScroll]);
-
-  useEffect(() => {
-    window.addEventListener("resize", onLayoutMaybeChanged);
-
-    return () => {
-      window.removeEventListener("resize", onLayoutMaybeChanged);
-    };
-  }, [onLayoutMaybeChanged]);
-
-  useLayoutEffect(
-    () => {
-      onLayoutMaybeChanged();
-    },
-    // Note: Neither loading nor chats.length are used in the effect, but we want to
-    // run this effect when either of them changes
-    [loading, onLayoutMaybeChanged, chats.length],
-  );
 
   const searchId = useId();
 
@@ -375,22 +343,11 @@ const FirehosePage = () => {
             },
           )}
         </div>
-        <MessagesPane
-          ref={messagesPaneRef}
-          onScroll={saveShouldScroll}
-          className={shouldScrollBottom ? "live" : ""}
-        >
-          {chats.map((msg) => {
-            return (
-              <Message
-                key={msg._id}
-                msg={msg}
-                puzzle={puzzles.get(msg.puzzle)}
-                displayNames={displayNames}
-              />
-            );
-          })}
-        </MessagesPane>
+        <MessageLog
+          chats={chats}
+          puzzles={puzzles}
+          displayNames={displayNames}
+        />
       </FirehosePageLayout>
     </FixedLayout>
   );
