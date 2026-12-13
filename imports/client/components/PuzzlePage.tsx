@@ -47,10 +47,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import type { Descendant } from "slate";
 import styled, { css } from "styled-components";
-import {
-  calendarTimeFormat,
-  shortCalendarTimeFormat,
-} from "../../lib/calendarTimeFormat";
 import { messageDingsUser } from "../../lib/dingwordLogic";
 import { indexedById, sortedBy } from "../../lib/listUtils";
 import Bookmarks from "../../lib/models/Bookmarks";
@@ -104,6 +100,7 @@ import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import { trace } from "../tracing";
 import BookmarkButton from "./BookmarkButton";
+import CalendarTime from "./CalendarTime";
 import ChatMessage from "./ChatMessage";
 import ChatPeople from "./ChatPeople";
 import CopyToClipboardButton from "./CopyToClipboardButton";
@@ -758,8 +755,7 @@ const ChatHistoryMessage = React.memo(
     onSaveEdit?: (messageId: string, content: Descendant[]) => void;
     onCancelEdit?: () => void;
   }) => {
-    const { t, i18n } = useTranslation();
-    const ts = shortCalendarTimeFormat(message.timestamp, t, i18n.language);
+    const { t } = useTranslation();
 
     const senderDisplayName =
       message.sender !== undefined
@@ -813,7 +809,11 @@ const ChatHistoryMessage = React.memo(
             </DeleteIconButton>
           </ChatMessageActions>
         )}
-        {!suppressSender && <ChatMessageTimestamp>{ts}</ChatMessageTimestamp>}
+        {!suppressSender && (
+          <ChatMessageTimestamp>
+            <CalendarTime date={message.timestamp} short />
+          </ChatMessageTimestamp>
+        )}
         {!suppressSender && <strong>{senderDisplayName}</strong>}
         {isDeleted ? (
           <div>
@@ -1701,7 +1701,7 @@ const PuzzleGuessModal = ({
   const [submitError, setSubmitError] = useState("");
   const formRef = useRef<React.ComponentRef<typeof ModalForm>>(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useImperativeHandle(ref, () => ({
     show: () => {
@@ -2011,7 +2011,7 @@ const PuzzleGuessModal = ({
                       </GuessAnswerCell>
                     </GuessTableSmallRow>
                     <GuessTimestampCell>
-                      {calendarTimeFormat(guess.createdAt, t, i18n.language)}
+                      <CalendarTime date={guess.createdAt} />
                     </GuessTimestampCell>
                     <GuessSubmitterCell>
                       <Breakable>

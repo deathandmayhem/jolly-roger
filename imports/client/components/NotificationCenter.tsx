@@ -19,7 +19,6 @@ import ReactTextareaAutosize from "react-textarea-autosize";
 import styled from "styled-components";
 import { useMediaQuery } from "usehooks-ts";
 import Flags from "../../Flags";
-import { calendarTimeFormat } from "../../lib/calendarTimeFormat";
 import isAdmin from "../../lib/isAdmin";
 import { indexedById } from "../../lib/listUtils";
 import type { AnnouncementType } from "../../lib/models/Announcements";
@@ -56,6 +55,7 @@ import { useBlockReasons } from "../hooks/useBlockUpdate";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import AnnouncementToast from "./AnnouncementToast";
+import CalendarTime from "./CalendarTime";
 import ChatMessage from "./ChatMessage";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 import { GuessConfidence, GuessDirection } from "./guessDetails";
@@ -176,7 +176,7 @@ const GuessMessage = React.memo(
 
     const idPrefix = useId();
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
 
     const extLinkTooltip = (
       <Tooltip id={`${idPrefix}-ext-link-tooltip`}>
@@ -283,7 +283,7 @@ const GuessMessage = React.memo(
             />
           </StyledGuessHeader>
           <StyledNotificationTimestamp>
-            {calendarTimeFormat(guess.createdAt, t, i18n.language)}
+            <CalendarTime date={guess.createdAt} />
           </StyledNotificationTimestamp>
           {guess.state !== "pending" && (
             <SpinnerTimer
@@ -628,7 +628,7 @@ const ChatNotificationMessage = ({
 
   const senderDisplayName = displayNames.get(cn.sender) ?? "???";
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   return (
     <Toast onClose={dismiss}>
@@ -650,7 +650,7 @@ const ChatNotificationMessage = ({
           />
         </strong>
         <StyledNotificationTimestamp>
-          {calendarTimeFormat(cn.createdAt, t, i18n.language)}
+          <CalendarTime date={cn.createdAt} />
         </StyledNotificationTimestamp>
       </Toast.Header>
       <Toast.Body>

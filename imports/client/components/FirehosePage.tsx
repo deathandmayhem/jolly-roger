@@ -11,7 +11,6 @@ import InputGroup from "react-bootstrap/InputGroup";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
 import styled from "styled-components";
-import { shortCalendarTimeFormat } from "../../lib/calendarTimeFormat";
 import { indexedById } from "../../lib/listUtils";
 import type { ChatMessageType } from "../../lib/models/ChatMessages";
 import ChatMessages from "../../lib/models/ChatMessages";
@@ -27,6 +26,7 @@ import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import CalendarTime from "./CalendarTime";
 import FixedLayout from "./styling/FixedLayout";
 
 const FirehosePageLayout = styled.div`
@@ -79,8 +79,7 @@ function asFlatString(
 }
 
 const Message = React.memo(({ msg, displayNames, puzzle }: MessageProps) => {
-  const { t, i18n } = useTranslation();
-  const ts = shortCalendarTimeFormat(msg.timestamp, t, i18n.language);
+  const { t } = useTranslation();
   const displayName = msg.sender
     ? (displayNames.get(msg.sender) ?? "???")
     : "jolly-roger";
@@ -89,7 +88,7 @@ const Message = React.memo(({ msg, displayNames, puzzle }: MessageProps) => {
   return (
     <div>
       <span>
-        [{ts}] [
+        [<CalendarTime date={msg.timestamp} short />] [
         {puzzle !== undefined ? (
           <>
             <span>{puzzle.deleted ? "deleted: " : ""}</span>

@@ -16,7 +16,6 @@ import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import styled, { css } from "styled-components";
-import { calendarTimeFormat } from "../../lib/calendarTimeFormat";
 import { indexedById } from "../../lib/listUtils";
 import type { GuessType } from "../../lib/models/Guesses";
 import Guesses from "../../lib/models/Guesses";
@@ -33,6 +32,7 @@ import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import { compileGuessMatcher } from "../search";
+import CalendarTime from "./CalendarTime";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 import GuessState from "./GuessState";
 import {
@@ -257,7 +257,7 @@ const GuessBlock = React.memo(
 
     const idPrefix = useId();
 
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
 
     const puzzleTooltip = (
       <Tooltip id={`${idPrefix}-puzzle-tooltip`}>
@@ -273,7 +273,7 @@ const GuessBlock = React.memo(
       <StyledRow $state={guess.state}>
         <StyledPuzzleTimestampAndSubmitter>
           <StyledPuzzleTimestamp>
-            {calendarTimeFormat(guess.createdAt, t, i18n.language)}
+            <CalendarTime date={guess.createdAt} />
           </StyledPuzzleTimestamp>
           <StyledCell>
             <Breakable>{createdByDisplayName}</Breakable>
