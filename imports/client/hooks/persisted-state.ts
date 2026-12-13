@@ -145,32 +145,6 @@ export const useHuntPuzzleListCollapseGroups = (huntId: string) => {
   ] as const;
 };
 
-export const useHuntPuzzleListCollapseGroup = (
-  huntId: string,
-  tagId: string,
-) => {
-  const [huntPuzzleListCollapseGroups, setHuntPuzzleListCollapseGroups] =
-    useHuntPuzzleListCollapseGroups(huntId);
-  return [
-    huntPuzzleListCollapseGroups[tagId] ?? false,
-    useCallback(
-      (update: SetStateAction<boolean>) => {
-        setHuntPuzzleListCollapseGroups((prevView) => {
-          const newView = {
-            ...prevView,
-            [tagId]:
-              typeof update === "function"
-                ? update(prevView[tagId] ?? false)
-                : update,
-          };
-          return newView;
-        });
-      },
-      [setHuntPuzzleListCollapseGroups, tagId],
-    ),
-  ] as const;
-};
-
 export const useAddPuzzleLastSelectedHuntId = () => {
   return useLocalStorage<string | undefined>(
     "addPuzzleLastSelectedHuntId",

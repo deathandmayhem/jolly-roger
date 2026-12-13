@@ -1,12 +1,11 @@
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
 import type { TagType } from "../../lib/models/Tags";
-import { useHuntPuzzleListCollapseGroup } from "../hooks/persisted-state";
+import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import PuzzleList from "./PuzzleList";
 import Tag from "./Tag";
 
@@ -43,38 +42,19 @@ const MutedSectionLabel = styled(SectionLabel)`
 `;
 
 const PuzzleSection = ({
-  huntId,
   section,
-  searching,
+  collapse,
   bookmarked,
   allTags,
   canUpdate,
 }: {
-  huntId: string;
   section: PuzzleListSection;
-  searching: boolean;
+  collapse: PuzzleListCollapse;
   bookmarked: Set<string>;
   allTags: TagType[];
   canUpdate: boolean;
 }) => {
-  const [persistentCollapsed, setPersistentCollapsed] =
-    useHuntPuzzleListCollapseGroup(huntId, section.key);
-  const [nonPersistentCollapsed, setNonPersistentCollapsed] = useState(false);
-  const lastSearching = useRef(searching);
-  useEffect(() => {
-    if (searching !== lastSearching.current) {
-      lastSearching.current = searching;
-      setNonPersistentCollapsed(false);
-    }
-  }, [searching]);
-  const toggleCollapse = useCallback(() => {
-    if (searching) {
-      setNonPersistentCollapsed((prevCollapsed) => !prevCollapsed);
-    } else {
-      setPersistentCollapsed((prevCollapsed) => !prevCollapsed);
-    }
-  }, [setPersistentCollapsed, searching]);
-  const collapsed = searching ? nonPersistentCollapsed : persistentCollapsed;
+  const collapsed = collapse.isCollapsed(section.key);
 
   const { t } = useTranslation();
 
@@ -90,9 +70,8 @@ const PuzzleSection = ({
       {section.subsections.map((subsection) => (
         <PuzzleSection
           key={subsection.key}
-          huntId={huntId}
           section={subsection}
-          searching={searching}
+          collapse={collapse}
           bookmarked={bookmarked}
           allTags={allTags}
           canUpdate={canUpdate}
@@ -109,7 +88,7 @@ const PuzzleSection = ({
     <PuzzleGroupDiv>
       <PuzzleGroupHeader
         data-group-name={section.kind === "tag" ? section.tag.name : undefined}
-        onClick={toggleCollapse}
+        onClick={() => collapse.toggle(section.key)}
       >
         <FontAwesomeIcon icon={collapsed ? faCaretRight : faCaretDown} />
         {section.kind === "tag" && (

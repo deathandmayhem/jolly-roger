@@ -8,7 +8,10 @@ import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
 import styled, { css } from "styled-components";
-import { buildPuzzleList } from "../../lib/buildPuzzleList";
+import {
+  buildPuzzleList,
+  type PuzzleListSection,
+} from "../../lib/buildPuzzleList";
 import Bookmarks from "../../lib/models/Bookmarks";
 import Hunts from "../../lib/models/Hunts";
 import Puzzles from "../../lib/models/Puzzles";
@@ -17,11 +20,13 @@ import { userMayWritePuzzlesForHunt } from "../../lib/permission_stubs";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import puzzlesForPuzzleList from "../../lib/publications/puzzlesForPuzzleList";
 import {
-  useHuntPuzzleListCollapseGroups,
   useHuntPuzzleListDisplayMode,
   useHuntPuzzleListShowSolved,
   useOperatorActionsHiddenForHunt,
 } from "../hooks/persisted-state";
+import usePuzzleListCollapse, {
+  type PuzzleListCollapse,
+} from "../hooks/usePuzzleListCollapse";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
 import HuntNav from "./HuntNav";
@@ -47,6 +52,16 @@ const HuntNavWrapper = styled.div`
     `,
   )}
 `;
+
+const anyCollapsed = (
+  sections: PuzzleListSection[],
+  collapse: PuzzleListCollapse,
+): boolean =>
+  sections.some(
+    (section) =>
+      collapse.isCollapsed(section.key) ||
+      anyCollapsed(section.subsections, collapse),
+  );
 
 const PuzzleListView = ({
   huntId,
@@ -85,14 +100,7 @@ const PuzzleListView = ({
   const searchString = searchParams.get("q") ?? "";
   const [displayMode, setDisplayMode] = useHuntPuzzleListDisplayMode(huntId);
   const [showSolved, setShowSolved] = useHuntPuzzleListShowSolved(huntId);
-  const [huntPuzzleListCollapseGroups, setHuntPuzzleListCollapseGroups] =
-    useHuntPuzzleListCollapseGroups(huntId);
-  const expandAllGroups = useCallback(() => {
-    setHuntPuzzleListCollapseGroups({});
-  }, [setHuntPuzzleListCollapseGroups]);
-  const canExpandAllGroups =
-    displayMode === "group" &&
-    Object.values(huntPuzzleListCollapseGroups).some(Boolean);
+  const collapse = usePuzzleListCollapse(huntId, searchString !== "");
 
   const setSearchString = useCallback(
     (val: string) => {
@@ -137,6 +145,9 @@ const PuzzleListView = ({
     ],
   );
 
+  const canExpandAllGroups =
+    displayMode === "group" && anyCollapsed(list.sections, collapse);
+
   const { t } = useTranslation();
 
   return (
@@ -170,7 +181,7 @@ const PuzzleListView = ({
                 variant="secondary"
                 size="sm"
                 disabled={!canExpandAllGroups}
-                onClick={expandAllGroups}
+                onClick={collapse.expandAll}
               >
                 <FontAwesomeIcon icon={faCaretDown} />{" "}
                 {t("common.expandAll", "Expand all")}
@@ -191,9 +202,8 @@ const PuzzleListView = ({
         {list.sections.map((section) => (
           <PuzzleSection
             key={section.key}
-            huntId={huntId}
             section={section}
-            searching={searchString !== ""}
+            collapse={collapse}
             bookmarked={bookmarked}
             allTags={allTags}
             canUpdate={canUpdate}
