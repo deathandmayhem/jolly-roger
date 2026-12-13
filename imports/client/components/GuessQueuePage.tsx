@@ -5,7 +5,7 @@ import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSkullCrossbones } from "@fortawesome/free-solid-svg-icons/faSkullCrossbones";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useCallback, useId, useRef } from "react";
+import React, { useCallback, useId, useMemo, useRef } from "react";
 import Button from "react-bootstrap/Button";
 import type { FormControlProps } from "react-bootstrap/FormControl";
 import FormControl from "react-bootstrap/FormControl";
@@ -29,6 +29,7 @@ import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import useObservedFind from "../hooks/useObservedFind";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import { compileGuessMatcher } from "../search";
@@ -373,20 +374,23 @@ const GuessQueuePage = () => {
 
   useBreadcrumb({ title: pageTitle, path: `/hunts/${huntId}/guesses` });
 
-  const guesses = useTracker(
+  const guesses = useObservedFind(
     () =>
       loading
-        ? []
-        : Guesses.find({ hunt: huntId }, { sort: { createdAt: -1 } }).fetch(),
+        ? undefined
+        : Guesses.find({ hunt: huntId }, { sort: { createdAt: -1 } }),
     [huntId, loading],
   );
-  const puzzles = useTracker(
-    () =>
-      loading
-        ? new Map<string, PuzzleType>()
-        : indexedById(Puzzles.find({ hunt: huntId }).fetch()),
+  const allPuzzles = useObservedFind(
+    () => (loading ? undefined : Puzzles.find({ hunt: huntId })),
     [huntId, loading],
   );
+  const puzzles = useMemo(() => {
+    if (!allPuzzles) {
+      return new Map<string, PuzzleType>();
+    }
+    return indexedById(allPuzzles);
+  }, [allPuzzles]);
   const displayNames = useTracker(
     () => (loading ? new Map<string, string>() : indexedDisplayNames()),
     [loading],
@@ -453,7 +457,7 @@ const GuessQueuePage = () => {
 
   const idPrefix = useId();
 
-  if (loading || !hunt) {
+  if (loading || !hunt || !guesses) {
     return <div>{t("common.loading", "loading")}...</div>;
   }
 

@@ -22,6 +22,7 @@ import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import useObservedFind from "../hooks/useObservedFind";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -207,12 +208,8 @@ const FirehosePage = () => {
   const displayNames = useTracker(() => {
     return loading ? new Map<string, string>() : indexedDisplayNames();
   }, [loading]);
-  // TODO: consider using useFind once fixed upstream
-  const allPuzzles = useTracker(
-    () =>
-      loading
-        ? undefined
-        : Puzzles.findAllowingDeleted({ hunt: huntId }).fetch(),
+  const allPuzzles = useObservedFind(
+    () => (loading ? undefined : Puzzles.findAllowingDeleted({ hunt: huntId })),
     [loading, huntId],
   );
   const puzzles = useMemo(() => {
@@ -221,15 +218,11 @@ const FirehosePage = () => {
     }
     return indexedById(allPuzzles);
   }, [allPuzzles]);
-  // TODO: consider using useFind once fixed upstream
-  const chatMessages = useTracker(
+  const chatMessages = useObservedFind(
     () =>
       loading
         ? undefined
-        : ChatMessages.find(
-            { hunt: huntId },
-            { sort: { timestamp: 1 } },
-          ).fetch(),
+        : ChatMessages.find({ hunt: huntId }, { sort: { timestamp: 1 } }),
     [loading, huntId],
   );
 

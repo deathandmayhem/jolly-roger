@@ -61,6 +61,7 @@ import Transports from "../../lib/models/mediasoup/Transports";
 import Puzzles from "../../lib/models/Puzzles";
 import type { ServerType } from "../../lib/models/Servers";
 import Servers from "../../lib/models/Servers";
+import useObservedFind from "../hooks/useObservedFind";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 import Loading from "./Loading";
@@ -412,23 +413,21 @@ const Transport = ({ transport }: { transport: TransportType }) => {
     [transport.transportId],
   );
 
-  // TODO: consider using useFind once fixed upstream
-  const producers = useTracker(
+  const producers = useObservedFind(
     () =>
       ProducerClients.find(
         { transport: transport._id },
         { sort: { createdAt: 1 } },
-      ).fetch(),
+      ),
     [transport._id],
   );
 
-  // TODO: consider using useFind once fixed upstream
-  const consumers = useTracker(
+  const consumers = useObservedFind(
     () =>
       Consumers.find(
         { transportId: transport.transportId },
         { sort: { createdAt: 1 } },
-      ).fetch(),
+      ),
     [transport.transportId],
   );
 
@@ -590,19 +589,13 @@ const Transport = ({ transport }: { transport: TransportType }) => {
 };
 
 const Peer = ({ peer }: { peer: PeerType }) => {
-  // TODO: consider using useFind once fixed upstream
-  const transportRequests = useTracker(
+  const transportRequests = useObservedFind(
     () =>
-      TransportRequests.find(
-        { peer: peer._id },
-        { sort: { createdAt: 1 } },
-      ).fetch(),
+      TransportRequests.find({ peer: peer._id }, { sort: { createdAt: 1 } }),
     [peer._id],
   );
-  // TODO: consider using useFind once fixed upstream
-  const transports = useTracker(
-    () =>
-      Transports.find({ peer: peer._id }, { sort: { createdAt: 1 } }).fetch(),
+  const transports = useObservedFind(
+    () => Transports.find({ peer: peer._id }, { sort: { createdAt: 1 } }),
     [peer._id],
   );
   const producerCount = useTracker(
@@ -780,9 +773,8 @@ const Room = ({ room }: { room: RoomType }) => {
       }
     };
   }, [lastActivity]);
-  // TODO: consider using useFind once fixed upstream
-  const peers = useTracker(
-    () => Peers.find({ call: room.call }, { sort: { createdAt: 1 } }).fetch(),
+  const peers = useObservedFind(
+    () => Peers.find({ call: room.call }, { sort: { createdAt: 1 } }),
     [room.call],
   );
   const tooltipIdPrefix = useId();
@@ -869,9 +861,8 @@ const RoomList = ({ rooms }: { rooms: RoomType[] }) => {
 };
 
 const RoomlessPeers = ({ calls }: { calls: string[] }) => {
-  // TODO: consider using useFind once fixed upstream
-  const peers = useTracker(
-    () => Peers.find({ call: { $nin: calls } }).fetch(),
+  const peers = useObservedFind(
+    () => Peers.find({ call: { $nin: calls } }),
     [calls],
   );
 
@@ -1105,14 +1096,12 @@ const RTCDebugPage = () => {
   const debugInfoLoading = useSubscribe("mediasoup:debug");
   const loading = debugInfoLoading();
 
-  // TODO: consider using useFind once fixed upstream
-  const servers = useTracker(
-    () => Servers.find({}, { sort: { hostname: 1, pid: 1 } }).fetch(),
+  const servers = useObservedFind(
+    () => Servers.find({}, { sort: { hostname: 1, pid: 1 } }),
     [],
   );
-  // TODO: consider using useFind once fixed upstream
-  const rooms = useTracker(
-    () => Rooms.find({}, { sort: { createdAt: 1 } }).fetch(),
+  const rooms = useObservedFind(
+    () => Rooms.find({}, { sort: { createdAt: 1 } }),
     [],
   );
   const callIds = useMemo(() => rooms.map((r) => r.call), [rooms]);

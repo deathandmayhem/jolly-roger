@@ -94,6 +94,7 @@ import useBlockUpdate from "../hooks/useBlockUpdate";
 import type { Action, CallState } from "../hooks/useCallState";
 import useCallState from "../hooks/useCallState";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import useObservedFind from "../hooks/useObservedFind";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -863,13 +864,10 @@ const ChatHistory = React.memo(
     users: Meteor.User[];
     ref: React.Ref<ChatHistoryHandle>;
   }) => {
-    // TODO: consider using useFind once fixed upstream
-    const chatMessages: FilteredChatMessageType[] = useTracker(() => {
-      return ChatMessages.find(
-        { puzzle: puzzleId },
-        { sort: { timestamp: 1 } },
-      ).fetch();
-    }, [puzzleId]);
+    const chatMessages: FilteredChatMessageType[] = useObservedFind(
+      () => ChatMessages.find({ puzzle: puzzleId }, { sort: { timestamp: 1 } }),
+      [puzzleId],
+    );
 
     const { scrollRef, contentRef, scrollToBottom } = useStickToBottom();
 
