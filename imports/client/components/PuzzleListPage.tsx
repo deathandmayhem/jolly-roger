@@ -59,14 +59,14 @@ import RelatedPuzzleGroup, { PuzzleGroupDiv } from "./RelatedPuzzleGroup";
 import RelatedPuzzleList from "./RelatedPuzzleList";
 import { mediaBreakpointDown } from "./styling/responsive";
 
-const ViewControls = styled.div<{ $canAdd?: boolean }>`
+const ViewControls = styled.div<{ $canUpdate?: boolean }>`
   display: grid;
   grid-template-columns: auto auto auto 1fr;
   align-items: end;
   gap: 1em;
   margin-bottom: 1em;
   ${(props) =>
-    props.$canAdd &&
+    props.$canUpdate &&
     mediaBreakpointDown(
       "xs",
       css`
@@ -86,8 +86,8 @@ const ViewControls = styled.div<{ $canAdd?: boolean }>`
   }
 `;
 
-const SearchFormGroup = styled(FormGroup)<{ $canAdd?: boolean }>`
-  grid-column: ${(props) => (props.$canAdd ? 1 : 3)} / -1;
+const SearchFormGroup = styled(FormGroup)<{ $canUpdate?: boolean }>`
+  grid-column: ${(props) => (props.$canUpdate ? 1 : 3)} / -1;
   ${mediaBreakpointDown(
     "sm",
     css`
@@ -96,8 +96,8 @@ const SearchFormGroup = styled(FormGroup)<{ $canAdd?: boolean }>`
   )}
 `;
 
-const SearchFormLabel = styled(FormLabel)<{ $canAdd?: boolean }>`
-  display: ${(props) => (props.$canAdd ? "none" : "inline-block")};
+const SearchFormLabel = styled(FormLabel)<{ $canUpdate?: boolean }>`
+  display: ${(props) => (props.$canUpdate ? "none" : "inline-block")};
   ${mediaBreakpointDown(
     "sm",
     css`
@@ -163,14 +163,10 @@ const HuntNavWrapper = styled.div`
 
 const PuzzleListView = ({
   huntId,
-  canAdd,
   canUpdate,
-  loading,
 }: {
   huntId: string;
-  canAdd: boolean;
   canUpdate: boolean;
-  loading: boolean;
 }) => {
   const allPuzzles = useTracker(
     () => Puzzles.find({ hunt: huntId }).fetch(),
@@ -198,10 +194,10 @@ const PuzzleListView = ({
 
   const deletedPuzzles = useTracker(
     () =>
-      !canUpdate || loading || operatorActionsHidden
+      !canUpdate || operatorActionsHidden
         ? undefined
         : Puzzles.findDeleted({ hunt: huntId }).fetch(),
-    [canUpdate, huntId, loading, operatorActionsHidden],
+    [canUpdate, huntId, operatorActionsHidden],
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -473,7 +469,7 @@ const PuzzleListView = ({
 
   const idPrefix = useId();
 
-  const addPuzzleContent = canAdd && (
+  const addPuzzleContent = canUpdate && (
     <>
       <PuzzleModalForm
         huntId={huntId}
@@ -537,7 +533,7 @@ const PuzzleListView = ({
 
   return (
     <div>
-      <ViewControls $canAdd={canAdd}>
+      <ViewControls $canUpdate={canUpdate}>
         <FormGroup>
           <FormLabel>{t("puzzleList.organizeBy", "Organize by")}</FormLabel>
           <ButtonToolbar>
@@ -596,10 +592,10 @@ const PuzzleListView = ({
         </FormGroup>
         {addPuzzleContent}
         <SearchFormGroup
-          $canAdd={canAdd}
+          $canUpdate={canUpdate}
           controlId={`${idPrefix}-puzzle-search`}
         >
-          <SearchFormLabel $canAdd={canAdd}>
+          <SearchFormLabel $canUpdate={canUpdate}>
             {t("common.search", "Search")}
           </SearchFormLabel>
           <InputGroup>
@@ -635,12 +631,10 @@ const PuzzleListPage = () => {
 
   // Assertion is safe because hunt is already subscribed and checked by HuntApp
   const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
-  const { canAdd, canUpdate } = useTracker(() => {
-    return {
-      canAdd: userMayWritePuzzlesForHunt(Meteor.user(), hunt),
-      canUpdate: userMayWritePuzzlesForHunt(Meteor.user(), hunt),
-    };
-  }, [hunt]);
+  const canUpdate = useTracker(
+    () => userMayWritePuzzlesForHunt(Meteor.user(), hunt),
+    [hunt],
+  );
 
   const puzzlesLoading = useTypedSubscribe(puzzlesForPuzzleList, {
     huntId,
@@ -661,12 +655,7 @@ const PuzzleListPage = () => {
         <HuntNav />
       </HuntNavWrapper>
 
-      <PuzzleListView
-        huntId={huntId}
-        canAdd={canAdd}
-        canUpdate={canUpdate}
-        loading={loading}
-      />
+      <PuzzleListView huntId={huntId} canUpdate={canUpdate} />
     </div>
   );
 };

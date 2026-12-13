@@ -135,7 +135,6 @@ const Puzzle = React.memo(
     allTags,
     canUpdate,
     suppressTags,
-    segmentAnswers,
   }: {
     puzzle: PuzzleType;
     bookmarked: boolean;
@@ -143,7 +142,6 @@ const Puzzle = React.memo(
     allTags: TagType[];
     canUpdate: boolean;
     suppressTags?: string[];
-    segmentAnswers?: boolean;
   }) => {
     const [operatorActionsHidden] = useOperatorActionsHiddenForHunt(
       puzzle.hunt,
@@ -240,9 +238,8 @@ const Puzzle = React.memo(
         <PuzzleAnswer
           key={`${i}-${answer}`}
           answer={answer}
-          respace={segmentAnswers}
-          breakable={!segmentAnswers}
-          indented={!segmentAnswers}
+          breakable
+          indented
         />
       );
     });

@@ -13,7 +13,6 @@ const RelatedPuzzleList = React.memo(
     canUpdate,
     sharedTag,
     suppressedTagIds,
-    segmentAnswers,
   }: {
     relatedPuzzles: PuzzleType[];
     bookmarked: Set<string>;
@@ -21,7 +20,6 @@ const RelatedPuzzleList = React.memo(
     canUpdate: boolean;
     sharedTag: TagType | undefined;
     suppressedTagIds: string[];
-    segmentAnswers?: boolean;
   }) => {
     // Sort the puzzles within each tag group by interestingness.  For instance, metas
     // should probably be at the top of the group, then of the round puzzles, unsolved should
@@ -39,7 +37,6 @@ const RelatedPuzzleList = React.memo(
         allTags={allTags}
         canUpdate={canUpdate}
         suppressTags={suppressedTagIds}
-        segmentAnswers={segmentAnswers}
       />
     );
   },
