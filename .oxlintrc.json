@@ -98,7 +98,10 @@
     // ── React───────────────────────────────────────────────────────────
     "react/button-has-type": "error",
     "react/checked-requires-onchange-or-readonly": "error",
-    "react/exhaustive-deps": ["error", { "additionalHooks": "useTracker" }],
+    "react/exhaustive-deps": [
+      "error",
+      { "additionalHooks": "(useTracker|useObservedFind)" }
+    ],
     "react/jsx-boolean-value": "error",
     "react/jsx-curly-brace-presence": "error",
     "react/jsx-fragments": "error",
