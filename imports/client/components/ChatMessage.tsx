@@ -49,13 +49,7 @@ const StyledCodeBlock = styled.code`
   margin-bottom: 0;
 `;
 
-const ResponsiveImage = ({
-  src,
-  onLoadCB,
-}: {
-  src: string;
-  onLoadCB?: () => void;
-}) => {
+const ResponsiveImage = ({ src }: { src: string }) => {
   const [isLarge, setIsLarge] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -66,8 +60,7 @@ const ResponsiveImage = ({
       const containerWidth = containerRef.current.offsetWidth;
       setIsLarge(imgWidth > containerWidth);
     }
-    onLoadCB?.();
-  }, [onLoadCB]);
+  }, []);
 
   // update on container resize
   useEffect(() => {
@@ -211,14 +204,12 @@ const ChatMessage = ({
   displayNames,
   selfUserId,
   roles,
-  imageOnLoad,
   isEdited,
 }: {
   message: ChatMessageContentType;
   displayNames: Map<string, string>;
   selfUserId: string;
   roles: string[];
-  imageOnLoad?: () => void;
   isEdited?: boolean;
 }) => {
   const { t } = useTranslation();
@@ -238,7 +229,7 @@ const ChatMessage = ({
         </MentionSpan>
       );
     } else if (nodeIsImage(child)) {
-      return <ResponsiveImage key={i} src={child.url} onLoadCB={imageOnLoad} />;
+      return <ResponsiveImage key={i} src={child.url} />;
     } else {
       const tokensList = marked.lexer(child.text);
       return tokensList.map((token, j) => {

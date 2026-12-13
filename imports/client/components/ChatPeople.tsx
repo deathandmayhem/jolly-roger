@@ -5,14 +5,7 @@ import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
 import type { ReactNode } from "react";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
@@ -114,7 +107,6 @@ const ChatPeople = ({
   huntId,
   puzzleId,
   disabled,
-  onHeightChange,
   callState,
   callDispatch,
   joinCall,
@@ -122,7 +114,6 @@ const ChatPeople = ({
   huntId: string;
   puzzleId: string;
   disabled: boolean;
-  onHeightChange: () => void;
   callState: CallState;
   callDispatch: React.Dispatch<Action>;
   joinCall: () => void;
@@ -259,35 +250,6 @@ const ChatPeople = ({
   }, []);
 
   const { muted, deafened } = audioControls;
-
-  useLayoutEffect(() => {
-    trace("ChatPeople useLayoutEffect", {
-      loading,
-      rtcViewers: rtcViewers.length,
-      viewers: viewers.length,
-      callersExpanded,
-      viewersExpanded,
-      callState,
-      voiceActivityRelative,
-    });
-    // Notify parent whenever we might have changed size:
-    // * on viewers or rtcViewers counts change
-    // * on expand/collapse of the callers or viewers
-    // * when joining the audiocall
-    onHeightChange();
-  }, [
-    onHeightChange,
-    loading,
-    rtcViewers.length,
-    viewers.length,
-    callersExpanded,
-    viewersExpanded,
-    callState,
-    voiceActivityRelative,
-    // Note: disabled is unused in the effect, but we want the parent to
-    // re-render when anything might have changed our rendered size
-    disabled,
-  ]);
 
   trace("ChatPeople render", { loading });
 
