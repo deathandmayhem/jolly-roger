@@ -2417,14 +2417,11 @@ const PuzzlePage = React.memo(() => {
     [puzzleDataLoading, chatDataLoading],
   );
 
-  const chatMessages: FilteredChatMessageType[] = useTracker(() => {
-    return chatDataLoading
-      ? []
-      : ChatMessages.find(
-          { puzzle: puzzleId },
-          { sort: { timestamp: 1 } },
-        ).fetch();
-  }, [puzzleId, chatDataLoading]);
+  const chatMessageCount = useTracker(
+    () =>
+      chatDataLoading ? 0 : ChatMessages.find({ puzzle: puzzleId }).count(),
+    [puzzleId, chatDataLoading],
+  );
 
   // Sort by created at so that the "first" document always has consistent meaning
   const document = useTracker(
@@ -2484,9 +2481,9 @@ const PuzzlePage = React.memo(() => {
       // Any time a new chat message comes in, show the chat again.
       setIsChatMinimized(false);
     },
-    // Trigger whenever chatMessages.length changes, even if we don't actually use
+    // Trigger whenever chatMessageCount changes, even if we don't actually use
     // it in the effect, since we want to restore the chat pane whenever a new message comes in.
-    [chatMessages.length],
+    [chatMessageCount],
   );
 
   useEffect(() => {
