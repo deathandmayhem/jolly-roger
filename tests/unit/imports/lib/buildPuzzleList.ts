@@ -119,6 +119,39 @@ describe("buildPuzzleList", function () {
     assert.deepEqual(list.sections, []);
   });
 
+  it("falls back even when an unsolved deleted puzzle matches", function () {
+    const solved = makePuzzle("Solved xylophone", [], { answers: ["ANSWER"] });
+    const deletedUnsolved = makePuzzle("Deleted xylophone", []);
+    const list = build({
+      puzzles: [solved],
+      deletedPuzzles: [deletedUnsolved],
+      matchesSearch: (puzzle) => puzzle.title.includes("xylophone"),
+      showSolved: false,
+    });
+    assert.isTrue(list.fellBackToSolved);
+    assert.deepEqual(sectionKeys(list.sections), ["ungrouped", "deleted"]);
+    assert.deepEqual(puzzleIds(list.sections[0]), [solved._id]);
+    assert.deepEqual(puzzleIds(list.sections[1]), [deletedUnsolved._id]);
+    assert.equal(list.shownCount, 1);
+  });
+
+  it("falls back in the deleted section on its own", function () {
+    const unsolved = makePuzzle("Unsolved", []);
+    const deletedSolved = makePuzzle("Deleted solved xylophone", [], {
+      answers: ["ANSWER"],
+    });
+    const list = build({
+      puzzles: [unsolved],
+      deletedPuzzles: [deletedSolved],
+      matchesSearch: (puzzle) => puzzle.title.includes("xylophone"),
+      showSolved: false,
+    });
+    assert.isFalse(list.fellBackToSolved);
+    assert.deepEqual(sectionKeys(list.sections), ["deleted"]);
+    assert.deepEqual(puzzleIds(list.sections[0]), [deletedSolved._id]);
+    assert.equal(list.shownCount, 0);
+  });
+
   it("orders groups using all puzzles, not just the shown ones", function () {
     const groupA = makeTag("group:a");
     const groupB = makeTag("group:b");
@@ -243,6 +276,7 @@ describe("buildPuzzleList", function () {
     const bookmarkedSolved = makePuzzle("Bookmarked solved match", [], {
       answers: ["ANSWER"],
     });
+    const deletedUnsolved = makePuzzle("Deleted match", []);
     const deletedSolved = makePuzzle("Deleted solved match", [], {
       answers: ["ANSWER"],
     });
@@ -256,7 +290,7 @@ describe("buildPuzzleList", function () {
 
     const list = build({
       ...input,
-      deletedPuzzles: [deletedSolved, deletedNonMatching],
+      deletedPuzzles: [deletedUnsolved, deletedSolved, deletedNonMatching],
     });
     assert.deepEqual(sectionKeys(list.sections), [
       "bookmarked",
@@ -264,7 +298,7 @@ describe("buildPuzzleList", function () {
       "deleted",
     ]);
     assert.deepEqual(puzzleIds(list.sections[0]), [bookmarkedUnsolved._id]);
-    assert.deepEqual(puzzleIds(list.sections[2]), [deletedSolved._id]);
+    assert.deepEqual(puzzleIds(list.sections[2]), [deletedUnsolved._id]);
 
     const withoutDeleted = build({ ...input, deletedPuzzles: undefined });
     assert.deepEqual(sectionKeys(withoutDeleted.sections), [

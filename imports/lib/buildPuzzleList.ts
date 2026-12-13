@@ -35,6 +35,12 @@ export interface PuzzleListContents {
   fellBackToSolved: boolean;
 }
 
+// Items with no expected answer are always shown, since they're generally
+// pinned administrivia.
+function isUnsolved(puzzle: PuzzleType) {
+  return computeSolvedness(puzzle) !== "solved";
+}
+
 function groupSection(
   group: PuzzleGroup,
   shownIds: Set<string>,
@@ -92,15 +98,14 @@ export function buildPuzzleList({
   const filterBySearch = (list: PuzzleType[]) =>
     matchesSearch ? list.filter(matchesSearch) : list;
 
-  const searchMatches = filterBySearch(puzzles);
-  // Items with no expected answer are always shown, since they're generally
-  // pinned administrivia.
-  const unsolvedMatches = showSolved
-    ? searchMatches
-    : searchMatches.filter((puzzle) => computeSolvedness(puzzle) !== "solved");
+  const filterBySolved = (list: PuzzleType[]) => {
+    const unsolved = list.filter(isUnsolved);
+    return showSolved || unsolved.length === 0 ? list : unsolved;
+  };
+
+  const shown = filterBySolved(filterBySearch(puzzles));
   const fellBackToSolved =
-    searchMatches.length > 0 && unsolvedMatches.length === 0;
-  const shown = fellBackToSolved ? searchMatches : unsolvedMatches;
+    !showSolved && shown.length > 0 && !shown.some(isUnsolved);
 
   const sections: PuzzleListSection[] = [
     {
@@ -149,7 +154,7 @@ export function buildPuzzleList({
       kind: "deleted",
       key: "deleted",
       puzzles: sortPuzzlesByRelevanceWithinPuzzleGroup(
-        filterBySearch(deletedPuzzles),
+        filterBySolved(filterBySearch(deletedPuzzles)),
         undefined,
         tagsById,
       ),
