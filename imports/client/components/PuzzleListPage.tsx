@@ -2,26 +2,20 @@ import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
 import styled, { css } from "styled-components";
-import { sortedBy } from "../../lib/listUtils";
+import { buildPuzzleList } from "../../lib/buildPuzzleList";
 import Bookmarks from "../../lib/models/Bookmarks";
 import Hunts from "../../lib/models/Hunts";
-import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import Tags from "../../lib/models/Tags";
 import { userMayWritePuzzlesForHunt } from "../../lib/permission_stubs";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import puzzlesForPuzzleList from "../../lib/publications/puzzlesForPuzzleList";
-import {
-  filteredPuzzleGroups,
-  puzzleGroupsByRelevance,
-} from "../../lib/puzzle-sort-and-group";
-import { computeSolvedness } from "../../lib/solvedness";
 import {
   useHuntPuzzleListCollapseGroups,
   useHuntPuzzleListDisplayMode,
@@ -31,10 +25,8 @@ import {
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
 import HuntNav from "./HuntNav";
-import PuzzleList from "./PuzzleList";
 import PuzzleListControls from "./PuzzleListControls";
-import RelatedPuzzleGroup, { PuzzleGroupDiv } from "./RelatedPuzzleGroup";
-import RelatedPuzzleList from "./RelatedPuzzleList";
+import PuzzleSection from "./PuzzleSection";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const PuzzleListToolbar = styled.div`
@@ -116,207 +108,36 @@ const PuzzleListView = ({
     [searchParams, setSearchParams],
   );
 
-  const puzzlesMatchingSearchString = useCallback(
-    (puzzles: PuzzleType[]): PuzzleType[] => {
-      const searchKeys = searchString.split(" ");
-      if (searchKeys.length === 1 && searchKeys[0] === "") {
-        // No search query, so no need to do fancy search computation
-        return puzzles;
-      } else {
-        const searchKeysWithEmptyKeysRemoved = searchKeys.filter((key) => {
-          return key.length > 0;
-        });
-        const isInteresting = compilePuzzleMatcher(
-          allTags,
-          searchKeysWithEmptyKeysRemoved,
-        );
-        return puzzles.filter(isInteresting);
-      }
-    },
-    [searchString, allTags],
-  );
+  const matchesSearch = useMemo(() => {
+    const searchKeys = searchString.split(" ").filter((key) => key.length > 0);
+    return searchKeys.length > 0
+      ? compilePuzzleMatcher(allTags, searchKeys)
+      : undefined;
+  }, [searchString, allTags]);
 
-  const puzzlesMatchingSolvedFilter = useCallback(
-    (puzzles: PuzzleType[]): PuzzleType[] => {
-      if (showSolved) {
-        return puzzles;
-      } else {
-        return puzzles.filter((puzzle) => {
-          // Items with no expected answer are always shown, since they're
-          // generally pinned administrivia.
-          const solvedness = computeSolvedness(puzzle);
-          return solvedness !== "solved";
-        });
-      }
-    },
-    [showSolved],
-  );
-
-  const { t } = useTranslation();
-
-  const renderList = useCallback(
-    (
-      retainedPuzzles: PuzzleType[],
-      retainedDeletedPuzzles: PuzzleType[] | undefined,
-      solvedOverConstrains: boolean,
-      allPuzzlesCount: number,
-    ) => {
-      const maybeMatchWarning = solvedOverConstrains && (
-        <Alert variant="info">
-          {t(
-            "puzzleList.maybeMatchWarning",
-            "No matches found in unsolved puzzles; showing matches from solved puzzles",
-          )}
-        </Alert>
-      );
-      const retainedIds = new Set(retainedPuzzles.map((puzzle) => puzzle._id));
-      const filterMessage = t(
-        "puzzleList.filteredPuzzleCountMessage",
-        "Showing {{retainedCount}} of {{allPuzzlesCount}} items",
-        {
-          retainedCount: retainedPuzzles.length,
-          allPuzzlesCount: allPuzzlesCount,
-        },
-      );
-
-      const bookmarkedPuzzles = retainedPuzzles.filter((puzzle) =>
-        bookmarked.has(puzzle._id),
-      );
-
-      let listComponent;
-      let listControls;
-      switch (displayMode) {
-        case "group": {
-          // We group and sort first, and only filter afterward, to avoid losing the
-          // relative group structure as a result of removing some puzzles from
-          // consideration.
-          const unfilteredGroups = puzzleGroupsByRelevance(allPuzzles, allTags);
-          const puzzleGroups = filteredPuzzleGroups(
-            unfilteredGroups,
-            retainedIds,
-          );
-          listComponent = puzzleGroups.map((g) => {
-            const suppressedTagIds = [];
-            if (g.sharedTag) {
-              suppressedTagIds.push(g.sharedTag._id);
-            }
-            return (
-              <RelatedPuzzleGroup
-                key={g.sharedTag ? g.sharedTag._id : "ungrouped"}
-                huntId={huntId}
-                group={g}
-                noSharedTagLabel={`(${t("puzzleList.noGroupSpecified", "no group specified")})`}
-                bookmarked={bookmarked}
-                allTags={allTags}
-                includeCount={false}
-                canUpdate={canUpdate}
-                suppressedTagIds={suppressedTagIds}
-                trackPersistentExpand={searchString === ""}
-              />
-            );
-          });
-          listControls = (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={!canExpandAllGroups}
-              onClick={expandAllGroups}
-            >
-              <FontAwesomeIcon icon={faCaretDown} />{" "}
-              {t("common.expandAll", "Expand all")}
-            </Button>
-          );
-          break;
-        }
-        case "unlock": {
-          const puzzlesByUnlock = sortedBy(allPuzzles, (p) => {
-            return p.createdAt;
-          });
-          const retainedPuzzlesByUnlock = puzzlesByUnlock.filter((p) =>
-            retainedIds.has(p._id),
-          );
-          listComponent = (
-            <PuzzleList
-              puzzles={retainedPuzzlesByUnlock}
-              bookmarked={bookmarked}
-              allTags={allTags}
-              canUpdate={canUpdate}
-            />
-          );
-          listControls = null;
-          break;
-        }
-        // no default
-      }
-      return (
-        <div>
-          {maybeMatchWarning}
-          <PuzzleListToolbar>
-            <div>{listControls}</div>
-            <div>{filterMessage}</div>
-          </PuzzleListToolbar>
-          {bookmarkedPuzzles.length > 0 && (
-            <PuzzleGroupDiv>
-              <div>{t("puzzleList.bookmarked", "Bookmarked")}</div>
-              <RelatedPuzzleList
-                key="bookmarked"
-                relatedPuzzles={bookmarkedPuzzles}
-                sharedTag={undefined}
-                bookmarked={bookmarked}
-                allTags={allTags}
-                canUpdate={canUpdate}
-                suppressedTagIds={[]}
-              />
-            </PuzzleGroupDiv>
-          )}
-          {listComponent}
-          {retainedDeletedPuzzles && retainedDeletedPuzzles.length > 0 && (
-            <RelatedPuzzleGroup
-              key="deleted"
-              huntId={huntId}
-              group={{ puzzles: retainedDeletedPuzzles, subgroups: [] }}
-              noSharedTagLabel={t(
-                "puzzleList.deletedPuzzlesGroup",
-                "Deleted puzzles (operator only)",
-              )}
-              bookmarked={bookmarked}
-              allTags={allTags}
-              includeCount={false}
-              canUpdate={canUpdate}
-              suppressedTagIds={[]}
-              trackPersistentExpand={searchString === ""}
-            />
-          )}
-        </div>
-      );
-    },
+  const list = useMemo(
+    () =>
+      buildPuzzleList({
+        puzzles: allPuzzles,
+        deletedPuzzles,
+        tags: allTags,
+        bookmarked,
+        matchesSearch,
+        displayMode,
+        showSolved,
+      }),
     [
-      huntId,
-      displayMode,
       allPuzzles,
+      deletedPuzzles,
       allTags,
-      canUpdate,
-      searchString,
-      canExpandAllGroups,
-      expandAllGroups,
       bookmarked,
-      t,
+      matchesSearch,
+      displayMode,
+      showSolved,
     ],
   );
 
-  const matchingSearch = puzzlesMatchingSearchString(allPuzzles);
-  const matchingSearchAndSolved = puzzlesMatchingSolvedFilter(matchingSearch);
-  // Normally, we'll just show matchingSearchAndSolved, but if that produces
-  // no results, and there *is* a solved puzzle that is not being displayed due
-  // to the solved filter, then show that and a note that we're showing solved
-  // puzzles because no unsolved puzzles matched.
-  const solvedOverConstrains =
-    matchingSearch.length > 0 && matchingSearchAndSolved.length === 0;
-  const retainedPuzzles = solvedOverConstrains
-    ? matchingSearch
-    : matchingSearchAndSolved;
-  const retainedDeletedPuzzles =
-    deletedPuzzles && puzzlesMatchingSearchString(deletedPuzzles);
+  const { t } = useTranslation();
 
   return (
     <div>
@@ -333,12 +154,52 @@ const PuzzleListView = ({
         searchString={searchString}
         onSearchStringChange={setSearchString}
       />
-      {renderList(
-        retainedPuzzles,
-        retainedDeletedPuzzles,
-        solvedOverConstrains,
-        allPuzzles.length,
-      )}
+      <div>
+        {list.fellBackToSolved && (
+          <Alert variant="info">
+            {t(
+              "puzzleList.maybeMatchWarning",
+              "No matches found in unsolved puzzles; showing matches from solved puzzles",
+            )}
+          </Alert>
+        )}
+        <PuzzleListToolbar>
+          <div>
+            {displayMode === "group" && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!canExpandAllGroups}
+                onClick={expandAllGroups}
+              >
+                <FontAwesomeIcon icon={faCaretDown} />{" "}
+                {t("common.expandAll", "Expand all")}
+              </Button>
+            )}
+          </div>
+          <div>
+            {t(
+              "puzzleList.filteredPuzzleCountMessage",
+              "Showing {{retainedCount}} of {{allPuzzlesCount}} items",
+              {
+                retainedCount: list.shownCount,
+                allPuzzlesCount: list.totalCount,
+              },
+            )}
+          </div>
+        </PuzzleListToolbar>
+        {list.sections.map((section) => (
+          <PuzzleSection
+            key={section.key}
+            huntId={huntId}
+            section={section}
+            searching={searchString !== ""}
+            bookmarked={bookmarked}
+            allTags={allTags}
+            canUpdate={canUpdate}
+          />
+        ))}
+      </div>
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { startupHooksComplete } from "../imports/server/runIfLatestBuild";
 
 chai.use(chaiAsPromised);
 
+import "./unit/imports/lib/buildPuzzleList";
 import "./unit/imports/lib/calendarTimeFormat";
 import "./unit/imports/lib/inferPuzzleTitle";
 import "./unit/imports/lib/permission_stubs";

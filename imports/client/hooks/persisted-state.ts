@@ -42,7 +42,7 @@ export const useOperatorActionsHiddenForHunt = (huntId: string) => {
 export type PuzzleListState = {
   displayMode: "group" | "unlock";
   showSolved: boolean;
-  collapseGroups: Record<string /* tag ID */, boolean>;
+  collapseGroups: Record<string /* section key */, boolean>;
 };
 
 const defaultPuzzleListState = () => {
@@ -128,7 +128,7 @@ export const useHuntPuzzleListCollapseGroups = (huntId: string) => {
   return [
     huntPuzzleListView.collapseGroups,
     useCallback(
-      (update: SetStateAction<Record<string /* tag ID */, boolean>>) => {
+      (update: SetStateAction<Record<string /* section key */, boolean>>) => {
         setHuntPuzzleListView((prevView) => {
           const newView = {
             ...prevView,

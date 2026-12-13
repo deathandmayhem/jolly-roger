@@ -2,7 +2,6 @@ import { assert } from "chai";
 import type { PuzzleType } from "../../../../imports/lib/models/Puzzles";
 import type { TagType } from "../../../../imports/lib/models/Tags";
 import {
-  filteredPuzzleGroups,
   puzzleGroupsByRelevance,
   puzzleInterestingness,
 } from "../../../../imports/lib/puzzle-sort-and-group";
@@ -390,41 +389,5 @@ describe("puzzleGroupsByRelevance", function () {
         },
       ]);
     });
-  });
-});
-
-describe("filteredPuzzleGroups", function () {
-  it("removes empty groups", function () {
-    const puzA = makePuzzle("A", ["group:a"]);
-    const puzB = makePuzzle("B", ["group:b"]);
-    const groups = puzzleGroupsByRelevance([puzA, puzB], allTags);
-    const filtered = filteredPuzzleGroups(groups, new Set([puzA._id]));
-    assert.deepEqual(filtered, [
-      {
-        sharedTag: allTagsByName.get("group:a"),
-        puzzles: [puzA],
-        subgroups: [],
-      },
-    ]);
-  });
-
-  it("preserves intermediate group structure when filtering", function () {
-    const puzA = makePuzzle("A", ["group:outer"]);
-    const puzB = makePuzzle("B", ["group:outer", "group:inner"]);
-    const groups = puzzleGroupsByRelevance([puzA, puzB], allTags);
-    const filtered = filteredPuzzleGroups(groups, new Set([puzB._id]));
-    assert.deepEqual(filtered, [
-      {
-        sharedTag: allTagsByName.get("group:outer"),
-        puzzles: [],
-        subgroups: [
-          {
-            sharedTag: allTagsByName.get("group:inner"),
-            puzzles: [puzB],
-            subgroups: [],
-          },
-        ],
-      },
-    ]);
   });
 });
