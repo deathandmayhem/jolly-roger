@@ -206,45 +206,6 @@ function dedupedGroup(g: InternalPuzzleGroup): PuzzleGroup {
   };
 }
 
-function filteredPuzzleGroup(
-  group: PuzzleGroup,
-  retainedPuzzleIds: Set<string>,
-): PuzzleGroup | undefined {
-  const retainedSubgroups = group.subgroups
-    .map((subgroup) => {
-      return filteredPuzzleGroup(subgroup, retainedPuzzleIds);
-    })
-    .filter((x) => x !== undefined);
-
-  const retainedPuzzles = group.puzzles.filter((puzzle) => {
-    return retainedPuzzleIds.has(puzzle._id);
-  });
-
-  // If there are no remaining child puzzles nor any nonempty subgroups, then
-  // this group is empty, and we should drop it.
-  if (retainedPuzzles.length === 0 && retainedSubgroups.length === 0) {
-    return undefined;
-  }
-
-  // Otherwise, propagate what's left.
-  return {
-    sharedTag: group.sharedTag,
-    puzzles: retainedPuzzles,
-    subgroups: retainedSubgroups,
-  };
-}
-
-function filteredPuzzleGroups(
-  groups: PuzzleGroup[],
-  retainedPuzzleIds: Set<string>,
-): PuzzleGroup[] {
-  return groups
-    .map((group) => {
-      return filteredPuzzleGroup(group, retainedPuzzleIds);
-    })
-    .filter((x) => x !== undefined);
-}
-
 function puzzleGroupsByRelevance(
   allPuzzles: PuzzleType[],
   allTags: TagType[],
@@ -417,7 +378,6 @@ function sortPuzzlesByRelevanceWithinPuzzleGroup(
 }
 
 export {
-  filteredPuzzleGroups,
   type PuzzleGroup,
   puzzleGroupsByRelevance,
   puzzleInterestingness,

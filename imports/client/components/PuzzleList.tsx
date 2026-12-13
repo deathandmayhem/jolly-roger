@@ -10,7 +10,6 @@ const PuzzleList = React.memo(
     allTags,
     canUpdate,
     suppressTags,
-    segmentAnswers,
   }: {
     // The puzzles to show in this list
     puzzles: PuzzleType[];
@@ -19,7 +18,6 @@ const PuzzleList = React.memo(
     allTags: TagType[];
     canUpdate: boolean;
     suppressTags?: string[];
-    segmentAnswers?: boolean;
   }) => {
     // This component just renders the puzzles provided, in order.
     // Adjusting order based on tags, tag groups, etc. is to be done at
@@ -35,7 +33,6 @@ const PuzzleList = React.memo(
               allTags={allTags}
               canUpdate={canUpdate}
               suppressTags={suppressTags}
-              segmentAnswers={segmentAnswers}
             />
           );
         })}
