@@ -23,4 +23,5 @@ export default new TypedMethod(
     }),
   ]),
   z.void(),
+  { warnOnUnload: false, breadcrumbs: false },
 );
