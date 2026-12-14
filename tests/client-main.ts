@@ -12,6 +12,7 @@ import "./unit/imports/client/components/InsertImage";
 import "./unit/imports/client/hooks/useObservedFind";
 import "./unit/imports/lib/buildPuzzleList";
 import "./unit/imports/lib/calendarTimeFormat";
+import "./unit/imports/lib/dingwordLogic";
 import "./unit/imports/lib/inferPuzzleTitle";
 import "./unit/imports/lib/permission_stubs";
 import "./unit/imports/lib/puzzle-sort-and-group";
