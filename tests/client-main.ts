@@ -1,9 +1,14 @@
+import { configure } from "@testing-library/react";
 import * as chai from "chai";
 import chaiAsPromised from "chai-as-promised";
 
 chai.use(chaiAsPromised);
 
+// the app renders under StrictMode
+configure({ reactStrictMode: true });
+
 import "./unit/imports/client/components/InsertImage";
+import "./unit/imports/client/hooks/useObservedFind";
 import "./unit/imports/lib/buildPuzzleList";
 import "./unit/imports/lib/calendarTimeFormat";
 import "./unit/imports/lib/inferPuzzleTitle";

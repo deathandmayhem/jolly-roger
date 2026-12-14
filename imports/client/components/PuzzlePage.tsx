@@ -47,10 +47,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import type { Descendant } from "slate";
 import styled, { css } from "styled-components";
-import {
-  calendarTimeFormat,
-  shortCalendarTimeFormat,
-} from "../../lib/calendarTimeFormat";
 import { messageDingsUser } from "../../lib/dingwordLogic";
 import { indexedById, sortedBy } from "../../lib/listUtils";
 import Bookmarks from "../../lib/models/Bookmarks";
@@ -98,12 +94,14 @@ import useBlockUpdate from "../hooks/useBlockUpdate";
 import type { Action, CallState } from "../hooks/useCallState";
 import useCallState from "../hooks/useCallState";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import useObservedFind from "../hooks/useObservedFind";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import { trace } from "../tracing";
 import BookmarkButton from "./BookmarkButton";
+import CalendarTime from "./CalendarTime";
 import ChatMessage from "./ChatMessage";
 import ChatPeople from "./ChatPeople";
 import CopyToClipboardButton from "./CopyToClipboardButton";
@@ -758,8 +756,7 @@ const ChatHistoryMessage = React.memo(
     onSaveEdit?: (messageId: string, content: Descendant[]) => void;
     onCancelEdit?: () => void;
   }) => {
-    const { t, i18n } = useTranslation();
-    const ts = shortCalendarTimeFormat(message.timestamp, t, i18n.language);
+    const { t } = useTranslation();
 
     const senderDisplayName =
       message.sender !== undefined
@@ -813,7 +810,11 @@ const ChatHistoryMessage = React.memo(
             </DeleteIconButton>
           </ChatMessageActions>
         )}
-        {!suppressSender && <ChatMessageTimestamp>{ts}</ChatMessageTimestamp>}
+        {!suppressSender && (
+          <ChatMessageTimestamp>
+            <CalendarTime date={message.timestamp} short />
+          </ChatMessageTimestamp>
+        )}
         {!suppressSender && <strong>{senderDisplayName}</strong>}
         {isDeleted ? (
           <div>
@@ -863,13 +864,10 @@ const ChatHistory = React.memo(
     users: Meteor.User[];
     ref: React.Ref<ChatHistoryHandle>;
   }) => {
-    // TODO: consider using useFind once fixed upstream
-    const chatMessages: FilteredChatMessageType[] = useTracker(() => {
-      return ChatMessages.find(
-        { puzzle: puzzleId },
-        { sort: { timestamp: 1 } },
-      ).fetch();
-    }, [puzzleId]);
+    const chatMessages: FilteredChatMessageType[] = useObservedFind(
+      () => ChatMessages.find({ puzzle: puzzleId }, { sort: { timestamp: 1 } }),
+      [puzzleId],
+    );
 
     const { scrollRef, contentRef, scrollToBottom } = useStickToBottom();
 
@@ -1701,7 +1699,7 @@ const PuzzleGuessModal = ({
   const [submitError, setSubmitError] = useState("");
   const formRef = useRef<React.ComponentRef<typeof ModalForm>>(null);
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useImperativeHandle(ref, () => ({
     show: () => {
@@ -2011,7 +2009,7 @@ const PuzzleGuessModal = ({
                       </GuessAnswerCell>
                     </GuessTableSmallRow>
                     <GuessTimestampCell>
-                      {calendarTimeFormat(guess.createdAt, t, i18n.language)}
+                      <CalendarTime date={guess.createdAt} />
                     </GuessTimestampCell>
                     <GuessSubmitterCell>
                       <Breakable>
@@ -2419,14 +2417,11 @@ const PuzzlePage = React.memo(() => {
     [puzzleDataLoading, chatDataLoading],
   );
 
-  const chatMessages: FilteredChatMessageType[] = useTracker(() => {
-    return chatDataLoading
-      ? []
-      : ChatMessages.find(
-          { puzzle: puzzleId },
-          { sort: { timestamp: 1 } },
-        ).fetch();
-  }, [puzzleId, chatDataLoading]);
+  const chatMessageCount = useTracker(
+    () =>
+      chatDataLoading ? 0 : ChatMessages.find({ puzzle: puzzleId }).count(),
+    [puzzleId, chatDataLoading],
+  );
 
   // Sort by created at so that the "first" document always has consistent meaning
   const document = useTracker(
@@ -2486,9 +2481,9 @@ const PuzzlePage = React.memo(() => {
       // Any time a new chat message comes in, show the chat again.
       setIsChatMinimized(false);
     },
-    // Trigger whenever chatMessages.length changes, even if we don't actually use
+    // Trigger whenever chatMessageCount changes, even if we don't actually use
     // it in the effect, since we want to restore the chat pane whenever a new message comes in.
-    [chatMessages.length],
+    [chatMessageCount],
   );
 
   useEffect(() => {

@@ -12,7 +12,6 @@ import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import { Sparklines, SparklinesLine, SparklinesSpots } from "react-sparklines";
 import styled, { css } from "styled-components";
-import { calendarTimeFormat } from "../../lib/calendarTimeFormat";
 import {
   ACTIVITY_GRANULARITY,
   ACTIVITY_SEGMENTS,
@@ -21,6 +20,7 @@ import relativeTimeFormat from "../../lib/relativeTimeFormat";
 import roundedTime from "../../lib/roundedTime";
 import ActivityBuckets from "../ActivityBuckets";
 import HuntActivityStats from "../HuntActivityStats";
+import CalendarTime from "./CalendarTime";
 import RelativeTime from "./RelativeTime";
 import { mediaBreakpointDown } from "./styling/responsive";
 
@@ -180,12 +180,12 @@ const PuzzleActivity = ({
 
   const idPrefix = useId();
 
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const unlockTooltip = (
     <Tooltip id={`${idPrefix}-unlock`}>
       {t("puzzle.activity.unlocked", "Puzzle unlocked")}:{" "}
-      {calendarTimeFormat(unlockTime, t, i18n.language)}
+      <CalendarTime date={unlockTime} />
     </Tooltip>
   );
 
