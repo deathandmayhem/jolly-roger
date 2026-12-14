@@ -47,6 +47,11 @@ if (Meteor.isClient) {
   const Routes: typeof import("../../imports/client/components/Routes").default =
     require("../../imports/client/components/Routes").default;
   const {
+    default: AttentionReporter,
+    useIframeAttention,
+  }: typeof import("../../imports/client/components/AttentionReporter") =
+    require("../../imports/client/components/AttentionReporter");
+  const {
     REPORT_INTERVAL_MS,
   }: typeof import("../../imports/client/hooks/useAttentionReport") =
     require("../../imports/client/hooks/useAttentionReport");
@@ -194,6 +199,26 @@ if (Meteor.isClient) {
       });
       await settle();
       assert.deepEqual(lastContext(), { huntId, puzzleId: undefined });
+    });
+
+    it("clears a descendant's iframe focus when it unmounts", async function () {
+      const IframeProbe = () => {
+        useIframeAttention(true);
+        return null;
+      };
+      const ProbeApp = ({ probe }: { probe: boolean }) => (
+        <MemoryRouter>
+          <AttentionReporter>{probe && <IframeProbe />}</AttentionReporter>
+        </MemoryRouter>
+      );
+
+      const { rerender } = render(<ProbeApp probe />);
+      await settle();
+      assert.isTrue(reports().at(-1).signals.iframeFocused.value);
+
+      rerender(<ProbeApp probe={false} />);
+      await settle();
+      assert.isFalse(reports().at(-1).signals.iframeFocused.value);
     });
 
     it("reports again after a reconnect", async function () {

@@ -1,10 +1,33 @@
 import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type { ReactNode } from "react";
-import { useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useMatch } from "react-router";
 import Flags from "../../Flags";
 import useAttentionReport from "../hooks/useAttentionReport";
+
+const SetIframeFocusedContext = createContext<(focused: boolean) => void>(
+  () => {
+    /* noop */
+  },
+);
+
+export const useIframeAttention = (focused: boolean) => {
+  const setIframeFocused = useContext(SetIframeFocusedContext);
+  useEffect(() => {
+    setIframeFocused(focused);
+  }, [setIframeFocused, focused]);
+  // Clearing on unmount has to render before any pending report goes out (an
+  // update from a layout cleanup renders in the same task as the unmount)
+  useLayoutEffect(() => () => setIframeFocused(false), [setIframeFocused]);
+};
 
 const subscribeVisibility = (onChange: () => void) => {
   document.addEventListener("visibilitychange", onChange);
@@ -12,7 +35,7 @@ const subscribeVisibility = (onChange: () => void) => {
 };
 const getTabVisible = () => document.visibilityState === "visible";
 
-const subscribeWindowFocus = (onChange: () => void) => {
+export const subscribeWindowFocus = (onChange: () => void) => {
   window.addEventListener("focus", onChange);
   window.addEventListener("blur", onChange);
   // The top-level window gets no event when the browser goes to the background
@@ -61,6 +84,7 @@ const AttentionReporter = ({ children }: { children: ReactNode }) => {
     subscribeWindowFocus,
     getWindowFocused,
   );
+  const [iframeFocused, setIframeFocused] = useState(false);
   useAttentionReport(
     {
       user: userId,
@@ -68,12 +92,16 @@ const AttentionReporter = ({ children }: { children: ReactNode }) => {
       puzzle: puzzleId,
       tabVisible,
       windowFocused,
-      iframeFocused: false,
+      iframeFocused,
     },
     ready,
   );
 
-  return children;
+  return (
+    <SetIframeFocusedContext value={setIframeFocused}>
+      {children}
+    </SetIframeFocusedContext>
+  );
 };
 
 export default AttentionReporter;
