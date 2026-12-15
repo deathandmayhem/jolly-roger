@@ -2,14 +2,20 @@ import { useTracker } from "meteor/react-meteor-data";
 import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { TFunction } from "i18next";
-import React, { useCallback, useId, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import Button from "react-bootstrap/Button";
 import type { FormControlProps } from "react-bootstrap/FormControl";
 import FormControl from "react-bootstrap/FormControl";
 import FormGroup from "react-bootstrap/FormGroup";
 import InputGroup from "react-bootstrap/InputGroup";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router";
+import { useParams } from "react-router";
 import styled from "styled-components";
 import { indexedById } from "../../lib/listUtils";
 import type { ChatMessageType } from "../../lib/models/ChatMessages";
@@ -23,6 +29,7 @@ import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFireh
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useObservedFind from "../hooks/useObservedFind";
+import useSearchString from "../hooks/useSearchString";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -189,8 +196,8 @@ function compileChatMessageMatcher(
 
 const FirehosePage = () => {
   const huntId = useParams<"huntId">().huntId!;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchString = searchParams.get("q") ?? "";
+  const [searchString, setSearchString] = useSearchString();
+  const deferredSearchString = useDeferredValue(searchString);
 
   const { t } = useTranslation();
 
@@ -230,19 +237,6 @@ const FirehosePage = () => {
 
   useFocusRefOnFindHotkey(searchBarRef);
 
-  const setSearchString = useCallback(
-    (val: string) => {
-      const u = new URLSearchParams(searchParams);
-      if (val) {
-        u.set("q", val);
-      } else {
-        u.delete("q");
-      }
-      setSearchParams(u);
-    },
-    [searchParams, setSearchParams],
-  );
-
   const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
     useCallback(
       (e) => {
@@ -257,7 +251,7 @@ const FirehosePage = () => {
 
   const filteredChats = useCallback(
     (allChatMessages: ChatMessageType[]) => {
-      const searchKeys = searchString.split(" ");
+      const searchKeys = deferredSearchString.split(" ");
       let interestingChatMessages;
 
       if (searchKeys.length === 1 && searchKeys[0] === "") {
@@ -277,7 +271,7 @@ const FirehosePage = () => {
 
       return interestingChatMessages;
     },
-    [searchString, puzzles, displayNames, t],
+    [deferredSearchString, puzzles, displayNames, t],
   );
 
   const chats = useMemo(() => {
