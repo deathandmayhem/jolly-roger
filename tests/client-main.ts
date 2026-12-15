@@ -14,6 +14,7 @@ import "./unit/imports/lib/buildPuzzleList";
 import "./unit/imports/lib/calendarTimeFormat";
 import "./unit/imports/lib/inferPuzzleTitle";
 import "./unit/imports/lib/permission_stubs";
+import "./unit/imports/lib/permissions";
 import "./unit/imports/lib/puzzle-sort-and-group";
 import "./unit/imports/lib/relativeTimeFormat";
 import "./unit/imports/lib/TypedPublication";

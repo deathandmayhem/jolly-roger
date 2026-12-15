@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CustomPermissions } from "../permissions";
 import { nonEmptyString, snowflake } from "../typedModel/customTypes";
 import type { ModelType } from "../typedModel/Model";
 import { Url } from "../typedModel/regexes";
@@ -19,15 +20,16 @@ const BaseHunt = z.strictObject({
   // This message is displayed (as markdown) to users that are not members of
   // this hunt. It should include instructions on how to join
   signupMessage: nonEmptyString.optional(),
-  // If this is true, then any member of this hunt is allowed to add others to
-  // it. Otherwise, you must be an operator to add someone to the hunt.
-  openSignups: z.boolean().default(false),
   // If this is true, an operator must mark guesses as correct or not.
-  // If this is false, users enter answers directly without the guess step.
+  // If this is false, users enter answers directly without the guess step, and
+  // the operateGuessQueue permission is ignored.
   hasGuessQueue: z.boolean(),
   // If provided, users will be presented with this text as a modal to agree to
   // before accessing the hunt.
   termsOfUse: nonEmptyString.optional(),
+  // If provided, then the specified permissions indicate the minimum role
+  // required for a user to perform the specified action.
+  customPermissions: CustomPermissions.optional(),
   // If this is provided, then this is used to generate links to puzzles' guess
   // submission pages. The format is interpreted as a Mustache template
   // (https://mustache.github.io/). It's passed as context a parsed URL
@@ -55,7 +57,6 @@ const BaseHunt = z.strictObject({
 // the input.
 export const EditableHunt = BaseHunt.required({
   mailingLists: true,
-  openSignups: true,
 });
 export type EditableHuntType = z.infer<typeof EditableHunt>;
 const Hunt = withCommon(BaseHunt);

@@ -16,7 +16,7 @@ import Bookmarks from "../../lib/models/Bookmarks";
 import Hunts from "../../lib/models/Hunts";
 import Puzzles from "../../lib/models/Puzzles";
 import Tags from "../../lib/models/Tags";
-import { userMayWritePuzzlesForHunt } from "../../lib/permission_stubs";
+import { userHasPermissionForAction } from "../../lib/permission_stubs";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import puzzlesForPuzzleList from "../../lib/publications/puzzlesForPuzzleList";
 import {
@@ -209,7 +209,7 @@ const PuzzleListPage = () => {
   // Assertion is safe because hunt is already subscribed and checked by HuntApp
   const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
   const canUpdate = useTracker(
-    () => userMayWritePuzzlesForHunt(Meteor.user(), hunt),
+    () => userHasPermissionForAction(Meteor.user(), hunt, "editPuzzles"),
     [hunt],
   );
 

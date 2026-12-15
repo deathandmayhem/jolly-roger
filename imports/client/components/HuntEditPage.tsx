@@ -223,7 +223,6 @@ const HuntEditPage = () => {
     hunt?.mailingLists.join(", ") ?? "",
   );
   const [signupMessage, setSignupMessage] = useState(hunt?.signupMessage ?? "");
-  const [openSignups, setOpenSignups] = useState(hunt?.openSignups ?? false);
   const [hasGuessQueue, setHasGuessQueue] = useState(
     hunt?.hasGuessQueue ?? true,
   );
@@ -268,13 +267,6 @@ const HuntEditPage = () => {
   >((e) => {
     setSignupMessage(e.currentTarget.value);
   }, []);
-
-  const onOpenSignupsChanged = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setOpenSignups(e.currentTarget.checked);
-    },
-    [],
-  );
 
   const onHasGuessQueueChanged = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -361,11 +353,12 @@ const HuntEditPage = () => {
         name,
         mailingLists: splitLists(mailingLists),
         signupMessage: signupMessage === "" ? undefined : signupMessage,
-        openSignups,
         hasGuessQueue,
         termsOfUse: termsOfUse === "" ? undefined : termsOfUse,
         homepageUrl: homepageUrl === "" ? undefined : homepageUrl,
         submitTemplate: submitTemplate === "" ? undefined : submitTemplate,
+        // Not yet editable here, so preserve whatever the hunt already has.
+        customPermissions: hunt?.customPermissions,
         announcementDiscordChannel,
         puzzleHooksDiscordChannel,
         firehoseDiscordChannel,
@@ -383,7 +376,7 @@ const HuntEditPage = () => {
       name,
       mailingLists,
       signupMessage,
-      openSignups,
+      hunt?.customPermissions,
       hasGuessQueue,
       termsOfUse,
       homepageUrl,
@@ -473,32 +466,6 @@ const HuntEditPage = () => {
                 `This message (rendered as markdown) will be shown to users who
                 aren't part of the hunt. This is a good place to put directions
                 for how to sign up.`,
-              )}
-            </FormText>
-          </Col>
-        </FormGroup>
-
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-open-signups`}
-        >
-          <FormLabel column xs={3}>
-            {t("huntEdit.openInvites.field", "Open invites")}
-          </FormLabel>
-          <Col xs={9}>
-            <FormCheck
-              id={`${idPrefix}-hunt-form-open-signups`}
-              checked={openSignups}
-              onChange={onOpenSignupsChanged}
-              disabled={disableForm}
-            />
-            <FormText>
-              {t(
-                "huntEdit.openInvites.help",
-                `If open invites are enabled, then any current member of the
-                hunt can add a new member to the hunt. Otherwise, only
-                operators can add new members.`,
               )}
             </FormText>
           </Col>

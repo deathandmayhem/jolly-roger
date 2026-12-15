@@ -14,7 +14,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import inferPuzzleTitle from "../../lib/inferPuzzleTitle";
 import Hunts from "../../lib/models/Hunts";
 import Tags from "../../lib/models/Tags";
-import { userMayWritePuzzlesForHunt } from "../../lib/permission_stubs";
+import { userHasPermissionForAction } from "../../lib/permission_stubs";
 import huntsAll from "../../lib/publications/huntsAll";
 import tagsForHunt from "../../lib/publications/tagsForHunt";
 import createPuzzle from "../../methods/createPuzzle";
@@ -57,7 +57,9 @@ const AddPuzzlePage = () => {
       return [];
     }
     const allHunts = Hunts.find({}, { sort: { createdAt: -1 } }).fetch();
-    return allHunts.filter((h) => userMayWritePuzzlesForHunt(user, h));
+    return allHunts.filter((h) =>
+      userHasPermissionForAction(user, h, "editPuzzles"),
+    );
   }, [loadingHunts, user]);
 
   const selectedHuntId = useMemo(() => {
