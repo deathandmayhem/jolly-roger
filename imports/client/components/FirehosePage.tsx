@@ -23,6 +23,7 @@ import ChatMessages from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
+import puzzlesForHunt from "../../lib/publications/puzzlesForHunt";
 import flattenChatContent from "../flattenChatContent";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
@@ -193,10 +194,16 @@ const FirehosePage = () => {
   });
 
   const profilesLoading = useSubscribeDisplayNames(huntId);
+  const puzzlesLoading = useTypedSubscribe(puzzlesForHunt, {
+    huntId,
+    includeDeleted: true,
+  });
   const chatMessagesLoading = useTypedSubscribe(chatMessagesForFirehose, {
     huntId,
+    since: new Date(0),
   });
-  const loading = profilesLoading() || chatMessagesLoading();
+  const loading =
+    profilesLoading() || puzzlesLoading() || chatMessagesLoading();
 
   const displayNames = useTracker(() => {
     return loading ? new Map<string, string>() : indexedDisplayNames();

@@ -6,6 +6,8 @@ export default new TypedPublication(
   z.tuple([
     z.strictObject({
       huntId: z.string(),
+      since: z.date(),
+      before: z.date().optional(),
     }),
   ]),
 );

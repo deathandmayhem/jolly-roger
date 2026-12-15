@@ -33,7 +33,10 @@ if (Meteor.isClient) {
         const before = new Date();
         await setGuessState.callPromise({ guessId, state: "correct" });
 
-        await typedSubscribe.async(chatMessagesForFirehose, { huntId });
+        await typedSubscribe.async(chatMessagesForFirehose, {
+          huntId,
+          since: before,
+        });
         const newMessages = await ChatMessages.find({
           createdAt: { $gt: before },
         }).fetchAsync();

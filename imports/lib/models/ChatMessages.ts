@@ -97,6 +97,7 @@ const ChatMessage = withCommon(
 const ChatMessages = new SoftDeletedModel("jr_chatmessages", ChatMessage);
 ChatMessages.addIndex({ deleted: 1, puzzle: 1 });
 ChatMessages.addIndex({ hunt: 1, createdAt: 1 });
+ChatMessages.addIndex({ hunt: 1, timestamp: 1 });
 export type ChatMessageType = ModelType<typeof ChatMessages>;
 
 export default ChatMessages;
