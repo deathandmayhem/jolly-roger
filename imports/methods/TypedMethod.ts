@@ -42,25 +42,49 @@ export const severityFor = (error: unknown) =>
     ? "info"
     : "error";
 
+let pendingWarnOnUnloadCalls = 0;
+
+export const shouldWarnOnUnload = () => pendingWarnOnUnloadCalls > 0;
+
 class TypedMethod<Args extends z.ZodTuple, Return extends z.ZodType> {
   name: string;
   args: Args;
   return: Return;
+  warnOnUnload: boolean;
+  breadcrumbs: boolean;
 
   constructor(
     name: string,
     args: ValidateEJSONableArgs<Args>,
     returnType: ValidateEJSONableReturn<Return>,
+    {
+      warnOnUnload = true,
+      breadcrumbs = true,
+    }: { warnOnUnload?: boolean; breadcrumbs?: boolean } = {},
   ) {
     check(name, String);
 
     this.name = name;
     this.args = args;
     this.return = returnType;
+    this.warnOnUnload = warnOnUnload;
+    this.breadcrumbs = breadcrumbs;
+  }
+
+  private trackPending(): () => void {
+    if (!this.warnOnUnload) {
+      return () => {
+        /* noop */
+      };
+    }
+    pendingWarnOnUnloadCalls += 1;
+    return () => {
+      pendingWarnOnUnloadCalls -= 1;
+    };
   }
 
   private breadcrumb(args: unknown[]) {
-    if (Bugsnag.isStarted()) {
+    if (this.breadcrumbs && Bugsnag.isStarted()) {
       Bugsnag.leaveBreadcrumb(
         "Meteor method call",
         { method: this.name, arguments: stringifyMethodArgs(args) },
@@ -91,11 +115,13 @@ class TypedMethod<Args extends z.ZodTuple, Return extends z.ZodType> {
 
     this.breadcrumb(args);
 
+    const finished = this.trackPending();
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
     Meteor.call(
       this.name,
       ...args,
       (error: Meteor.Error | undefined, result: z.output<Return>) => {
+        finished();
         if (error) {
           this.logError(error, args);
         }
@@ -109,12 +135,15 @@ class TypedMethod<Args extends z.ZodTuple, Return extends z.ZodType> {
   ): Promise<z.output<Return>> {
     this.breadcrumb(args);
 
+    const finished = this.trackPending();
     try {
       const result = await Meteor.callAsync(this.name, ...args);
       return result as z.output<Return>;
     } catch (error) {
       this.logError(error, args);
       throw error;
+    } finally {
+      finished();
     }
   }
 }
