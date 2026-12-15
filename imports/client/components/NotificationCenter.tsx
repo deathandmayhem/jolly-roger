@@ -37,6 +37,7 @@ import Puzzles from "../../lib/models/Puzzles";
 import {
   huntsUserIsOperatorFor,
   listAllRolesForHunt,
+  userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import bookmarkNotificationsForSelf from "../../lib/publications/bookmarkNotificationsForSelf";
 import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncementsForSelf";
@@ -915,10 +916,7 @@ const NotificationCenter = () => {
     () => [...huntsUserIsOperatorFor(Meteor.user())],
     [],
   );
-  const fetchPendingGuesses = operatorHunts.length > 0;
-  const pendingGuessesLoading = useTypedSubscribe(
-    fetchPendingGuesses ? pendingGuessesForSelf : undefined,
-  );
+  const pendingGuessesLoading = useTypedSubscribe(pendingGuessesForSelf);
 
   const [operatorActionsHidden] = useOperatorActionsHidden();
   const activeOperatorHunts = operatorHunts.filter(
@@ -991,35 +989,37 @@ const NotificationCenter = () => {
   const [recentGuessEpoch, setRecentGuessEpoch] = useState(
     () => Date.now() - LINGER_PERIOD,
   );
-  const guesses = useTracker(
-    () =>
-      loading || !fetchPendingGuesses
-        ? []
-        : Guesses.find(
-            {
-              $and: [
-                {
-                  // Only display pending guesses for hunts in which we are an operator.
-                  // It's possible that e.g. on a puzzle page, we'll be subscribed to
-                  // all guesses for that puzzle, so we should avoid showing guess
-                  // queue UI if we're an operator for a different hunt but not the
-                  // one the guess is for.
-                  hunt: { $in: operatorHunts },
-                },
-                {
-                  $or: [
-                    { state: "pending" },
-                    { updatedAt: { $gt: new Date(recentGuessEpoch) } },
-                  ],
-                },
-              ],
-            },
-            { sort: { createdAt: 1 } },
-          )
-            .fetch()
-            .filter((g) => puzzles.has(g.puzzle)),
-    [loading, fetchPendingGuesses, operatorHunts, recentGuessEpoch, puzzles],
-  );
+  const guesses = useTracker(() => {
+    if (loading) return [];
+    const user = Meteor.user();
+    const guessQueueHunts = [...hunts.values()]
+      .filter((hunt) =>
+        userHasPermissionForAction(user, hunt, "operateGuessQueue"),
+      )
+      .map((hunt) => hunt._id);
+    return Guesses.find(
+      {
+        $and: [
+          {
+            // Only display pending guesses for hunts whose guess queue we may
+            // operate. It's possible that e.g. on a puzzle page, we'll be
+            // subscribed to all guesses for that puzzle, so we should avoid
+            // showing guess queue UI for other hunts.
+            hunt: { $in: guessQueueHunts },
+          },
+          {
+            $or: [
+              { state: "pending" },
+              { updatedAt: { $gt: new Date(recentGuessEpoch) } },
+            ],
+          },
+        ],
+      },
+      { sort: { createdAt: 1 } },
+    )
+      .fetch()
+      .filter((g) => puzzles.has(g.puzzle));
+  }, [loading, hunts, recentGuessEpoch, puzzles]);
   const pendingAnnouncements = useTracker(
     () =>
       loading

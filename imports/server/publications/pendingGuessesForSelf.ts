@@ -4,7 +4,6 @@ import Guesses from "../../lib/models/Guesses";
 import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
-import { huntsUserIsOperatorFor } from "../../lib/permission_stubs";
 import pendingGuessesForSelf from "../../lib/publications/pendingGuessesForSelf";
 import type { SubSubscription } from "../PublicationMerger";
 import PublicationMerger from "../PublicationMerger";
@@ -13,6 +12,10 @@ import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 const LINGER_TIME = 5000;
+
+// Publishes pending guesses for every hunt the user is a member of, regardless
+// of whether they may operate the guess queue, so that anyone can opt in to
+// following it. The client decides which of these to show.
 
 definePublication(pendingGuessesForSelf, {
   async run() {
@@ -48,67 +51,49 @@ definePublication(pendingGuessesForSelf, {
       lingerTime: LINGER_TIME,
     };
 
+    const refreshObservers = (huntIds: Set<string>) => {
+      // Add watchers for any new hunts
+      for (const huntId of huntIds) {
+        if (!huntGuessWatchers.has(huntId)) {
+          const subSubscription = merger.newSub();
+          huntGuessWatchers.set(huntId, subSubscription);
+          publishJoinedQuery(subSubscription, huntGuessSpec, {
+            state: "pending",
+            hunt: huntId,
+          }).catch((error) => {
+            Logger.error(
+              "pendingGuessesForSelf: publishJoinedQuery(hunt) failed",
+              { error, hunt: huntId },
+            );
+            this.error(error);
+          });
+        }
+      }
+
+      // And remove watchers for any hunts the user is no longer a member of
+      for (const [huntId, subSubscription] of huntGuessWatchers.entries()) {
+        if (!huntIds.has(huntId)) {
+          merger.removeSub(subSubscription);
+          huntGuessWatchers.delete(huntId);
+        }
+      }
+    };
+
     const userWatch = await MeteorUsers.find(this.userId, {
-      projection: { roles: 1 },
+      projection: { hunts: 1 },
     }).observeChangesAsync({
       added: (_id, fields) => {
-        const { roles } = fields;
-        if (!roles) {
-          return;
-        }
-
-        for (const huntId of huntsUserIsOperatorFor({ roles })) {
-          if (!huntGuessWatchers.has(huntId)) {
-            const subSubscription = merger.newSub();
-            huntGuessWatchers.set(huntId, subSubscription);
-            publishJoinedQuery(subSubscription, huntGuessSpec, {
-              state: "pending",
-              hunt: huntId,
-            }).catch((error) => {
-              Logger.error(
-                "pendingGuessesForSelf: publishJoinedQuery(hunt) failed in added()",
-                { error, hunt: huntId },
-              );
-              this.error(error);
-            });
-          }
-        }
+        refreshObservers(new Set(fields.hunts));
       },
       changed: (_id, fields) => {
-        if (!("roles" in fields)) {
-          // roles were unchanged
+        if (!("hunts" in fields)) {
           return;
         }
-
-        const roles = fields.roles;
-        const operatorHunts = huntsUserIsOperatorFor({ roles });
-
-        for (const huntId of operatorHunts) {
-          if (!huntGuessWatchers.has(huntId)) {
-            const subSubscription = merger.newSub();
-            huntGuessWatchers.set(huntId, subSubscription);
-            publishJoinedQuery(subSubscription, huntGuessSpec, {
-              state: "pending",
-              hunt: huntId,
-            }).catch((error) => {
-              Logger.error(
-                "pendingGuessesForSelf: publishJoinedQuery(hunt) failed in changed()",
-                { error, hunt: huntId },
-              );
-              this.error(error);
-            });
-          }
-        }
-
-        for (const [huntId, subSubscription] of huntGuessWatchers.entries()) {
-          if (!operatorHunts.has(huntId)) {
-            merger.removeSub(subSubscription);
-            huntGuessWatchers.delete(huntId);
-          }
-        }
+        refreshObservers(new Set(fields.hunts));
       },
       // assume the user won't be removed
     });
+
     this.onStop(() => userWatch.stop());
     this.ready();
 
