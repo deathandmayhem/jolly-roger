@@ -31,6 +31,10 @@ function makeTag(name: string): TagType {
   return tag;
 }
 
+function tagsNamed(...names: string[]): TagType[] {
+  return names.map((name) => allTagsByName.get(name)!);
+}
+
 let puzCounter = 0;
 
 type MakePuzzleOpts = {
@@ -77,7 +81,7 @@ function makePuzzle(
 describe("puzzleInterestingness", function () {
   const topLevelAdminPuz = makePuzzle("Administrivia", ["administrivia"]);
   assert.equal(
-    puzzleInterestingness(topLevelAdminPuz, allTagsById, undefined),
+    puzzleInterestingness(topLevelAdminPuz, allTagsById, []),
     -5,
   );
 
@@ -86,7 +90,7 @@ describe("puzzleInterestingness", function () {
     "group:test-group",
   ]);
   assert.equal(
-    puzzleInterestingness(adminInGroupPuz, allTagsById, undefined),
+    puzzleInterestingness(adminInGroupPuz, allTagsById, []),
     -4,
   );
 
@@ -94,36 +98,56 @@ describe("puzzleInterestingness", function () {
     "meta-for:test-group",
     "group:test-group",
   ]);
-  assert.equal(puzzleInterestingness(metaPuz, allTagsById, "test-group"), -3);
-  assert.equal(puzzleInterestingness(metaPuz, allTagsById, "other-group"), -1);
+  assert.equal(puzzleInterestingness(metaPuz, allTagsById, ["test-group"]), -3);
+  assert.equal(puzzleInterestingness(metaPuz, allTagsById, ["other-group"]), -1);
 
   const metametaPuz = makePuzzle("Metameta", ["is:metameta"]);
   assert.equal(
-    puzzleInterestingness(metametaPuz, allTagsById, "test-group"),
+    puzzleInterestingness(metametaPuz, allTagsById, ["test-group"]),
     -2,
   );
 
   const regularPuz = makePuzzle("Regular", []);
-  assert.equal(puzzleInterestingness(regularPuz, allTagsById, "test-group"), 0);
+  assert.equal(puzzleInterestingness(regularPuz, allTagsById, ["test-group"]), 0);
 });
 
 describe("puzzleGroupsByRelevance", function () {
   describe("grouping", function () {
-    it("does not nest identical groups", function () {
-      // If there are two groups which have exactly the same set of puzzles, we
-      // cannot tell which is the 'outer' or 'inner' group, so we show both
-      // groups in full.
+    it("merges identical groups", function () {
+      // If there are two groups which have exactly the same set of puzzles,
+      // they're shown as a single group carrying both tags.
       const puzA = makePuzzle("A", ["group:a", "group:b"]);
       const puzB = makePuzzle("B", ["group:a", "group:b"]);
       const groups = puzzleGroupsByRelevance([puzA, puzB], allTags);
       assert.deepEqual(groups, [
         {
-          sharedTag: allTagsByName.get("group:a"),
+          sharedTags: tagsNamed("group:b", "group:a"),
+          puzzles: [puzA, puzB],
+          subgroups: [],
+        },
+      ]);
+    });
+
+    it("does not nest identical groups when not merging", function () {
+      // With merging disabled, we cannot tell which of two identical groups is
+      // the 'outer' or 'inner' group, so we show both groups in full.
+      const puzA = makePuzzle("A", ["group:a", "group:b"]);
+      const puzB = makePuzzle("B", ["group:a", "group:b"]);
+      const groups = puzzleGroupsByRelevance(
+        [puzA, puzB],
+        allTags,
+        "group",
+        true,
+        false,
+      );
+      assert.deepEqual(groups, [
+        {
+          sharedTags: tagsNamed("group:a"),
           puzzles: [puzA, puzB],
           subgroups: [],
         },
         {
-          sharedTag: allTagsByName.get("group:b"),
+          sharedTags: tagsNamed("group:b"),
           puzzles: [puzA, puzB],
           subgroups: [],
         },
@@ -145,19 +169,19 @@ describe("puzzleGroupsByRelevance", function () {
       const groups = puzzleGroupsByRelevance(allPuz, allTags);
       assert.deepEqual(groups, [
         {
-          sharedTag: allTagsByName.get("group:all"),
+          sharedTags: tagsNamed("group:all"),
           puzzles: [puzA],
           subgroups: [
             {
-              sharedTag: allTagsByName.get("group:a"),
+              sharedTags: tagsNamed("group:a"),
               puzzles: [puzB],
               subgroups: [
                 {
-                  sharedTag: allTagsByName.get("group:b"),
+                  sharedTags: tagsNamed("group:b"),
                   puzzles: [puzC],
                   subgroups: [
                     {
-                      sharedTag: allTagsByName.get("group:c"),
+                      sharedTags: tagsNamed("group:c"),
                       puzzles: [puzD],
                       subgroups: [],
                     },
@@ -183,22 +207,22 @@ describe("puzzleGroupsByRelevance", function () {
       const groups = puzzleGroupsByRelevance([puzA, puzB, puzInner], allTags);
       assert.deepEqual(groups, [
         {
-          sharedTag: allTagsByName.get("group:a"),
+          sharedTags: tagsNamed("group:a"),
           puzzles: [puzA],
           subgroups: [
             {
-              sharedTag: allTagsByName.get("group:inner"),
+              sharedTags: tagsNamed("group:inner"),
               puzzles: [puzInner],
               subgroups: [],
             },
           ],
         },
         {
-          sharedTag: allTagsByName.get("group:b"),
+          sharedTags: tagsNamed("group:b"),
           puzzles: [puzB],
           subgroups: [
             {
-              sharedTag: allTagsByName.get("group:inner"),
+              sharedTags: tagsNamed("group:inner"),
               puzzles: [puzInner],
               subgroups: [],
             },
@@ -327,7 +351,7 @@ describe("puzzleGroupsByRelevance", function () {
       assert.deepEqual(groups, [
         {
           // Administrivia
-          sharedTag: allTagsByName.get("administrivia"),
+          sharedTags: tagsNamed("administrivia"),
           puzzles: [admPuzzle],
           subgroups: [],
         },
@@ -335,7 +359,7 @@ describe("puzzleGroupsByRelevance", function () {
           // Group with an unsolved puzzle with matching meta-for: that group, even
           // though there's another puzzle with matching meta-for: that group that
           // is solved (-2)
-          sharedTag: allTagsByName.get("group:partly-solved"),
+          sharedTags: tagsNamed("group:partly-solved"),
           puzzles: [
             unsolvedRelatedMeta,
             solvedRelatedMeta,
@@ -345,25 +369,25 @@ describe("puzzleGroupsByRelevance", function () {
         },
         {
           // Group with some other unsolved meta puzzle, but not the one that the group is for
-          sharedTag: allTagsByName.get("group:other-unsolved-meta"),
+          sharedTags: tagsNamed("group:other-unsolved-meta"),
           puzzles: [otherUnsolvedUnsolvedMeta, otherUnsolvedSolvedMeta],
           subgroups: [],
         },
         {
           // Group with no metas yet and at least one unsolved puzzle
-          sharedTag: allTagsByName.get("group:no-metas"),
+          sharedTags: tagsNamed("group:no-metas"),
           puzzles: [flatPuzzle1, flatPuzzle2],
           subgroups: [],
         },
         {
           // ungrouped puzzles
-          sharedTag: undefined,
+          sharedTags: [],
           puzzles: [ungrouped1, ungrouped2],
           subgroups: [],
         },
         {
           // Group with solved meta for the group, but at least one unsolved puzzle (2)
-          sharedTag: allTagsByName.get("group:metas-solved"),
+          sharedTags: tagsNamed("group:metas-solved"),
           puzzles: [
             metasSolvedMeta1,
             metasSolvedMeta2,
@@ -373,7 +397,7 @@ describe("puzzleGroupsByRelevance", function () {
         },
         {
           // group with only solved puzzles
-          sharedTag: allTagsByName.get("group:fully-solved"),
+          sharedTags: tagsNamed("group:fully-solved"),
           // Note: we preserve the given puzzle order from `allPuzzles` here.
           // Puzzle ordering within a group is deferred until rendering time, where
           // it will sort by puzzleInterestingness.  As a result, this round puzzle
@@ -383,7 +407,7 @@ describe("puzzleGroupsByRelevance", function () {
         },
         {
           // group with only solved puzzles, despite having no metapuzzle (also 3)
-          sharedTag: allTagsByName.get("group:flat-fully-solved"),
+          sharedTags: tagsNamed("group:flat-fully-solved"),
           puzzles: [flatFullySolved],
           subgroups: [],
         },
