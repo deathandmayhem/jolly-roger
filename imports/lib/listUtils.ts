@@ -9,7 +9,7 @@ export function indexedBy<T>(
 ): Map<string, T> {
   const retval = new Map();
   list.forEach((item) => {
-    const key = k instanceof Function ? k(item) : item[k];
+    const key = typeof k === "function" ? k(item) : item[k];
     if (!allowDuplicates && retval.has(key)) {
       throw new Error(`Duplicate ${String(k)} ${key} passed to indexedBy`);
     }

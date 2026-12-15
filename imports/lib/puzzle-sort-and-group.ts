@@ -26,7 +26,7 @@ class InternalPuzzleGroup {
   constructor({
     tag,
     additionalTags = new Set<TagType>(),
-    allPuzzles = undefined,
+    allPuzzles,
     rootPuzzles,
     subgroups = [],
     interestingness = 0,
@@ -41,8 +41,7 @@ class InternalPuzzleGroup {
     this.tag = tag;
     this.additionalTags = additionalTags;
     this.rootPuzzles = rootPuzzles;
-    this.allPuzzles =
-      allPuzzles !== undefined ? allPuzzles : new Set(rootPuzzles);
+    this.allPuzzles = allPuzzles ?? new Set(rootPuzzles);
     this.subgroups = subgroups;
     this.interestingness = interestingness;
   }
@@ -269,7 +268,7 @@ class Collocation<T> {
   count(a: string, b?: string): number {
     // oxlint-disable-next-line no-param-reassign
     [a, b] = this._normalize(a, b);
-    return this.data.get(a)?.get(b)?.size || 0;
+    return this.data.get(a)?.get(b)?.size ?? 0;
   }
 }
 
@@ -348,12 +347,12 @@ class Grouper {
       // Sort grouplets by size
       groups.sort((a, b) => a.allPuzzles.size - b.allPuzzles.size);
       groups.forEach((first, i) => {
-        const id1 = first.tag?._id || "<no tag>";
+        const id1 = first.tag?._id ?? "<no tag>";
         const size = colloc.count(id1);
         let topLevel = true;
         for (let j = i + 1; j < groups.length; j++) {
           const second = groups[j]!;
-          const id2 = second.tag?._id || "<no tag>";
+          const id2 = second.tag?._id ?? "<no tag>";
           const overlap = colloc.count(id1, id2);
           if (overlap === size) {
             // if the count of puzzles with both tags equals the count of puzzles with the first tag, then first is a subset of second
