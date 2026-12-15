@@ -416,6 +416,27 @@
       "field": "注册提示信息",
       "help": "这条消息（以 Markdown 形式渲染）将显示给尚未参与本次解谜活动的用户，适合放置注册说明和指引。"
     },
+    "customPermissions": {
+      "field": "权限"
+    },
+    "permissions": {
+      "defaults": "使用默认权限",
+      "customize": "自定义权限",
+      "hunt_owners": "活动负责人",
+      "operators": "管理员",
+      "members": "队员",
+      "actions": {
+        "inviteUsers": "谁可以邀请新人",
+        "bulkInviteUsers": "谁可以批量邀请新人",
+        "manageOperators": "谁可以设置和撤销管理员",
+        "manageInvitationLink": "谁可以管理邀请链接",
+        "editPuzzles": "谁可以添加和修改谜题",
+        "deletePuzzles": "谁可以删除和恢复谜题",
+        "operateGuessQueue": "谁可以处理猜测队列（如已启用）",
+        "sendAnnouncements": "谁可以发布公告",
+        "purgeHunt": "谁可以清除本次活动的所有数据"
+      }
+    },
     "guessQueue": {
       "field": "猜测队列",
       "help": "已勾选时，队员提交猜测后需要由管理员标为正确答案；否则任何人都可以在本网站上提交正确答案。"
