@@ -319,6 +319,7 @@
     "makeOperator": "设为管理员",
     "promoteOperator": "设置管理员",
     "confirmPromote": "你确定要将 <strong>{{name}}</strong> 设置为管理员吗？",
+    "hunt_owner": "活动负责人",
     "promoteButton": "设置",
     "demoteButton": "撤职",
     "demoteOperator": "撤职管理员",

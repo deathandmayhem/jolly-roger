@@ -4,6 +4,7 @@ import isAdmin, { GLOBAL_SCOPE } from "./isAdmin";
 import type { HuntType } from "./models/Hunts";
 import MeteorUsers from "./models/MeteorUsers";
 import type { User } from "./models/User";
+import type { DefinedRole } from "./permissions";
 import type { Selector } from "./typedModel/Model";
 
 function isOperatorForHunt(
@@ -11,6 +12,15 @@ function isOperatorForHunt(
   hunt: Pick<HuntType, "_id">,
 ): boolean {
   return user.roles?.[hunt._id]?.includes("operator") ?? false;
+}
+
+export function userHasAssignedRoleForHunt(
+  user: Pick<Meteor.User, "roles">,
+  huntId: string,
+  role: DefinedRole,
+): boolean {
+  const roles = user.roles?.[huntId];
+  return roles?.includes(role) ?? false;
 }
 
 export function userIsInHunt(
@@ -314,10 +324,14 @@ export function userMayCreateHunt(
 
 export function userMayUpdateHunt(
   user: Pick<Meteor.User, "roles"> | null | undefined,
-  _hunt: Pick<HuntType, "_id"> | null | undefined,
+  hunt: Pick<HuntType, "_id"> | null | undefined,
 ): boolean {
-  // TODO: make this driven by if you're an operator of the hunt in question
-  return isAdmin(user);
+  if (!user || !hunt) {
+    return false;
+  }
+  return (
+    isAdmin(user) || userHasAssignedRoleForHunt(user, hunt._id, "hunt_owner")
+  );
 }
 
 export function userMayPurgeHunt(
