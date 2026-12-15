@@ -14,7 +14,7 @@ export type PuzzleListSection = {
   subsections: PuzzleListSection[];
   suppressedTagIds: string[];
 } & (
-  | { kind: "tag"; tag: TagType }
+  | { kind: "tag"; tags: [TagType, ...TagType[]] }
   | { kind: "bookmarked" | "ungrouped" | "deleted" | "all" }
 );
 
@@ -47,13 +47,14 @@ function groupSection(
   parentSuppressedTagIds: string[],
   tagsById: Map<string, TagType>,
 ): PuzzleListSection | undefined {
-  const { sharedTag } = group;
-  const suppressedTagIds = sharedTag
-    ? [...parentSuppressedTagIds, sharedTag._id]
-    : parentSuppressedTagIds;
+  const { sharedTags } = group;
+  const suppressedTagIds =
+    sharedTags.length > 0
+      ? [...parentSuppressedTagIds, ...sharedTags.map((tag) => tag._id)]
+      : parentSuppressedTagIds;
   const puzzles = sortPuzzlesByRelevanceWithinPuzzleGroup(
     group.puzzles.filter((puzzle) => shownIds.has(puzzle._id)),
-    sharedTag,
+    sharedTags,
     tagsById,
   );
   const subsections = group.subgroups
@@ -64,11 +65,12 @@ function groupSection(
   if (puzzles.length === 0 && subsections.length === 0) {
     return undefined;
   }
-  return sharedTag
+  const [firstTag, ...otherTags] = sharedTags;
+  return firstTag
     ? {
         kind: "tag",
-        key: sharedTag._id,
-        tag: sharedTag,
+        key: sharedTags.map((tag) => tag._id).join(","),
+        tags: [firstTag, ...otherTags],
         puzzles,
         subsections,
         suppressedTagIds,
@@ -113,7 +115,7 @@ export function buildPuzzleList({
       key: "bookmarked",
       puzzles: sortPuzzlesByRelevanceWithinPuzzleGroup(
         shown.filter((puzzle) => bookmarked.has(puzzle._id)),
-        undefined,
+        [],
         tagsById,
       ),
       subsections: [],
@@ -155,7 +157,7 @@ export function buildPuzzleList({
       key: "deleted",
       puzzles: sortPuzzlesByRelevanceWithinPuzzleGroup(
         filterBySolved(filterBySearch(deletedPuzzles)),
-        undefined,
+        [],
         tagsById,
       ),
       subsections: [],
