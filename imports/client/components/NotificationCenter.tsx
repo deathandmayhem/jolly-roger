@@ -35,7 +35,6 @@ import PendingAnnouncements from "../../lib/models/PendingAnnouncements";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import {
-  huntsUserIsOperatorFor,
   listAllRolesForHunt,
   userHasPermissionForAction,
 } from "../../lib/permission_stubs";
@@ -51,10 +50,7 @@ import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
 import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
-import {
-  useGuessQueueNotifications,
-  useOperatorActionsHidden,
-} from "../hooks/persisted-state";
+import { useGuessQueueNotifications } from "../hooks/persisted-state";
 import { useBlockReasons } from "../hooks/useBlockUpdate";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -917,21 +913,7 @@ const NotificationCenter = () => {
 
   const [pendingUpdate, blockReasons] = useBlockReasons();
 
-  const operatorHunts = useTracker(
-    () => [...huntsUserIsOperatorFor(Meteor.user())],
-    [],
-  );
   const pendingGuessesLoading = useTypedSubscribe(pendingGuessesForSelf);
-
-  const [operatorActionsHidden] = useOperatorActionsHidden();
-  const activeOperatorHunts = operatorHunts.filter(
-    (huntId) => !operatorActionsHidden[huntId],
-  );
-  useSubscribe(
-    activeOperatorHunts.length > 0 ? "subscribers.inc" : undefined,
-    "operators",
-    Object.fromEntries(activeOperatorHunts.map((h) => [h, true])),
-  );
 
   const [guessQueueNotifications] = useGuessQueueNotifications();
 

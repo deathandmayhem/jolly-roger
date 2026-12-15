@@ -180,6 +180,7 @@ export function queryOperatorsForHunt(
   hunt: Pick<HuntType, "_id">,
 ): Selector<z.output<typeof User>> {
   return {
+    hunts: hunt._id,
     [`roles.${hunt._id}`]: "operator",
   };
 }

@@ -9,7 +9,6 @@ import MeteorUsers from "../../lib/models/MeteorUsers";
 import nodeIsMention from "../../lib/nodeIsMention";
 import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
 import { queryOperatorsForHunt } from "../../lib/permission_stubs";
-import Subscribers from "../models/Subscribers";
 import type Hookset from "./Hookset";
 
 const ChatNotificationHooks: Hookset = {
@@ -54,30 +53,14 @@ const ChatNotificationHooks: Hookset = {
         if (nodeIsRoleMention(child)) {
           const roleId = child.roleId;
           if (roleId === "operator") {
-            // First check for all active operators
-            const subscribed = await Subscribers.find({
-              name: "operators",
-              [`context.${chatMessage.hunt}`]: true,
-            }).mapAsync((l) => l.user);
-
-            const allOperators = await MeteorUsers.find(
+            const operators = await MeteorUsers.find(
               queryOperatorsForHunt({ _id: chatMessage.hunt }),
             ).mapAsync((u) => u._id);
-
-            const active = new Set(allOperators).intersection(
-              new Set(subscribed),
-            );
-            active.delete(sender); // don't notify self
-            if (active.size > 0) {
-              active.forEach((userId) => usersToNotify.add(userId));
-            } else {
-              // No active operators; fall back to all operators
-              allOperators.forEach((userId) => {
-                if (userId !== sender) {
-                  usersToNotify.add(userId);
-                }
-              });
-            }
+            operators.forEach((userId) => {
+              if (userId !== sender) {
+                usersToNotify.add(userId);
+              }
+            });
           } else {
             roleId satisfies never;
           }
