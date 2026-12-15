@@ -251,7 +251,11 @@
     "filteredPuzzleCountMessage": "共有 {{allPuzzlesCount}} 道谜题，显示 {{retainedCount}} 道",
     "bookmarked": "已关注",
     "noGroupSpecified": "未指定分区",
-    "deletedPuzzlesGroup": "已删除的谜题（仅管理员可见）",
+    "deletedPuzzlesGroup": {
+      "hunt_owner": "已删除的谜题（仅活动负责人可见）",
+      "operator": "已删除的谜题（仅管理员可见）",
+      "member": "已删除的谜题"
+    },
     "filterByPlaceholder": "按标题、答案、或标签筛选",
     "openPuzzle": "打开谜题网页"
   },

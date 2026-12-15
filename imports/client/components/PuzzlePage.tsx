@@ -2260,12 +2260,12 @@ const PuzzleDeletedModal = ({
   huntId: string;
   replacedBy?: string;
 }) => {
-  const canUpdate = useTracker(
+  const canUndestroy = useTracker(
     () =>
       userHasPermissionForAction(
         Meteor.user(),
         Hunts.findOne(huntId),
-        "editPuzzles",
+        "deletePuzzles",
       ),
     [huntId],
   );
@@ -2322,7 +2322,7 @@ const PuzzleDeletedModal = ({
             .
           </p>
         )}
-        {canUpdate && (
+        {canUndestroy && (
           <>
             <p>
               {t(

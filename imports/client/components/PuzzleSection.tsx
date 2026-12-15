@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
 import type { TagType } from "../../lib/models/Tags";
+import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import PuzzleList from "./PuzzleList";
 import Tag from "./Tag";
@@ -41,18 +42,29 @@ const MutedSectionLabel = styled(SectionLabel)`
   color: #808080;
 `;
 
+const defaultDeletedPuzzlesMessage: Record<ConfiguredPermissionLevel, string> =
+  {
+    hunt_owner: "Deleted puzzles (hunt owner only)",
+    operator: "Deleted puzzles (operator only)",
+    member: "Deleted puzzles",
+  };
+
 const PuzzleSection = ({
   section,
   collapse,
   bookmarked,
   allTags,
   canUpdate,
+  canDestroy,
+  requiredPermissionLevelToDestroy,
 }: {
   section: PuzzleListSection;
   collapse: PuzzleListCollapse;
   bookmarked: Set<string>;
   allTags: TagType[];
   canUpdate: boolean;
+  canDestroy: boolean;
+  requiredPermissionLevelToDestroy: ConfiguredPermissionLevel;
 }) => {
   const collapsed = collapse.isCollapsed(section.key);
 
@@ -65,6 +77,7 @@ const PuzzleSection = ({
         bookmarked={bookmarked}
         allTags={allTags}
         canUpdate={canUpdate}
+        canDestroy={canDestroy}
         suppressTags={section.suppressedTagIds}
       />
       {section.subsections.map((subsection) => (
@@ -75,6 +88,8 @@ const PuzzleSection = ({
           bookmarked={bookmarked}
           allTags={allTags}
           canUpdate={canUpdate}
+          canDestroy={canDestroy}
+          requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
         />
       ))}
     </>
@@ -107,8 +122,8 @@ const PuzzleSection = ({
         {section.kind === "deleted" && (
           <MutedSectionLabel>
             {t(
-              "puzzleList.deletedPuzzlesGroup",
-              "Deleted puzzles (operator only)",
+              `puzzleList.deletedPuzzlesGroup.${requiredPermissionLevelToDestroy}`,
+              defaultDeletedPuzzlesMessage[requiredPermissionLevelToDestroy],
             )}
           </MutedSectionLabel>
         )}

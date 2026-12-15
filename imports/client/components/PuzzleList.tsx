@@ -9,6 +9,7 @@ const PuzzleList = React.memo(
     bookmarked,
     allTags,
     canUpdate,
+    canDestroy,
     suppressTags,
   }: {
     // The puzzles to show in this list
@@ -17,6 +18,7 @@ const PuzzleList = React.memo(
     // All tags for this hunt, including those not used by any puzzles
     allTags: TagType[];
     canUpdate: boolean;
+    canDestroy: boolean;
     suppressTags?: string[];
   }) => {
     // This component just renders the puzzles provided, in order.
@@ -32,6 +34,7 @@ const PuzzleList = React.memo(
               bookmarked={bookmarked.has(puzzle._id)}
               allTags={allTags}
               canUpdate={canUpdate}
+              canDestroy={canDestroy}
               suppressTags={suppressTags}
             />
           );
