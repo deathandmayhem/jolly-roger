@@ -295,6 +295,58 @@ export function userMayUpdateHunt(
   return userHasEffectiveRoleForHunt(user, hunt._id, "hunt_owner");
 }
 
+// Hunt roles behave as a tri-state: every hunt owner also holds the operator
+// role, so that anything checking for operators includes them.
+export function huntRoleForUser(
+  user: Pick<Meteor.User, "roles">,
+  huntId: string,
+): ConfiguredPermissionLevel {
+  if (userHasAssignedRoleForHunt(user, huntId, "hunt_owner")) {
+    return "hunt_owner";
+  } else if (userHasAssignedRoleForHunt(user, huntId, "operator")) {
+    return "operator";
+  } else {
+    return "member";
+  }
+}
+
+export const ROLES_FOR_HUNT_ROLE: Record<
+  ConfiguredPermissionLevel,
+  DefinedRole[]
+> = {
+  hunt_owner: ["hunt_owner", "operator"],
+  operator: ["operator"],
+  member: [],
+};
+
+// The hunt roles that `actor` may give `target`, including their current one.
+// Empty if `actor` may not change `target`'s role at all.
+export function huntRolesUserMayAssign(
+  actor: Pick<Meteor.User, "_id" | "hunts" | "roles"> | null | undefined,
+  hunt: Pick<HuntType, "_id" | "customPermissions"> | null | undefined,
+  target: Pick<Meteor.User, "_id" | "hunts" | "roles">,
+): ConfiguredPermissionLevel[] {
+  if (!actor || !hunt) {
+    return [];
+  }
+  if (actor._id === target._id || !userIsInHunt(target, hunt._id)) {
+    return [];
+  }
+
+  // Unlike operators, hunt owners can only be managed by other hunt owners (or
+  // admins), since they can reconfigure every other permission.
+  if (userHasEffectiveRoleForHunt(actor, hunt._id, "hunt_owner")) {
+    return ["hunt_owner", "operator", "member"];
+  }
+  if (
+    userHasPermissionForAction(actor, hunt, "manageOperators") &&
+    huntRoleForUser(target, hunt._id) !== "hunt_owner"
+  ) {
+    return ["operator", "member"];
+  }
+  return [];
+}
+
 export function userMayJoinCallsForHunt(
   user: Pick<Meteor.User, "roles" | "hunts"> | null | undefined,
   huntId: string,

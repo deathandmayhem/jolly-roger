@@ -320,14 +320,15 @@
     "alert": "这里展示所有 Jolly Roger 注册的成员，不仅仅是今年 Mystery Hunt 的队伍成员。如果想看某一活动的成员，前往该活动页面再点击「队员」。",
     "inviteSomeone": "邀请新人",
     "operator": "管理员",
-    "makeOperator": "设为管理员",
-    "promoteOperator": "设置管理员",
     "confirmPromote": "你确定要将 <strong>{{name}}</strong> 设置为管理员吗？",
     "hunt_owner": "活动负责人",
-    "promoteButton": "设置",
-    "demoteButton": "撤职",
-    "demoteOperator": "撤职管理员",
-    "confirmDemote": "你确定你要撤销 <strong>{{name}}</strong> 的管理员身份吗？"
+    "member": "队员",
+    "changeRole": "更改活动角色",
+    "changeRoleButton": "更改角色",
+    "confirmMakeHuntOwner": "你确定要将 <strong>{{name}}</strong> 设为活动负责人吗？活动负责人可以更改本次活动的任何设置和权限，包括指定其他活动负责人。",
+    "confirmDemoteHuntOwnerToOperator": "你确定要撤销 <strong>{{name}}</strong> 的活动负责人身份吗？对方仍将是管理员，但将无法再更改本次活动的设置或权限，也无法管理活动负责人。",
+    "confirmDemoteHuntOwnerToMember": "你确定要同时撤销 <strong>{{name}}</strong> 的活动负责人和管理员身份吗？对方将无法再更改本次活动的设置或权限，并将失去本次活动仅授予管理员和活动负责人的所有权限。",
+    "confirmMakeMember": "你确定要撤销 <strong>{{name}}</strong> 的管理员身份吗？"
   },
   "invite": {
     "title": "邀请队友",
