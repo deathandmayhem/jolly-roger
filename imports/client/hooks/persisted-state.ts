@@ -39,6 +39,30 @@ export const useOperatorActionsHiddenForHunt = (huntId: string) => {
   ] as const;
 };
 
+// An explicit per-hunt choice to show or hide pending guesses in the
+// notification center. A hunt that's absent uses the default, which is to show
+// them only if the user may operate the guess queue.
+export type GuessQueueNotificationsState = Record<string /* huntId */, boolean>;
+export const useGuessQueueNotifications = () => {
+  return useLocalStorage<GuessQueueNotificationsState>(
+    "guessQueueNotifications",
+    {},
+  );
+};
+export const useGuessQueueNotificationsForHunt = (huntId: string) => {
+  const [guessQueueNotifications, setGuessQueueNotifications] =
+    useGuessQueueNotifications();
+  return [
+    guessQueueNotifications?.[huntId],
+    useCallback(
+      (show: boolean) => {
+        setGuessQueueNotifications((prev) => ({ ...prev, [huntId]: show }));
+      },
+      [setGuessQueueNotifications, huntId],
+    ),
+  ] as const;
+};
+
 export type PuzzleListState = {
   displayMode: "group" | "unlock";
   showSolved: boolean;

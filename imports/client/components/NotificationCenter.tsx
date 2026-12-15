@@ -51,7 +51,10 @@ import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
 import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
-import { useOperatorActionsHidden } from "../hooks/persisted-state";
+import {
+  useGuessQueueNotifications,
+  useOperatorActionsHidden,
+} from "../hooks/persisted-state";
 import { useBlockReasons } from "../hooks/useBlockUpdate";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -117,12 +120,14 @@ const GuessMessage = React.memo(
     puzzle,
     hunt,
     guesser,
+    canOperate,
     onDismiss,
   }: {
     guess: GuessType;
     puzzle: PuzzleType;
     hunt: HuntType;
     guesser: string;
+    canOperate: boolean;
     onDismiss: (guessId: string) => void;
   }) => {
     const [nextState, setNextState] = useState<GuessType["state"]>();
@@ -187,7 +192,7 @@ const GuessMessage = React.memo(
 
     const linkTarget = `/hunts/${puzzle.hunt}/puzzles/${puzzle._id}`;
 
-    const disableForms = guess.state !== "pending";
+    const disableForms = guess.state !== "pending" || !canOperate;
 
     const correctButtonVariant =
       guess.state === "correct" ? "success" : "outline-secondary";
@@ -928,6 +933,8 @@ const NotificationCenter = () => {
     Object.fromEntries(activeOperatorHunts.map((h) => [h, true])),
   );
 
+  const [guessQueueNotifications] = useGuessQueueNotifications();
+
   const pendingAnnouncementsLoading = useTypedSubscribe(
     pendingAnnouncementsForSelf,
   );
@@ -961,6 +968,7 @@ const NotificationCenter = () => {
   }, []);
 
   const selfUserId = useTracker(() => Meteor.userId()!, []);
+  const self = useTracker(() => Meteor.user(), []);
   // Lookup tables to support guesses/pendingAnnouncements/chatNotifications/bookmarkNotifications
   const hunts = useTracker(
     () =>
@@ -992,20 +1000,22 @@ const NotificationCenter = () => {
   const guesses = useTracker(() => {
     if (loading) return [];
     const user = Meteor.user();
-    const guessQueueHunts = [...hunts.values()]
-      .filter((hunt) =>
-        userHasPermissionForAction(user, hunt, "operateGuessQueue"),
+    const shownHunts = [...hunts.values()]
+      .filter(
+        (hunt) =>
+          guessQueueNotifications[hunt._id] ??
+          userHasPermissionForAction(user, hunt, "operateGuessQueue"),
       )
       .map((hunt) => hunt._id);
     return Guesses.find(
       {
         $and: [
           {
-            // Only display pending guesses for hunts whose guess queue we may
-            // operate. It's possible that e.g. on a puzzle page, we'll be
+            // Only display pending guesses for hunts whose guess queue we're
+            // following. It's possible that e.g. on a puzzle page, we'll be
             // subscribed to all guesses for that puzzle, so we should avoid
             // showing guess queue UI for other hunts.
-            hunt: { $in: guessQueueHunts },
+            hunt: { $in: shownHunts },
           },
           {
             $or: [
@@ -1019,7 +1029,7 @@ const NotificationCenter = () => {
     )
       .fetch()
       .filter((g) => puzzles.has(g.puzzle));
-  }, [loading, hunts, recentGuessEpoch, puzzles]);
+  }, [loading, hunts, recentGuessEpoch, guessQueueNotifications, puzzles]);
   const pendingAnnouncements = useTracker(
     () =>
       loading
@@ -1158,7 +1168,6 @@ const NotificationCenter = () => {
   guesses.forEach((g) => {
     const dismissedAt = dismissedGuesses[g._id];
     if (dismissedAt && dismissedAt > (g.updatedAt ?? g.createdAt)) return;
-    if (operatorActionsHidden[g.hunt]) return;
     const hunt = hunts.get(g.hunt);
     const puzzle = puzzles.get(g.puzzle);
     if (!hunt || !puzzle) return;
@@ -1170,6 +1179,7 @@ const NotificationCenter = () => {
         puzzle={puzzle}
         hunt={hunt}
         guesser={displayNames.get(g.createdBy) ?? "???"}
+        canOperate={userHasPermissionForAction(self, hunt, "operateGuessQueue")}
         onDismiss={dismissGuess}
       />,
     );
