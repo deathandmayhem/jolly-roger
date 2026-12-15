@@ -13,6 +13,13 @@ function isOperatorForHunt(
   return user.roles?.[hunt._id]?.includes("operator") ?? false;
 }
 
+export function userIsInHunt(
+  user: Pick<Meteor.User, "hunts">,
+  huntId: string,
+): boolean {
+  return user.hunts?.includes(huntId) ?? false;
+}
+
 export function listAllRolesForHunt(
   user: Pick<Meteor.User, "roles"> | null | undefined,
   hunt: Pick<HuntType, "_id"> | null | undefined,
