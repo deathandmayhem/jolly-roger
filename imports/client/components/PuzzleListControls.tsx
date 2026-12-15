@@ -215,7 +215,7 @@ const PuzzleListControls = ({
       />
       <OperatorActionsFormGroup>
         <FormLabel>
-          {t("puzzleList.operatorInterface", "Operator Interface")}
+          {t("puzzleList.privilegedActions", "Puzzle management UI")}
         </FormLabel>
         <ButtonToolbar>
           <StyledToggleButtonGroup

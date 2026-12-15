@@ -188,9 +188,9 @@
     },
     "deleted": {
       "modalTitle": "此 Jolly Roger 页面已被删除",
-      "body1": "管理员已从 Jolly Roger 中删除了此谜题。你仍然可以查看之前的信息，但今后将无法编辑共享文档或发送新的聊天消息。",
+      "body1": "此谜题已从 Jolly Roger 中删除。你仍然可以查看之前的信息，但今后将无法编辑共享文档或发送新的聊天消息。",
       "body2": "我们希望确保此页面不会给大家造成干扰，因此题目列表里将不再链接到此页面。如果需要保存任何信息，请在完成前务必保留此 URL。",
-      "undeleteHelp": "作为管理员，你可以恢复已删除的谜题：",
+      "undeleteHelp": "你可以恢复此谜题：",
       "undelete": "恢复谜题"
     },
     "answerOrGuess": {
@@ -244,7 +244,7 @@
   "puzzleList": {
     "maybeMatchWarning": "没有未解谜题符合搜索条件，下面显示符合条件的已解谜题",
     "solvedPuzzles": "已解谜题",
-    "operatorInterface": "管理员界面",
+    "privilegedActions": "谜题管理界面",
     "organizeBy": "排序方式",
     "byGroup": "按分区",
     "byUnlock": "按解锁",
@@ -490,7 +490,7 @@
     "breadcrumbTitle": "解谜活动",
     "yourHunts": "你加入了以下解谜活动",
     "newHunt": "新建解谜活动",
-    "notInAnyHunt": "你尚未加入任何解谜活动。",
+    "notInAnyHunt": "你尚未加入任何解谜活动。可以请其他人邀请你加入。",
     "otherHunts": "其它解谜活动",
     "noOtherHunts": "没有你尚未加入的解谜活动。",
     "delete": {
