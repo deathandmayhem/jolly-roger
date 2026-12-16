@@ -1,0 +1,135 @@
+import { promisify } from "node:util";
+import { Meteor } from "meteor/meteor";
+import { Random } from "meteor/random";
+import { Tracker } from "meteor/tracker";
+import { assert } from "chai";
+import sinon from "sinon";
+import z from "zod";
+import FixtureHunt from "../../imports/FixtureHunt";
+import {
+  FIREHOSE_PAGE_SIZE,
+  FIREHOSE_WINDOW,
+} from "../../imports/lib/config/firehose";
+import type { ChatMessageType } from "../../imports/lib/models/ChatMessages";
+import ChatMessages, {
+  contentFromMessage,
+} from "../../imports/lib/models/ChatMessages";
+import createFixtureHunt from "../../imports/methods/createFixtureHunt";
+import provisionFirstUser from "../../imports/methods/provisionFirstUser";
+import TypedMethod from "../../imports/methods/TypedMethod";
+import resetDatabase from "../lib/resetDatabase";
+import { USER_EMAIL, USER_PASSWORD } from "./lib";
+
+const insertMessages = new TypedMethod(
+  "test.methods.firehose.insertMessages",
+  z.tuple([z.strictObject({ timestamps: z.date().array() })]),
+  z.void(),
+);
+
+if (Meteor.isServer) {
+  const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
+    require("../../imports/server/methods/defineMethod").default;
+
+  defineMethod(insertMessages, {
+    async run({ timestamps }) {
+      if (!Meteor.isAppTest) {
+        throw new Meteor.Error(500, "This code must not run in production");
+      }
+      for (const timestamp of timestamps) {
+        await ChatMessages.insertAsync({
+          hunt: FixtureHunt._id,
+          puzzle: Random.id(),
+          content: contentFromMessage("test message"),
+          timestamp,
+        });
+      }
+    },
+  });
+}
+
+if (Meteor.isClient) {
+  const { act, cleanup, renderHook } =
+    require("@testing-library/react") as typeof import("@testing-library/react");
+  const useFirehoseMessages =
+    require("../../imports/client/hooks/useFirehoseMessages")
+      .default as typeof import("../../imports/client/hooks/useFirehoseMessages").default;
+
+  describe("useFirehoseMessages", function () {
+    // Tests refer to messages by when they were sent, in seconds after `start`
+    const start = Date.UTC(2026, 0, 16);
+    const at = (second: number) => new Date(start + second * 1000);
+    const secondOf = (m: ChatMessageType) =>
+      (m.timestamp.getTime() - start) / 1000;
+    const range = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, i) => from + i);
+    const insert = (seconds: number[]) =>
+      insertMessages.callPromise({ timestamps: seconds.map(at) });
+
+    beforeEach(async function () {
+      await resetDatabase("useFirehoseMessages");
+      await provisionFirstUser.callPromise({
+        email: USER_EMAIL,
+        password: USER_PASSWORD,
+      });
+      await promisify(Meteor.loginWithPassword)(USER_EMAIL, USER_PASSWORD);
+      await createFixtureHunt.callPromise();
+    });
+
+    afterEach(function () {
+      cleanup();
+      sinon.restore();
+    });
+
+    it("drops older pages every so often, unless you're scrolled up", async function () {
+      const clock = sinon.useFakeTimers({
+        now: start,
+        toFake: ["Date", "setInterval", "clearInterval"],
+      });
+      // The server handles messages from each client in order, so by the time
+      // this method returns, any subscription changes have gone through too.
+      const roundTrip = () =>
+        act(async () => {
+          Tracker.flush();
+          await insert([]);
+          Tracker.flush();
+        });
+      // The hook finds out where a page starts before subscribing to it
+      const sync = async () => {
+        await roundTrip();
+        await roundTrip();
+      };
+      const all = range(-(FIREHOSE_PAGE_SIZE + 50), 0);
+      const newest = all.slice(-FIREHOSE_PAGE_SIZE);
+      await insert(all);
+
+      let pinned = false;
+      const isPinned = () => pinned;
+      const renders: number[][] = [];
+      const { result } = renderHook(() => {
+        const firehose = useFirehoseMessages(FixtureHunt._id, isPinned);
+        renders.push(firehose.messages.map(secondOf));
+        return firehose;
+      });
+      await sync();
+      assert.deepEqual(renders.at(-1), newest);
+
+      act(() => result.current.loadOlder!());
+      await sync();
+      assert.deepEqual(renders.at(-1), all);
+
+      act(() => void clock.tick(FIREHOSE_WINDOW));
+      await sync();
+      assert.deepEqual(renders.at(-1), all);
+
+      pinned = true;
+      renders.length = 0;
+      act(() => void clock.tick(FIREHOSE_WINDOW));
+      await sync();
+      assert.deepEqual(renders.at(-1), newest);
+      // The newest messages should never have gone away, even briefly
+      renders.forEach((messages) => {
+        assert.includeMembers(messages, newest);
+      });
+    });
+  });
+}

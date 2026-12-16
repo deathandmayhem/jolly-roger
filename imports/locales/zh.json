@@ -95,8 +95,9 @@
     "firehose": {
       "title": "聊天记录",
       "breadcrumbTitle": "聊天记录",
-      "loading": "正在加载所有聊天消息，请耐心等待。这可能需要一些时间。",
-      "description": "此日志包含整个活动的所有聊天消息，可能会有一些延迟。",
+      "loading": "正在加载聊天消息...",
+      "loadingOlder": "正在加载更早的消息...",
+      "description": "此日志包含整个活动的所有聊天消息。向上滚动可加载更早的消息。",
       "filterBy": "搜索消息内容或发送者",
       "messageCount": "正在显示 {{filteredCount}}/{{totalCount}} 条消息"
     }

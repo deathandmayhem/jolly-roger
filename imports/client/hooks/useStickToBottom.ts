@@ -9,15 +9,25 @@ function useStickToBottom() {
   const contentRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const lastScrollTopRef = useRef(0);
+  const isPinned = useCallback(() => pinnedRef.current, []);
+
+  // While we're at the bottom, the browser's scroll anchoring can move us up
+  // when content changes, and that would look like the user scrolling up
+  const setPinned = useCallback((pinned: boolean) => {
+    pinnedRef.current = pinned;
+    if (scrollRef.current) {
+      scrollRef.current.style.overflowAnchor = pinned ? "none" : "";
+    }
+  }, []);
 
   const scrollToBottom = useCallback(() => {
     const scroller = scrollRef.current;
     if (!scroller) {
       return;
     }
-    pinnedRef.current = true;
+    setPinned(true);
     scroller.scrollTop = scroller.scrollHeight;
-  }, []);
+  }, [setPinned]);
 
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
@@ -34,18 +44,18 @@ function useStickToBottom() {
 
     const onScroll = () => {
       if (isAtBottom()) {
-        pinnedRef.current = true;
+        setPinned(true);
       } else if (scroller.scrollTop < lastScrollTopRef.current) {
         // Content can grow between our own scroll and its event, so only an
         // upward scroll means the user left the bottom.
-        pinnedRef.current = false;
+        setPinned(false);
       }
       lastScrollTopRef.current = scroller.scrollTop;
     };
     const observer = new ResizeObserver(() => {
       // A resize can bring the bottom into view without firing a scroll event
       if (pinnedRef.current || isAtBottom()) {
-        pinnedRef.current = true;
+        setPinned(true);
         scroller.scrollTop = scroller.scrollHeight;
       }
     });
@@ -57,9 +67,9 @@ function useStickToBottom() {
       scroller.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };
-  }, [scrollToBottom]);
+  }, [scrollToBottom, setPinned]);
 
-  return { scrollRef, contentRef, scrollToBottom };
+  return { scrollRef, contentRef, scrollToBottom, isPinned };
 }
 
 export default useStickToBottom;
