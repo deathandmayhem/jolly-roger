@@ -27,6 +27,7 @@ import {
 import usePuzzleListCollapse, {
   type PuzzleListCollapse,
 } from "../hooks/usePuzzleListCollapse";
+import useSearchQuery from "../hooks/useSearchQuery";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
 import HuntNav from "./HuntNav";
@@ -116,12 +117,13 @@ const PuzzleListView = ({
     [searchParams, setSearchParams],
   );
 
-  const matchesSearch = useMemo(() => {
-    const searchKeys = searchString.split(" ").filter((key) => key.length > 0);
-    return searchKeys.length > 0
-      ? compilePuzzleMatcher(allTags, searchKeys)
-      : undefined;
-  }, [searchString, allTags]);
+  const { query: searchQuery, error: searchError } =
+    useSearchQuery(searchString);
+  const matchesSearch = useMemo(
+    () =>
+      searchQuery ? compilePuzzleMatcher(allTags, searchQuery) : undefined,
+    [searchQuery, allTags],
+  );
 
   const list = useMemo(
     () =>
@@ -163,6 +165,7 @@ const PuzzleListView = ({
         operatorActionsHidden={operatorActionsHidden}
         onOperatorActionsHiddenChange={setOperatorActionsHidden}
         searchString={searchString}
+        searchError={searchError}
         onSearchStringChange={setSearchString}
       />
       <div>
