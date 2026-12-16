@@ -1,7 +1,7 @@
 # Jolly Roger development tips
 
 Jolly Roger is written in TypeScript using the Meteor web framework (v3).
-To run Jolly Roger locally, first [install Meteor](https://www.meteor.com/install).
+To run Jolly Roger locally, first [install Meteor](https://docs.meteor.com/about/install.html).
 
 ## Running a local server for development
 
