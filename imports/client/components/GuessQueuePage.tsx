@@ -14,7 +14,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useParams } from "react-router";
 import styled, { css } from "styled-components";
 import { indexedById } from "../../lib/listUtils";
 import type { GuessType } from "../../lib/models/Guesses";
@@ -30,6 +30,7 @@ import { guessURL } from "../../model-helpers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useObservedFind from "../hooks/useObservedFind";
+import useSearchParamState from "../hooks/useSearchParamState";
 import useSearchQuery from "../hooks/useSearchQuery";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -353,8 +354,7 @@ const GuessBlock = React.memo(
 
 const GuessQueuePage = () => {
   const huntId = useParams<"huntId">().huntId!;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchString = searchParams.get("q") ?? "";
+  const [searchString, setSearchString] = useSearchParamState("q");
   const { query: searchQuery, error: searchError } =
     useSearchQuery(searchString);
 
@@ -405,19 +405,6 @@ const GuessQueuePage = () => {
 
   const searchBarRef = useRef<HTMLInputElement>(null);
   useFocusRefOnFindHotkey(searchBarRef);
-
-  const setSearchString = useCallback(
-    (val: string) => {
-      const u = new URLSearchParams(searchParams);
-      if (val) {
-        u.set("q", val);
-      } else {
-        u.delete("q");
-      }
-      setSearchParams(u);
-    },
-    [searchParams, setSearchParams],
-  );
 
   const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
     useCallback(

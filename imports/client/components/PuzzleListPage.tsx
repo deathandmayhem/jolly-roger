@@ -2,11 +2,11 @@ import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router";
+import { useParams } from "react-router";
 import styled, { css } from "styled-components";
 import {
   buildPuzzleList,
@@ -27,6 +27,7 @@ import {
 import usePuzzleListCollapse, {
   type PuzzleListCollapse,
 } from "../hooks/usePuzzleListCollapse";
+import useSearchParamState from "../hooks/useSearchParamState";
 import useSearchQuery from "../hooks/useSearchQuery";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
@@ -97,25 +98,10 @@ const PuzzleListView = ({
     [canUpdate, huntId, operatorActionsHidden],
   );
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchString = searchParams.get("q") ?? "";
+  const [searchString, setSearchString] = useSearchParamState("q");
   const [displayMode, setDisplayMode] = useHuntPuzzleListDisplayMode(huntId);
   const [showSolved, setShowSolved] = useHuntPuzzleListShowSolved(huntId);
   const collapse = usePuzzleListCollapse(huntId, searchString !== "");
-
-  const setSearchString = useCallback(
-    (val: string) => {
-      const u = new URLSearchParams(searchParams);
-      if (val) {
-        u.set("q", val);
-      } else {
-        u.delete("q");
-      }
-
-      setSearchParams(u);
-    },
-    [searchParams, setSearchParams],
-  );
 
   const { query: searchQuery, error: searchError } =
     useSearchQuery(searchString);

@@ -9,6 +9,7 @@ configure({ reactStrictMode: true });
 
 import "./unit/imports/client/components/InsertImage";
 import "./unit/imports/client/hooks/useObservedFind";
+import "./unit/imports/client/hooks/useSearchParamState";
 import "./unit/imports/client/hooks/useSearchQuery";
 import "./unit/imports/client/search";
 import "./unit/imports/lib/buildPuzzleList";

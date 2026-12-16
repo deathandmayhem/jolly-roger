@@ -9,7 +9,7 @@ import FormControl from "react-bootstrap/FormControl";
 import FormGroup from "react-bootstrap/FormGroup";
 import InputGroup from "react-bootstrap/InputGroup";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router";
+import { useParams } from "react-router";
 import styled from "styled-components";
 import { indexedById } from "../../lib/listUtils";
 import type { ChatMessageType } from "../../lib/models/ChatMessages";
@@ -23,6 +23,7 @@ import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFireh
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useObservedFind from "../hooks/useObservedFind";
+import useSearchParamState from "../hooks/useSearchParamState";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -189,8 +190,7 @@ function compileChatMessageMatcher(
 
 const FirehosePage = () => {
   const huntId = useParams<"huntId">().huntId!;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchString = searchParams.get("q") ?? "";
+  const [searchString, setSearchString] = useSearchParamState("q");
 
   const { t } = useTranslation();
 
@@ -229,19 +229,6 @@ const FirehosePage = () => {
   const searchBarRef = useRef<HTMLInputElement>(null);
 
   useFocusRefOnFindHotkey(searchBarRef);
-
-  const setSearchString = useCallback(
-    (val: string) => {
-      const u = new URLSearchParams(searchParams);
-      if (val) {
-        u.set("q", val);
-      } else {
-        u.delete("q");
-      }
-      setSearchParams(u);
-    },
-    [searchParams, setSearchParams],
-  );
 
   const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
     useCallback(
