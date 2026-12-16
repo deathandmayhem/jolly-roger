@@ -93,6 +93,32 @@ describe("parseSearchQuery", function () {
     }
     assert.equal(parseSearchQuery("x:[a TO b]").kind, "error");
   });
+
+  it("reports errors liqe would otherwise only throw while searching", function () {
+    for (const [query, expected] of [
+      ["answer:/?/", "Invalid regular expression"],
+      ["/(/", "Invalid regular expression"],
+      ["crossword OR NOT (title:/a**/ x)", "Invalid regular expression"],
+      ["confidence:>abc", "Expected a number"],
+    ] as const) {
+      const parsed = parseSearchQuery(query);
+      assert.equal(parsed.kind, "error", query);
+      if (parsed.kind === "error") {
+        assert.include(parsed.message, expected, query);
+      }
+    }
+  });
+
+  it("accepts valid regexes, wildcards, and comparisons", function () {
+    for (const query of [
+      "answer:/^ROCK/i",
+      "foo* title:ba?",
+      "confidence:>=50",
+      'title:"x" OR NOT (is:meta crossword)',
+    ]) {
+      assert.equal(parseSearchQuery(query).kind, "ok", query);
+    }
+  });
 });
 
 describe("compilePuzzleMatcher", function () {

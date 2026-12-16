@@ -1,4 +1,10 @@
-import { type LiqeQuery, parse, test } from "liqe";
+import {
+  type LiqeQuery,
+  type ParserAst,
+  parse,
+  type TagToken,
+  test,
+} from "liqe";
 import type { GuessType } from "../lib/models/Guesses";
 import type { PuzzleType } from "../lib/models/Puzzles";
 import type { TagType } from "../lib/models/Tags";
@@ -14,16 +20,58 @@ type ParsedSearchQuery =
   | { kind: "ok"; ast: LiqeQuery }
   | { kind: "error"; message: string };
 
+// A document in which the term's field holds an empty string, so that testing
+// the term against it reaches the term's value test.
+function probeDocumentFor(tag: TagToken): Record<string, unknown> {
+  if (tag.field.type === "ImplicitField") {
+    return { probe: "" };
+  }
+  const path = tag.field.path ?? [tag.field.name];
+  return path.reduceRight<unknown>(
+    (inner, key) => ({ [key]: inner }),
+    "",
+  ) as Record<string, unknown>;
+}
+
+// liqe only compiles regexes (`answer:/x/`) and type-checks comparisons
+// (`confidence:>x`) when a term is first tested against a document, so a query
+// that parses can still throw mid-search. Test every term once against a probe
+// document so those errors surface here instead.
+function validateTerms(ast: ParserAst) {
+  switch (ast.type) {
+    case "Tag":
+      test(ast, probeDocumentFor(ast));
+      break;
+    case "LogicalExpression":
+      validateTerms(ast.left);
+      validateTerms(ast.right);
+      break;
+    case "UnaryOperator":
+      validateTerms(ast.operand);
+      break;
+    case "ParenthesizedExpression":
+      validateTerms(ast.expression);
+      break;
+    case "EmptyExpression":
+      break;
+    default:
+      ast satisfies never;
+  }
+}
+
 function parseSearchQuery(query: string): ParsedSearchQuery {
   if (query.trim() === "") {
     return { kind: "empty" };
   }
   try {
-    return { kind: "ok", ast: parse(query) };
+    const ast = parse(query);
+    validateTerms(ast);
+    return { kind: "ok", ast };
   } catch (error) {
     // liqe throws its own SyntaxError for malformed input, a plain Error ("Found
     // no parsings.") for input that ends early, and TypeError for bad range
-    // bounds.
+    // bounds or non-numeric comparisons. Invalid regexes throw the built-in
+    // SyntaxError.
     const message = error instanceof Error ? error.message : String(error);
     return {
       kind: "error",
