@@ -42,6 +42,7 @@ import addPuzzleTag from "../../methods/addPuzzleTag";
 import removePuzzleTag from "../../methods/removePuzzleTag";
 import renameTag from "../../methods/renameTag";
 import { useBreadcrumb } from "../hooks/breadcrumb";
+import useSearchQuery from "../hooks/useSearchQuery";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
 import { mediaBreakpointDown } from "./styling/responsive";
@@ -493,24 +494,17 @@ const BulkAddRemoveSection = ({
     [],
   );
 
+  const { query: searchQuery, error: searchError } =
+    useSearchQuery(searchString);
   const puzzlesMatchingSearchString = useCallback(
     (puzzles: PuzzleType[]): PuzzleType[] => {
-      const searchKeys = searchString.split(" ");
-      if (searchKeys.length === 1 && searchKeys[0] === "") {
+      if (!searchQuery) {
         // No search query, so no need to do fancy search computation
         return puzzles;
-      } else {
-        const searchKeysWithEmptyKeysRemoved = searchKeys.filter((key) => {
-          return key.length > 0;
-        });
-        const isInteresting = compilePuzzleMatcher(
-          allTags,
-          searchKeysWithEmptyKeysRemoved,
-        );
-        return puzzles.filter(isInteresting);
       }
+      return puzzles.filter(compilePuzzleMatcher(allTags, searchQuery));
     },
-    [searchString, allTags],
+    [searchQuery, allTags],
   );
 
   const matchingSearch = puzzlesMatchingSearchString(allPuzzles);
@@ -586,18 +580,25 @@ const BulkAddRemoveSection = ({
         )}
       </p>
       <SearchFormGroup controlId={`${idPrefix}-puzzle-search`}>
-        <InputGroup>
+        <InputGroup hasValidation>
           <FormControl
             as="input"
             type="text"
             ref={searchBarRef}
-            placeholder={t("tags.filterBy", "Filter by title, answer, or tag")}
+            placeholder={t(
+              "tags.filterBy",
+              "Filter by title, answer, or tag (e.g. group:foo -solved:true)",
+            )}
             value={searchString}
             onChange={onSearchStringChange}
+            isInvalid={searchError !== undefined}
           />
           <Button variant="secondary" onClick={clearSearch}>
             <FontAwesomeIcon icon={faEraser} />
           </Button>
+          <FormControl.Feedback type="invalid">
+            {searchError}
+          </FormControl.Feedback>
         </InputGroup>
       </SearchFormGroup>
       <PuzzleListToolbar>

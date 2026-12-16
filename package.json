@@ -54,6 +54,7 @@
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "ip-address": "^10.7.7",
+    "liqe": "3.8.10",
     "logfmt": "^1.4.0",
     "marked": "^18.4.1",
     "mediasoup": "^3.34.1",
