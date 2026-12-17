@@ -5,7 +5,13 @@ import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSkullCrossbones } from "@fortawesome/free-solid-svg-icons/faSkullCrossbones";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useCallback, useId, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import Button from "react-bootstrap/Button";
 import type { FormControlProps } from "react-bootstrap/FormControl";
 import FormControl from "react-bootstrap/FormControl";
@@ -14,7 +20,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useParams } from "react-router";
 import styled, { css } from "styled-components";
 import { indexedById } from "../../lib/listUtils";
 import type { GuessType } from "../../lib/models/Guesses";
@@ -30,6 +36,7 @@ import { guessURL } from "../../model-helpers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useObservedFind from "../hooks/useObservedFind";
+import useSearchString from "../hooks/useSearchString";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import { compileGuessMatcher } from "../search";
@@ -352,8 +359,8 @@ const GuessBlock = React.memo(
 
 const GuessQueuePage = () => {
   const huntId = useParams<"huntId">().huntId!;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchString = searchParams.get("q") ?? "";
+  const [searchString, setSearchString] = useSearchString();
+  const deferredSearchString = useDeferredValue(searchString);
 
   const guessesLoading = useTypedSubscribe(guessesForGuessQueue, { huntId });
   const loading = guessesLoading();
@@ -403,19 +410,6 @@ const GuessQueuePage = () => {
   const searchBarRef = useRef<HTMLInputElement>(null);
   useFocusRefOnFindHotkey(searchBarRef);
 
-  const setSearchString = useCallback(
-    (val: string) => {
-      const u = new URLSearchParams(searchParams);
-      if (val) {
-        u.set("q", val);
-      } else {
-        u.delete("q");
-      }
-      setSearchParams(u);
-    },
-    [searchParams, setSearchParams],
-  );
-
   const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
     useCallback(
       (e) => {
@@ -430,7 +424,7 @@ const GuessQueuePage = () => {
 
   const filteredGuesses = useCallback(
     (allGuesses: GuessType[], puzzleMap: Map<string, PuzzleType>) => {
-      const searchKeys = searchString.split(" ");
+      const searchKeys = deferredSearchString.split(" ");
       const guessesForKnownPuzzles = allGuesses.filter((guess) =>
         puzzleMap.has(guess.puzzle),
       );
@@ -452,7 +446,7 @@ const GuessQueuePage = () => {
 
       return interestingGuesses;
     },
-    [searchString, puzzles, displayNames],
+    [deferredSearchString, puzzles, displayNames],
   );
 
   const idPrefix = useId();
