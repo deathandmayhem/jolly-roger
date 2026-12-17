@@ -6,6 +6,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
@@ -225,3 +226,33 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           docker buildx imagetools inspect '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}'
+
+  # Approve and merge Dependabot updates that pass CI, unless they bump a major
+  # version. Set the DEPENDABOT_AUTO_MERGE repository variable to anything other
+  # than "true" to pause this (e.g. during Mystery Hunt).
+  automerge:
+    name: Merge Dependabot update
+    needs: merge
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]' && vars.DEPENDABOT_AUTO_MERGE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+      - name: Approve and merge
+        if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr review --approve "$PR"
+          gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR"
+          # GitHub doesn't run workflows for pushes made with GITHUB_TOKEN, so
+          # we have to start the main build ourselves
+          gh workflow run build.yml --ref main
