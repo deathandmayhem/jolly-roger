@@ -37,8 +37,11 @@ function showUnsupportedPage() {
   document.body.append(container);
 }
 
-// Check for the newest feature we depend on (es2023.array)
-if (typeof Array.prototype.toSorted !== "function") {
+// Check for the newest features we depend on (es2023.array and CSS @scope)
+if (
+  typeof Array.prototype.toSorted !== "function" ||
+  !("CSSScopeRule" in window)
+) {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", showUnsupportedPage);
   } else {
