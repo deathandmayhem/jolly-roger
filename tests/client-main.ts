@@ -20,6 +20,9 @@ import "./unit/imports/lib/TypedPublication";
 import "./unit/imports/lib/ValidateShape";
 import "./unit/imports/methods/TypedMethod";
 
+import "./unit/imports/client/useAttentionReport";
+
+import "./acceptance/attentionReporting";
 import "./acceptance/authentication";
 import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
