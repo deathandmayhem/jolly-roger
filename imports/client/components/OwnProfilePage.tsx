@@ -18,7 +18,7 @@ import FormLabel from "react-bootstrap/FormLabel";
 import FormText from "react-bootstrap/FormText";
 import ListGroup from "react-bootstrap/ListGroup";
 import ListGroupItem from "react-bootstrap/ListGroupItem";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
 import Flags from "../../Flags";
 import { formatDiscordName } from "../../lib/discord";
@@ -729,9 +729,7 @@ const OwnProfilePage = ({
       </FormGroup>
 
       <FormGroup className="mb-3" controlId={`${idPrefix}-dingwords`}>
-        <FormLabel>
-          {t("profile.dingwords.label", "Dingwords (experimental)")}
-        </FormLabel>
+        <FormLabel>{t("profile.dingwords.label", "Dingwords")}</FormLabel>
         <FormControl
           type="text"
           value={dingwordsFlat}
@@ -740,13 +738,19 @@ const OwnProfilePage = ({
           placeholder="cryptic,biology,chemistry"
         />
         <FormText>
-          {t(
-            "profile.dingwords.help",
-            `Get an in-app notification if anyone sends a chat message
-            containing one of your comma-separated, case-insensitive dingwords
-            as a substring. This feature is experimental and may be disabled
-            without notice.`,
-          )}
+          <Trans
+            i18nKey="profile.dingwords.help"
+            t={t}
+            defaults={`Get an in-app notification if anyone sends a chat
+              message containing one of your comma-separated, case-insensitive
+              dingwords. A dingword can be one or more words, and its last word
+              only has to match the start of a word, so <code>crypt</code>
+              matches "cryptic" and <code>text adventure</code> matches "text
+              adventures". To match only whole words, put the dingword in
+              quotes, so <code>"tea"</code> won't match "team" and
+              <code>"text adventure"</code> won't match "text adventures".`}
+            components={{ code: <code /> }}
+          />
         </FormText>
       </FormGroup>
 
