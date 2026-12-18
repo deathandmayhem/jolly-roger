@@ -281,7 +281,7 @@ const Tag = (props: TagProps) => {
     const sharedTag = allTagsIfPresent!.find((t) => t.name === sharedTagName);
     const relatedPuzzles = sortPuzzlesByRelevanceWithinPuzzleGroup(
       getRelatedPuzzles(),
-      sharedTag,
+      sharedTag ? [sharedTag] : [],
       tagIndex,
     );
     const clipboardData = relatedPuzzles
