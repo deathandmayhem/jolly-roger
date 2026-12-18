@@ -73,10 +73,7 @@ export type ImageElement = {
   children: CustomText[];
 };
 export type CustomElement =
-  | MessageElement
-  | RoleMentionElement
-  | MentionElement
-  | ImageElement;
+  MessageElement | RoleMentionElement | MentionElement | ImageElement;
 declare module "slate" {
   interface CustomTypes {
     Editor: BaseEditor & ReactEditor & HistoryEditor;

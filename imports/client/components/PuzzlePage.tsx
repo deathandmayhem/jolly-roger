@@ -137,13 +137,7 @@ const DEBUG_SHOW_CALL_STATE = false;
 const tabId = Random.id();
 
 type FilteredChatFields =
-  | "_id"
-  | "hunt"
-  | "puzzle"
-  | "content"
-  | "sender"
-  | "timestamp"
-  | "edited";
+  "_id" | "hunt" | "puzzle" | "content" | "sender" | "timestamp" | "edited";
 type FilteredChatMessageType = Pick<ChatMessageType, FilteredChatFields>;
 
 // It doesn't need to be, but this is consistent with the 576px transition used in other pages' css
