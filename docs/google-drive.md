@@ -251,7 +251,8 @@ configured. (For admins, it also includes info about whether or not the script
 is currently up to date, driving a reminder to update). Assuming it is
 configured, the `InsertImage` React component drives inserting images on the
 client side using the `listDocumentSheets` and `insertDocumentImage` Meteor
-methods to front the API methods of our Google Apps Script project.
+methods to front the API methods of our Google Apps Script project. Both methods
+are restricted to members of the hunt the document belongs to.
 
 Finally, even though the [insertImage method][] supports uploading image data
 directly, it has extremely stringent size limits (2 MB and one million pixels)
