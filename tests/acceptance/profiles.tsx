@@ -367,6 +367,11 @@ if (Meteor.isClient) {
           password: "password",
           displayName: "U3",
         });
+        const outsideHuntUserId: string = await createUserForTest({
+          email: "jolly-roger+outside-hunt@deathandmayhem.com",
+          password: "password",
+          displayName: "U4",
+        });
 
         const huntId: string = await createHunt.callPromise({
           name: "Test Hunt",
@@ -374,13 +379,22 @@ if (Meteor.isClient) {
         const otherHuntId: string = await createHunt.callPromise({
           name: "Other Hunt",
         });
+        const outsideHuntId: string = await createHunt.callPromise({
+          name: "Outside Hunt",
+        });
 
+        // userId is an operator in huntId, a plain member of otherHuntId, and
+        // not a member of outsideHuntId.
         await joinHunt.callPromise({ huntId, userId });
         await joinHunt.callPromise({ huntId: otherHuntId, userId });
         await joinHunt.callPromise({ huntId, userId: sameHuntUserId });
         await joinHunt.callPromise({
           huntId: otherHuntId,
           userId: differentHuntUserId,
+        });
+        await joinHunt.callPromise({
+          huntId: outsideHuntId,
+          userId: outsideHuntUserId,
         });
 
         await addUserToRole.callPromise({
@@ -398,6 +412,11 @@ if (Meteor.isClient) {
           scope: otherHuntId,
           role: "operator",
         });
+        await addUserToRole.callPromise({
+          userId: outsideHuntUserId,
+          scope: outsideHuntId,
+          role: "operator",
+        });
 
         await promisify(Meteor.loginWithPassword)(
           "jolly-roger@deathandmayhem.com",
@@ -405,6 +424,7 @@ if (Meteor.isClient) {
         );
         await subscribeAsync("huntRoles", huntId);
         await subscribeAsync("huntRoles", otherHuntId);
+        await subscribeAsync("huntRoles", outsideHuntId);
 
         const userIsOperatorForAnyHunt = (u: Meteor.User) =>
           huntsUserIsOperatorFor(u).size > 0;
@@ -413,15 +433,11 @@ if (Meteor.isClient) {
         );
         assert.sameMembers(
           operators.map((u) => u._id),
-          [userId, sameHuntUserId],
-          "Should only show operators in hunt where you are an operator",
+          [userId, sameHuntUserId, differentHuntUserId],
+          "Should show roles in every hunt you're a member of, and only those",
         );
 
-        await addUserToRole.callPromise({
-          userId,
-          scope: otherHuntId,
-          role: "operator",
-        });
+        await joinHunt.callPromise({ huntId: outsideHuntId, userId });
         await stabilize();
 
         operators = (await MeteorUsers.find().fetchAsync()).filter(
@@ -429,8 +445,8 @@ if (Meteor.isClient) {
         );
         assert.sameMembers(
           operators.map((u) => u._id),
-          [userId, sameHuntUserId, differentHuntUserId],
-          "Should update when hunt roles changes",
+          [userId, sameHuntUserId, differentHuntUserId, outsideHuntUserId],
+          "Should update when hunt membership changes",
         );
       });
     });
