@@ -3,13 +3,14 @@ import {
   FIREHOSE_PAGE_SIZE,
   FIREHOSE_PAGE_STARTS_COLLECTION,
 } from "../../lib/config/firehose";
+import { firehoseSearchSelector } from "../../lib/firehoseSearch";
 import ChatMessages from "../../lib/models/ChatMessages";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import firehosePageStart from "../../lib/publications/firehosePageStart";
 import definePublication from "./definePublication";
 
 definePublication(firehosePageStart, {
-  async run({ huntId, before }) {
+  async run({ huntId, before, search }) {
     if (!this.userId) {
       return [];
     }
@@ -21,6 +22,7 @@ definePublication(firehosePageStart, {
 
     const oldestOnPage = await ChatMessages.findOneAsync(
       {
+        ...firehoseSearchSelector(search),
         hunt: huntId,
         timestamp: { $lt: before },
       },
@@ -32,6 +34,7 @@ definePublication(firehosePageStart, {
     );
     this.added(FIREHOSE_PAGE_STARTS_COLLECTION, Random.id(), {
       before,
+      search,
       start: oldestOnPage?.timestamp,
     });
     this.ready();

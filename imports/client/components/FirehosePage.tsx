@@ -5,8 +5,8 @@ import type { TFunction } from "i18next";
 import type { UIEvent } from "react";
 import React, {
   useCallback,
-  useDeferredValue,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
@@ -18,6 +18,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import styled from "styled-components";
+import { useDebounceValue } from "usehooks-ts";
 import { indexedById } from "../../lib/listUtils";
 import type { ChatMessageType } from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
@@ -36,6 +37,8 @@ import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import CalendarTime from "./CalendarTime";
 import FixedLayout from "./styling/FixedLayout";
+
+const SEARCH_DEBOUNCE = 300; // milliseconds
 
 const FirehosePageLayout = styled.div`
   padding: 8px 15px;
@@ -123,46 +126,10 @@ const LoadingOlderRow = styled.div`
   overflow-anchor: none;
 `;
 
-// Could probably move to imports/client/search some day.
-// Still in this file for now since we use asFlatString.
-function compileChatMessageMatcher(
-  puzzles: Map<string, PuzzleType>,
-  displayNames: Map<string, string>,
-  searchKeys: string[],
-  t: TFunction,
-): (c: ChatMessageType) => boolean {
-  // Given a set of puzzles, display names, and search keys,
-  // compileChatMessageMatcher returns a function that, given a chat message,
-  // returns true if all search keys match that message in some way, and
-  // false if any of the search keys cannot be found.
-  const lowerSearchKeys = searchKeys.map((key) => key.toLowerCase());
-  return (chatMessage) => {
-    const haystackString = asFlatString(
-      chatMessage,
-      displayNames,
-      t,
-    ).toLowerCase();
-    const senderDisplayName = (
-      chatMessage.sender
-        ? (displayNames.get(chatMessage.sender) ?? "")
-        : "jolly-roger"
-    ).toLowerCase();
-    const puzzleName =
-      puzzles.get(chatMessage.puzzle)?.title.toLowerCase() ?? "";
-    return lowerSearchKeys.every((key) => {
-      return (
-        haystackString.includes(key) ||
-        senderDisplayName.includes(key) ||
-        puzzleName.includes(key)
-      );
-    });
-  };
-}
-
 const FirehosePage = () => {
   const huntId = useParams<"huntId">().huntId!;
   const [searchString, setSearchString] = useSearchString();
-  const deferredSearchString = useDeferredValue(searchString);
+  const [debouncedSearch] = useDebounceValue(searchString, SEARCH_DEBOUNCE);
 
   const { t } = useTranslation();
 
@@ -176,22 +143,15 @@ const FirehosePage = () => {
     huntId,
     includeDeleted: true,
   });
-  const { scrollRef, contentRef, isPinned } = useStickToBottom();
-  useHoldPlace(scrollRef, contentRef);
-  const {
-    loading: chatMessagesLoading,
-    hasOlder,
-    messages: chatMessages,
-    loadOlder,
-  } = useFirehoseMessages(huntId, isPinned);
-  const loading = profilesLoading() || puzzlesLoading() || chatMessagesLoading;
+  const namesLoading = profilesLoading() || puzzlesLoading();
 
   const displayNames = useTracker(() => {
-    return loading ? new Map<string, string>() : indexedDisplayNames();
-  }, [loading]);
+    return namesLoading ? new Map<string, string>() : indexedDisplayNames();
+  }, [namesLoading]);
   const allPuzzles = useObservedFind(
-    () => (loading ? undefined : Puzzles.findAllowingDeleted({ hunt: huntId })),
-    [loading, huntId],
+    () =>
+      namesLoading ? undefined : Puzzles.findAllowingDeleted({ hunt: huntId }),
+    [namesLoading, huntId],
   );
   const puzzles = useMemo(() => {
     if (!allPuzzles) {
@@ -199,6 +159,28 @@ const FirehosePage = () => {
     }
     return indexedById(allPuzzles);
   }, [allPuzzles]);
+
+  const { scrollRef, contentRef, scrollToBottom, isPinned } =
+    useStickToBottom();
+  useHoldPlace(scrollRef, contentRef);
+  const {
+    loading: chatMessagesLoading,
+    hasOlder,
+    searching,
+    messages,
+    loadOlder,
+  } = useFirehoseMessages(
+    huntId,
+    debouncedSearch,
+    displayNames,
+    puzzles,
+    isPinned,
+  );
+  const loading = namesLoading || chatMessagesLoading;
+
+  useLayoutEffect(() => {
+    scrollToBottom();
+  }, [debouncedSearch, scrollToBottom]);
 
   const searchBarRef = useRef<HTMLInputElement>(null);
 
@@ -216,34 +198,24 @@ const FirehosePage = () => {
     setSearchString("");
   }, [setSearchString]);
 
-  const filteredChats = useCallback(
-    (allChatMessages: ChatMessageType[]) => {
-      const searchKeys = deferredSearchString.split(" ");
-      let interestingChatMessages;
-
-      if (searchKeys.length === 1 && searchKeys[0] === "") {
-        interestingChatMessages = allChatMessages;
-      } else {
-        const searchKeysWithEmptyKeysRemoved = searchKeys.filter((key) => {
-          return key.length > 0;
-        });
-        const isInteresting = compileChatMessageMatcher(
-          puzzles,
-          displayNames,
-          searchKeysWithEmptyKeysRemoved,
-          t,
-        );
-        interestingChatMessages = allChatMessages.filter(isInteresting);
-      }
-
-      return interestingChatMessages;
-    },
-    [deferredSearchString, puzzles, displayNames, t],
-  );
-
-  const chats = useMemo(() => {
-    return filteredChats(chatMessages);
-  }, [filteredChats, chatMessages]);
+  let searchStatus;
+  if (searching) {
+    searchStatus = t(
+      "chat.firehose.matchesSoFar",
+      "{{count}} matches so far, searching older messages...",
+      { count: messages.length },
+    );
+  } else if (hasOlder) {
+    searchStatus = t(
+      "chat.firehose.matchesOrMore",
+      "{{count}}+ matches. Older ones load as you scroll up.",
+      { count: messages.length },
+    );
+  } else {
+    searchStatus = t("chat.firehose.matches", "{{count}} matches", {
+      count: messages.length,
+    });
+  }
 
   const onScroll = (e: UIEvent<HTMLElement>) => {
     // Start loading before you reach the top
@@ -282,16 +254,7 @@ const FirehosePage = () => {
             </Button>
           </InputGroup>
         </FormGroup>
-        <div>
-          {t(
-            "chat.firehose.messageCount",
-            "Showing {{filteredCount}}/{{totalCount}} messages",
-            {
-              filteredCount: chats.length,
-              totalCount: chatMessages.length,
-            },
-          )}
-        </div>
+        {debouncedSearch.trim() && <div>{searchStatus}</div>}
         <MessagesPane ref={scrollRef} onScroll={onScroll}>
           {!loading && hasOlder && (
             <LoadingOlderRow>
@@ -301,7 +264,7 @@ const FirehosePage = () => {
           <div ref={contentRef}>
             {loading
               ? t("chat.firehose.loading", "Loading chat messages...")
-              : chats.map((msg) => (
+              : messages.map((msg) => (
                   <Message
                     key={msg._id}
                     msg={msg}

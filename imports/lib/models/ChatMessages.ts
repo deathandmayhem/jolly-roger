@@ -12,9 +12,11 @@ const UserMentionBlock = z.object({
 });
 export type ChatMessageMentionNodeType = z.infer<typeof UserMentionBlock>;
 
+export const MentionableRoles = ["operator"] as const;
+
 const RoleMentionBlock = z.object({
   type: z.literal("role-mention"),
-  roleId: z.literal("operator"), // expand this into a union if we add more roles
+  roleId: z.enum(MentionableRoles),
 });
 export type ChatMessageRoleMentionNodeType = z.infer<typeof RoleMentionBlock>;
 

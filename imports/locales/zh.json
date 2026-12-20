@@ -99,7 +99,11 @@
       "loadingOlder": "正在加载更早的消息...",
       "description": "此日志包含整个活动的所有聊天消息。向上滚动可加载更早的消息。",
       "filterBy": "搜索消息内容或发送者",
-      "messageCount": "正在显示 {{filteredCount}}/{{totalCount}} 条消息"
+      "matchesSoFar_zero": "正在搜索更早的消息...",
+      "matchesSoFar": "目前找到 {{count}} 条匹配的消息，正在搜索更早的消息...",
+      "matchesOrMore": "找到 {{count}}+ 条匹配的消息。向上滚动可加载更早的匹配消息。",
+      "matches_zero": "没有匹配的消息",
+      "matches": "找到 {{count}} 条匹配的消息"
     }
   },
   "navigation": {

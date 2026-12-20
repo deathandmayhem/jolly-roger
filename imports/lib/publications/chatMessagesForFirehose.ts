@@ -1,4 +1,5 @@
 import z from "zod";
+import { FirehoseSearchTerm } from "../firehoseSearch";
 import TypedPublication from "./TypedPublication";
 
 export default new TypedPublication(
@@ -8,6 +9,7 @@ export default new TypedPublication(
       huntId: z.string(),
       since: z.date(),
       before: z.date().optional(),
+      search: FirehoseSearchTerm.array().default([]),
     }),
   ]),
 );

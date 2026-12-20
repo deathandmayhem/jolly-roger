@@ -106,7 +106,13 @@ if (Meteor.isClient) {
       const isPinned = () => pinned;
       const renders: number[][] = [];
       const { result } = renderHook(() => {
-        const firehose = useFirehoseMessages(FixtureHunt._id, isPinned);
+        const firehose = useFirehoseMessages(
+          FixtureHunt._id,
+          "",
+          new Map(),
+          new Map(),
+          isPinned,
+        );
         renders.push(firehose.messages.map(secondOf));
         return firehose;
       });

@@ -1,10 +1,11 @@
+import { firehoseSearchSelector } from "../../lib/firehoseSearch";
 import ChatMessages from "../../lib/models/ChatMessages";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
 import definePublication from "./definePublication";
 
 definePublication(chatMessagesForFirehose, {
-  async run({ huntId, since, before }) {
+  async run({ huntId, since, before, search }) {
     if (!this.userId) {
       return [];
     }
@@ -16,6 +17,7 @@ definePublication(chatMessagesForFirehose, {
 
     return ChatMessages.find(
       {
+        ...firehoseSearchSelector(search),
         hunt: huntId,
         timestamp: { $gte: since, ...(before && { $lt: before }) },
       },

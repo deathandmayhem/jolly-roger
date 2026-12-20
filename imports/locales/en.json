@@ -25,7 +25,16 @@
     "viewersContext_other": "{{count}} viewers",
 
     "viewer_one": "viewer",
-    "viewer_other": "viewers"
+    "viewer_other": "viewers",
+
+    "firehose": {
+      "matchesSoFar_zero": "Searching older messages...",
+      "matchesSoFar_one": "{{count}} match so far, searching older messages...",
+      "matchesSoFar_other": "{{count}} matches so far, searching older messages...",
+      "matches_zero": "No matches",
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matches"
+    }
   },
   "notification": {
     "dingwords": {
