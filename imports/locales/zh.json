@@ -188,9 +188,9 @@
     },
     "deleted": {
       "modalTitle": "此 Jolly Roger 页面已被删除",
-      "body1": "管理员已从 Jolly Roger 中删除了此谜题。你仍然可以查看之前的信息，但今后将无法编辑共享文档或发送新的聊天消息。",
+      "body1": "此谜题已从 Jolly Roger 中删除。你仍然可以查看之前的信息，但今后将无法编辑共享文档或发送新的聊天消息。",
       "body2": "我们希望确保此页面不会给大家造成干扰，因此题目列表里将不再链接到此页面。如果需要保存任何信息，请在完成前务必保留此 URL。",
-      "undeleteHelp": "作为管理员，你可以恢复已删除的谜题：",
+      "undeleteHelp": "你可以恢复此谜题：",
       "undelete": "恢复谜题"
     },
     "answerOrGuess": {
@@ -244,14 +244,18 @@
   "puzzleList": {
     "maybeMatchWarning": "没有未解谜题符合搜索条件，下面显示符合条件的已解谜题",
     "solvedPuzzles": "已解谜题",
-    "operatorInterface": "管理员界面",
+    "privilegedActions": "谜题管理界面",
     "organizeBy": "排序方式",
     "byGroup": "按分区",
     "byUnlock": "按解锁",
     "filteredPuzzleCountMessage": "共有 {{allPuzzlesCount}} 道谜题，显示 {{retainedCount}} 道",
     "bookmarked": "已关注",
     "noGroupSpecified": "未指定分区",
-    "deletedPuzzlesGroup": "已删除的谜题（仅管理员可见）",
+    "deletedPuzzlesGroup": {
+      "hunt_owner": "已删除的谜题（仅活动负责人可见）",
+      "operator": "已删除的谜题（仅管理员可见）",
+      "member": "已删除的谜题"
+    },
     "filterByPlaceholder": "按标题、答案、或标签筛选",
     "openPuzzle": "打开谜题网页"
   },
@@ -316,13 +320,15 @@
     "alert": "这里展示所有 Jolly Roger 注册的成员，不仅仅是今年 Mystery Hunt 的队伍成员。如果想看某一活动的成员，前往该活动页面再点击「队员」。",
     "inviteSomeone": "邀请新人",
     "operator": "管理员",
-    "makeOperator": "设为管理员",
-    "promoteOperator": "设置管理员",
     "confirmPromote": "你确定要将 <strong>{{name}}</strong> 设置为管理员吗？",
-    "promoteButton": "设置",
-    "demoteButton": "撤职",
-    "demoteOperator": "撤职管理员",
-    "confirmDemote": "你确定你要撤销 <strong>{{name}}</strong> 的管理员身份吗？"
+    "hunt_owner": "活动负责人",
+    "member": "队员",
+    "changeRole": "更改活动角色",
+    "changeRoleButton": "更改角色",
+    "confirmMakeHuntOwner": "你确定要将 <strong>{{name}}</strong> 设为活动负责人吗？活动负责人可以更改本次活动的任何设置和权限，包括指定其他活动负责人。",
+    "confirmDemoteHuntOwnerToOperator": "你确定要撤销 <strong>{{name}}</strong> 的活动负责人身份吗？对方仍将是管理员，但将无法再更改本次活动的设置或权限，也无法管理活动负责人。",
+    "confirmDemoteHuntOwnerToMember": "你确定要同时撤销 <strong>{{name}}</strong> 的活动负责人和管理员身份吗？对方将无法再更改本次活动的设置或权限，并将失去本次活动仅授予管理员和活动负责人的所有权限。",
+    "confirmMakeMember": "你确定要撤销 <strong>{{name}}</strong> 的管理员身份吗？"
   },
   "invite": {
     "title": "邀请队友",
@@ -415,9 +421,26 @@
       "field": "注册提示信息",
       "help": "这条消息（以 Markdown 形式渲染）将显示给尚未参与本次解谜活动的用户，适合放置注册说明和指引。"
     },
-    "openInvites": {
-      "field": "公开邀请链接",
-      "help": "已勾选时，任何队员都可以邀请新人加入活动；否则，只有管理员可以邀请新人加入活动。"
+    "customPermissions": {
+      "field": "权限"
+    },
+    "permissions": {
+      "defaults": "使用默认权限",
+      "customize": "自定义权限",
+      "hunt_owners": "活动负责人",
+      "operators": "管理员",
+      "members": "队员",
+      "actions": {
+        "inviteUsers": "谁可以邀请新人",
+        "bulkInviteUsers": "谁可以批量邀请新人",
+        "manageOperators": "谁可以设置和撤销管理员",
+        "manageInvitationLink": "谁可以管理邀请链接",
+        "editPuzzles": "谁可以添加和修改谜题",
+        "deletePuzzles": "谁可以删除和恢复谜题",
+        "operateGuessQueue": "谁可以处理猜测队列（如已启用）",
+        "sendAnnouncements": "谁可以发布公告",
+        "purgeHunt": "谁可以清除本次活动的所有数据"
+      }
     },
     "guessQueue": {
       "field": "猜测队列",
@@ -468,7 +491,7 @@
     "breadcrumbTitle": "解谜活动",
     "yourHunts": "你加入了以下解谜活动",
     "newHunt": "新建解谜活动",
-    "notInAnyHunt": "你尚未加入任何解谜活动。",
+    "notInAnyHunt": "你尚未加入任何解谜活动。可以请其他人邀请你加入。",
     "otherHunts": "其它解谜活动",
     "noOtherHunts": "没有你尚未加入的解谜活动。",
     "delete": {
@@ -511,7 +534,8 @@
     "filterBy": "按标题、答案、或提交者筛选",
     "openDiscussionTooltip": "打开 Jolly Roger 讨论区",
     "openPuzzleTooltip": "打开谜题页面",
-    "returnToQueue": "返回队列"
+    "returnToQueue": "返回队列",
+    "notifications": "猜测队列通知"
   },
   "serverSetup": {
     "title": "服务器设置",

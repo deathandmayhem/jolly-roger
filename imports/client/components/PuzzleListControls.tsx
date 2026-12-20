@@ -117,6 +117,7 @@ const PuzzleListControls = ({
   huntId,
   tags,
   canUpdate,
+  canDestroy,
   displayMode,
   onDisplayModeChange,
   showSolved,
@@ -129,6 +130,7 @@ const PuzzleListControls = ({
   huntId: string;
   tags: TagType[];
   canUpdate: boolean;
+  canDestroy: boolean;
   displayMode: PuzzleListState["displayMode"];
   onDisplayModeChange: (mode: PuzzleListState["displayMode"]) => void;
   showSolved: boolean;
@@ -202,7 +204,8 @@ const PuzzleListControls = ({
 
   const idPrefix = useId();
 
-  const addPuzzleContent = canUpdate && (
+  const canManagePuzzles = canUpdate || canDestroy;
+  const addPuzzleContent = canManagePuzzles && (
     <>
       <PuzzleModalForm
         huntId={huntId}
@@ -212,7 +215,7 @@ const PuzzleListControls = ({
       />
       <OperatorActionsFormGroup>
         <FormLabel>
-          {t("puzzleList.operatorInterface", "Operator Interface")}
+          {t("puzzleList.privilegedActions", "Puzzle management UI")}
         </FormLabel>
         <ButtonToolbar>
           <StyledToggleButtonGroup
@@ -239,19 +242,19 @@ const PuzzleListControls = ({
           </StyledToggleButtonGroup>
         </ButtonToolbar>
       </OperatorActionsFormGroup>
-      {!operatorActionsHidden && (
+      {!operatorActionsHidden && canUpdate ? (
         <AddPuzzleFormGroup>
           <StyledButton variant="primary" onClick={showAddModal}>
             <FontAwesomeIcon icon={faPlus} />{" "}
             {t("puzzle.edit.addPuzzle", "Add a puzzle")}
           </StyledButton>
         </AddPuzzleFormGroup>
-      )}
+      ) : undefined}
     </>
   );
 
   return (
-    <ViewControls $canUpdate={canUpdate}>
+    <ViewControls $canUpdate={canManagePuzzles}>
       <FormGroup>
         <FormLabel>{t("puzzleList.organizeBy", "Organize by")}</FormLabel>
         <ButtonToolbar>
@@ -308,10 +311,10 @@ const PuzzleListControls = ({
       </FormGroup>
       {addPuzzleContent}
       <SearchFormGroup
-        $canUpdate={canUpdate}
+        $canUpdate={canManagePuzzles}
         controlId={`${idPrefix}-puzzle-search`}
       >
-        <SearchFormLabel $canUpdate={canUpdate}>
+        <SearchFormLabel $canUpdate={canManagePuzzles}>
           {t("common.search", "Search")}
         </SearchFormLabel>
         <InputGroup>

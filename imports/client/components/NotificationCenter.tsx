@@ -35,8 +35,8 @@ import PendingAnnouncements from "../../lib/models/PendingAnnouncements";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import {
-  huntsUserIsOperatorFor,
   listAllRolesForHunt,
+  userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import bookmarkNotificationsForSelf from "../../lib/publications/bookmarkNotificationsForSelf";
 import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncementsForSelf";
@@ -50,7 +50,7 @@ import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
 import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
-import { useOperatorActionsHidden } from "../hooks/persisted-state";
+import { useGuessQueueNotifications } from "../hooks/persisted-state";
 import { useBlockReasons } from "../hooks/useBlockUpdate";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -116,12 +116,14 @@ const GuessMessage = React.memo(
     puzzle,
     hunt,
     guesser,
+    canOperate,
     onDismiss,
   }: {
     guess: GuessType;
     puzzle: PuzzleType;
     hunt: HuntType;
     guesser: string;
+    canOperate: boolean;
     onDismiss: (guessId: string) => void;
   }) => {
     const [nextState, setNextState] = useState<GuessType["state"]>();
@@ -186,7 +188,7 @@ const GuessMessage = React.memo(
 
     const linkTarget = `/hunts/${puzzle.hunt}/puzzles/${puzzle._id}`;
 
-    const disableForms = guess.state !== "pending";
+    const disableForms = guess.state !== "pending" || !canOperate;
 
     const correctButtonVariant =
       guess.state === "correct" ? "success" : "outline-secondary";
@@ -911,24 +913,9 @@ const NotificationCenter = () => {
 
   const [pendingUpdate, blockReasons] = useBlockReasons();
 
-  const operatorHunts = useTracker(
-    () => [...huntsUserIsOperatorFor(Meteor.user())],
-    [],
-  );
-  const fetchPendingGuesses = operatorHunts.length > 0;
-  const pendingGuessesLoading = useTypedSubscribe(
-    fetchPendingGuesses ? pendingGuessesForSelf : undefined,
-  );
+  const pendingGuessesLoading = useTypedSubscribe(pendingGuessesForSelf);
 
-  const [operatorActionsHidden] = useOperatorActionsHidden();
-  const activeOperatorHunts = operatorHunts.filter(
-    (huntId) => !operatorActionsHidden[huntId],
-  );
-  useSubscribe(
-    activeOperatorHunts.length > 0 ? "subscribers.inc" : undefined,
-    "operators",
-    Object.fromEntries(activeOperatorHunts.map((h) => [h, true])),
-  );
+  const [guessQueueNotifications] = useGuessQueueNotifications();
 
   const pendingAnnouncementsLoading = useTypedSubscribe(
     pendingAnnouncementsForSelf,
@@ -963,6 +950,7 @@ const NotificationCenter = () => {
   }, []);
 
   const selfUserId = useTracker(() => Meteor.userId()!, []);
+  const self = useTracker(() => Meteor.user(), []);
   // Lookup tables to support guesses/pendingAnnouncements/chatNotifications/bookmarkNotifications
   const hunts = useTracker(
     () =>
@@ -991,35 +979,39 @@ const NotificationCenter = () => {
   const [recentGuessEpoch, setRecentGuessEpoch] = useState(
     () => Date.now() - LINGER_PERIOD,
   );
-  const guesses = useTracker(
-    () =>
-      loading || !fetchPendingGuesses
-        ? []
-        : Guesses.find(
-            {
-              $and: [
-                {
-                  // Only display pending guesses for hunts in which we are an operator.
-                  // It's possible that e.g. on a puzzle page, we'll be subscribed to
-                  // all guesses for that puzzle, so we should avoid showing guess
-                  // queue UI if we're an operator for a different hunt but not the
-                  // one the guess is for.
-                  hunt: { $in: operatorHunts },
-                },
-                {
-                  $or: [
-                    { state: "pending" },
-                    { updatedAt: { $gt: new Date(recentGuessEpoch) } },
-                  ],
-                },
-              ],
-            },
-            { sort: { createdAt: 1 } },
-          )
-            .fetch()
-            .filter((g) => puzzles.has(g.puzzle)),
-    [loading, fetchPendingGuesses, operatorHunts, recentGuessEpoch, puzzles],
-  );
+  const guesses = useTracker(() => {
+    if (loading) return [];
+    const user = Meteor.user();
+    const shownHunts = [...hunts.values()]
+      .filter(
+        (hunt) =>
+          guessQueueNotifications[hunt._id] ??
+          userHasPermissionForAction(user, hunt, "operateGuessQueue"),
+      )
+      .map((hunt) => hunt._id);
+    return Guesses.find(
+      {
+        $and: [
+          {
+            // Only display pending guesses for hunts whose guess queue we're
+            // following. It's possible that e.g. on a puzzle page, we'll be
+            // subscribed to all guesses for that puzzle, so we should avoid
+            // showing guess queue UI for other hunts.
+            hunt: { $in: shownHunts },
+          },
+          {
+            $or: [
+              { state: "pending" },
+              { updatedAt: { $gt: new Date(recentGuessEpoch) } },
+            ],
+          },
+        ],
+      },
+      { sort: { createdAt: 1 } },
+    )
+      .fetch()
+      .filter((g) => puzzles.has(g.puzzle));
+  }, [loading, hunts, recentGuessEpoch, guessQueueNotifications, puzzles]);
   const pendingAnnouncements = useTracker(
     () =>
       loading
@@ -1158,7 +1150,6 @@ const NotificationCenter = () => {
   guesses.forEach((g) => {
     const dismissedAt = dismissedGuesses[g._id];
     if (dismissedAt && dismissedAt > (g.updatedAt ?? g.createdAt)) return;
-    if (operatorActionsHidden[g.hunt]) return;
     const hunt = hunts.get(g.hunt);
     const puzzle = puzzles.get(g.puzzle);
     if (!hunt || !puzzle) return;
@@ -1170,6 +1161,7 @@ const NotificationCenter = () => {
         puzzle={puzzle}
         hunt={hunt}
         guesser={displayNames.get(g.createdBy) ?? "???"}
+        canOperate={userHasPermissionForAction(self, hunt, "operateGuessQueue")}
         onDismiss={dismissGuess}
       />,
     );

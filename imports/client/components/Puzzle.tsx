@@ -134,6 +134,7 @@ const Puzzle = React.memo(
     bookmarked,
     allTags,
     canUpdate,
+    canDestroy,
     suppressTags,
   }: {
     puzzle: PuzzleType;
@@ -141,12 +142,14 @@ const Puzzle = React.memo(
     // All tags associated with the hunt.
     allTags: TagType[];
     canUpdate: boolean;
+    canDestroy: boolean;
     suppressTags?: string[];
   }) => {
     const [operatorActionsHidden] = useOperatorActionsHiddenForHunt(
       puzzle.hunt,
     );
     const showEdit = canUpdate && !operatorActionsHidden;
+    const showDestroy = canDestroy && !operatorActionsHidden;
 
     // Generating the edit modals for all puzzles is expensive, so we do it
     // lazily. The first time the modal button is clicked, we change this state
@@ -189,38 +192,34 @@ const Puzzle = React.memo(
 
     const { t } = useTranslation();
 
-    const editButtons = useMemo(() => {
-      if (showEdit) {
-        return (
-          <>
-            <StyledButton
-              onClick={onShowEditModal}
-              variant={theme.basicMode}
-              title={`${t("puzzle.edit.editPuzzle", "Edit puzzle")}...`}
-            >
-              <FontAwesomeIcon icon={faEdit} />
-            </StyledButton>
-            {!puzzle.deleted && (
-              <StyledButton
-                onClick={onShowDeleteModal}
-                variant={theme.basicMode}
-                title={`${t("puzzle.delete.deletePuzzle", "Delete puzzle")}...`}
-              >
-                <FontAwesomeIcon icon={faMinus} />
-              </StyledButton>
-            )}
-          </>
-        );
+    const editButton = useMemo(() => {
+      if (!showEdit) {
+        return null;
       }
-      return null;
-    }, [
-      showEdit,
-      puzzle.deleted,
-      onShowEditModal,
-      onShowDeleteModal,
-      theme.basicMode,
-      t,
-    ]);
+      return (
+        <StyledButton
+          onClick={onShowEditModal}
+          variant={theme.basicMode}
+          title={`${t("puzzle.edit.editPuzzle", "Edit puzzle")}...`}
+        >
+          <FontAwesomeIcon icon={faEdit} />
+        </StyledButton>
+      );
+    }, [showEdit, onShowEditModal, theme.basicMode, t]);
+    const deleteButton = useMemo(() => {
+      if (!showDestroy || puzzle.deleted) {
+        return null;
+      }
+      return (
+        <StyledButton
+          onClick={onShowDeleteModal}
+          variant={theme.basicMode}
+          title={`${t("puzzle.delete.deletePuzzle", "Delete puzzle")}...`}
+        >
+          <FontAwesomeIcon icon={faMinus} />
+        </StyledButton>
+      );
+    }, [showDestroy, puzzle.deleted, onShowDeleteModal, theme.basicMode, t]);
 
     // id, title, answer, tags
     const linkTarget = `/hunts/${puzzle.hunt}/puzzles/${puzzle._id}`;
@@ -268,7 +267,8 @@ const Puzzle = React.memo(
               as={StyledButton}
               variant={theme.basicMode}
             />
-            {showEdit && editButtons}
+            {editButton}
+            {deleteButton}
           </ButtonGroup>
         </PuzzleControlButtonsColumn>
         <PuzzleTitleColumn>

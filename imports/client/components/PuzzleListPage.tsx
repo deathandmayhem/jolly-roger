@@ -16,7 +16,11 @@ import Bookmarks from "../../lib/models/Bookmarks";
 import Hunts from "../../lib/models/Hunts";
 import Puzzles from "../../lib/models/Puzzles";
 import Tags from "../../lib/models/Tags";
-import { userMayWritePuzzlesForHunt } from "../../lib/permission_stubs";
+import {
+  requiredPermissionForAction,
+  userHasPermissionForAction,
+} from "../../lib/permission_stubs";
+import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import puzzlesForPuzzleList from "../../lib/publications/puzzlesForPuzzleList";
 import {
@@ -67,9 +71,13 @@ const anyCollapsed = (
 const PuzzleListView = ({
   huntId,
   canUpdate,
+  canDestroy,
+  requiredPermissionLevelToDestroy,
 }: {
   huntId: string;
   canUpdate: boolean;
+  canDestroy: boolean;
+  requiredPermissionLevelToDestroy: ConfiguredPermissionLevel;
 }) => {
   const allPuzzles = useTracker(
     () => Puzzles.find({ hunt: huntId }).fetch(),
@@ -91,10 +99,10 @@ const PuzzleListView = ({
 
   const deletedPuzzles = useTracker(
     () =>
-      !canUpdate || operatorActionsHidden
+      !canDestroy || operatorActionsHidden
         ? undefined
         : Puzzles.findDeleted({ hunt: huntId }).fetch(),
-    [canUpdate, huntId, operatorActionsHidden],
+    [canDestroy, huntId, operatorActionsHidden],
   );
 
   const [searchString, setSearchString] = useSearchString();
@@ -145,6 +153,7 @@ const PuzzleListView = ({
         huntId={huntId}
         tags={allTags}
         canUpdate={canUpdate}
+        canDestroy={canDestroy}
         displayMode={displayMode}
         onDisplayModeChange={setDisplayMode}
         showSolved={showSolved}
@@ -196,6 +205,8 @@ const PuzzleListView = ({
             bookmarked={bookmarked}
             allTags={allTags}
             canUpdate={canUpdate}
+            canDestroy={canDestroy}
+            requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
           />
         ))}
       </div>
@@ -208,14 +219,22 @@ const PuzzleListPage = () => {
 
   // Assertion is safe because hunt is already subscribed and checked by HuntApp
   const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
-  const canUpdate = useTracker(
-    () => userMayWritePuzzlesForHunt(Meteor.user(), hunt),
-    [hunt],
-  );
+  const { canUpdate, canDestroy, requiredPermissionLevelToDestroy } =
+    useTracker(() => {
+      const user = Meteor.user();
+      return {
+        canUpdate: userHasPermissionForAction(user, hunt, "editPuzzles"),
+        canDestroy: userHasPermissionForAction(user, hunt, "deletePuzzles"),
+        requiredPermissionLevelToDestroy: requiredPermissionForAction(
+          hunt,
+          "deletePuzzles",
+        ),
+      };
+    }, [hunt]);
 
   const puzzlesLoading = useTypedSubscribe(puzzlesForPuzzleList, {
     huntId,
-    includeDeleted: canUpdate,
+    includeDeleted: canDestroy,
   });
   const loading = puzzlesLoading();
 
@@ -232,7 +251,12 @@ const PuzzleListPage = () => {
         <HuntNav />
       </HuntNavWrapper>
 
-      <PuzzleListView huntId={huntId} canUpdate={canUpdate} />
+      <PuzzleListView
+        huntId={huntId}
+        canUpdate={canUpdate}
+        canDestroy={canDestroy}
+        requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
+      />
     </div>
   );
 };

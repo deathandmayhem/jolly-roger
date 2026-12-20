@@ -6,7 +6,7 @@ Migrations.add({
   name: "Backfill new open signups property on hunts",
   async up() {
     await Hunts.updateAsync(
-      <any>{ openSignups: null },
+      { openSignups: null },
       { $set: { openSignups: false } },
       { multi: true },
     );
