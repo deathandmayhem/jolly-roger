@@ -1,10 +1,11 @@
-import { indexedById } from "./listUtils";
+import { groupedBy, indexedById } from "./listUtils";
 import type { PuzzleType } from "./models/Puzzles";
 import type { TagType } from "./models/Tags";
 import { computeSolvedness } from "./solvedness";
 
 interface PuzzleGroup {
-  sharedTag?: TagType;
+  // Oldest first. Empty for the ungrouped group.
+  sharedTags: TagType[];
   puzzles: PuzzleType[];
   subgroups: PuzzleGroup[];
 }
@@ -12,7 +13,7 @@ interface PuzzleGroup {
 // Used with interior mutability for preparing `PuzzleGroup`s suitable for
 // returning to users.
 interface InternalPuzzleGroup {
-  sharedTag?: TagType;
+  sharedTags: TagType[];
   puzzles: PuzzleType[];
   subgroups: InternalPuzzleGroup[];
   puzzleIdCache: Set<string>;
@@ -22,14 +23,11 @@ interface InternalPuzzleGroup {
 function puzzleInterestingness(
   puzzle: PuzzleType,
   indexedTags: Map<string, TagType>,
-  group: string | undefined,
+  groupNames: string[],
 ): number {
-  // If the shared tag for this group is group:<something>, then group will equal '<something>', and
-  // we wish to sort a puzzle named 'meta-for:<something>' at the top.
-  let desiredTagName: string | undefined;
-  if (group) {
-    desiredTagName = `meta-for:${group}`;
-  }
+  // If a shared tag for this group is group:<something>, then groupNames includes '<something>',
+  // and we wish to sort a puzzle tagged 'meta-for:<something>' at the top.
+  const desiredTagNames = new Set(groupNames.map((name) => `meta-for:${name}`));
   let isAdministrivia = false;
   let isGroup = false;
   let minScore = 0;
@@ -51,7 +49,7 @@ function puzzleInterestingness(
         // First comes any administrivia
         minScore = Math.min(-4, minScore);
         isAdministrivia = true;
-      } else if (desiredTagName && tag.name === desiredTagName) {
+      } else if (desiredTagNames.has(tag.name)) {
         // Matching meta gets sorted top.
         minScore = Math.min(-3, minScore);
       } else if (tag.name === "is:metameta") {
@@ -76,7 +74,7 @@ function puzzleInterestingness(
 
 function interestingnessOfGroup(
   puzzles: PuzzleType[],
-  sharedTag: TagType | undefined,
+  sharedTags: TagType[],
   indexedTags: Map<string, TagType>,
 ) {
   // Rough idea: sort, from top to bottom:
@@ -90,18 +88,19 @@ function interestingnessOfGroup(
   //  3 Groups with no unsolved puzzles
 
   // ungrouped puzzles go after groups, esp. after groups with a known unsolved meta.
-  // Guarantees that if ia === ib, then sharedTag exists.
-  if (!sharedTag) return 1;
+  // Guarantees that if ia === ib, then sharedTags is non-empty.
+  if (sharedTags.length === 0) return 1;
 
-  if (sharedTag.name === "administrivia") {
+  if (sharedTags.some((tag) => tag.name === "administrivia")) {
     return -3;
   }
 
-  // Look for a puzzle with meta-for:(this group's shared tag)
-  let metaForTag: string | undefined;
-  if (sharedTag?.name.lastIndexOf("group:", 0) === 0) {
-    metaForTag = `meta-for:${sharedTag.name.slice("group:".length)}`;
-  }
+  // Look for a puzzle with meta-for:(any of this group's shared tags)
+  const metaForTags = new Set(
+    sharedTags
+      .filter((tag) => tag.name.lastIndexOf("group:", 0) === 0)
+      .map((tag) => `meta-for:${tag.name.slice("group:".length)}`),
+  );
 
   let hasSolvedMetaForSharedGroup = false;
   let hasUnsolvedMetaForSharedGroup = false;
@@ -119,7 +118,7 @@ function interestingnessOfGroup(
         // tag may be undefined if we get tag IDs before the new Tag arrives from the server;
         // ignore such tags for sorting purposes
 
-        if (metaForTag && tag.name === metaForTag) {
+        if (metaForTags.has(tag.name)) {
           // This puzzle is meta-for: the group.
           if (solvedness === "solved") {
             hasSolvedMetaForSharedGroup = true;
@@ -151,7 +150,9 @@ function compareGroups(a: InternalPuzzleGroup, b: InternalPuzzleGroup): number {
   if (ia !== ib) return ia - ib;
   // Within an interestingness class, sort tags by creation date, which should
   // roughly match hunt order.
-  return a.sharedTag!.createdAt.getTime() - b.sharedTag!.createdAt.getTime();
+  return (
+    a.sharedTags[0]!.createdAt.getTime() - b.sharedTags[0]!.createdAt.getTime()
+  );
 }
 
 function sortGroups(groups: InternalPuzzleGroup[]) {
@@ -200,7 +201,7 @@ function dedupedGroup(g: InternalPuzzleGroup): PuzzleGroup {
   });
 
   return {
-    sharedTag: g.sharedTag,
+    sharedTags: g.sharedTags,
     puzzles: dedupedPuzzles,
     subgroups: dedupedSubgroups,
   };
@@ -242,24 +243,37 @@ function puzzleGroupsByRelevance(
     }
   });
 
+  // Tags that cover exactly the same puzzles form a single group.
+  const tagIdsByMembership = groupedBy([...groupsMap.keys()], (tagId) =>
+    groupsMap
+      .get(tagId)!
+      .map((p) => p._id)
+      .toSorted()
+      .join(","),
+  );
+
   // Collect groups into a list.
-  const groups: InternalPuzzleGroup[] = [...groupsMap.keys()].map((key) => {
-    const puzzles = groupsMap.get(key)!;
-    const sharedTag = tagsByIndex.get(key);
-    const puzzleIdCache = new Set(puzzles.map((p) => p._id));
-    const interestingness = interestingnessOfGroup(
-      puzzles,
-      sharedTag,
-      tagsByIndex,
-    );
-    return {
-      sharedTag,
-      puzzles,
-      subgroups: [],
-      puzzleIdCache,
-      interestingness,
-    };
-  });
+  const groups: InternalPuzzleGroup[] = [...tagIdsByMembership.values()].map(
+    (tagIds) => {
+      const puzzles = groupsMap.get(tagIds[0]!)!;
+      const sharedTags = tagIds
+        .map((tagId) => tagsByIndex.get(tagId)!)
+        .toSorted((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+      const puzzleIdCache = new Set(puzzles.map((p) => p._id));
+      const interestingness = interestingnessOfGroup(
+        puzzles,
+        sharedTags,
+        tagsByIndex,
+      );
+      return {
+        sharedTags,
+        puzzles,
+        subgroups: [],
+        puzzleIdCache,
+        interestingness,
+      };
+    },
+  );
 
   // For each group, from smallest to largest (by puzzle count), try to find
   // groups which contain it entirely and at least one other puzzle.  Nest
@@ -282,9 +296,7 @@ function puzzleGroupsByRelevance(
     const parentCandidates: number[] = [];
 
     // Collect parent candidate indices.  We only need to consider groups for
-    // which the current group is a strict subgroup, since if two groups
-    // contain exactly the same set of puzzles, it's not clear which should
-    // contain the other, so we'll present both at the same level.
+    // which the current group is a strict subgroup.
     for (let j = i + 1; j < groups.length; j++) {
       if (isStrictSubgroup(currentGroup, groups[j]!)) {
         parentCandidates.push(j);
@@ -310,10 +322,7 @@ function puzzleGroupsByRelevance(
         parentGroup.subgroups = parentGroup.subgroups.filter(
           (parentSubgroup) => {
             return currentGroup.subgroups.every((childSubgroup) => {
-              // sharedTag is guaranteed to be set in each group
-              return (
-                parentSubgroup.sharedTag!._id !== childSubgroup.sharedTag!._id
-              );
+              return parentSubgroup !== childSubgroup;
             });
           },
         );
@@ -334,10 +343,11 @@ function puzzleGroupsByRelevance(
     const ungroupedPuzzleIdCache = new Set(ungroupedPuzzles.map((p) => p._id));
     const interestingness = interestingnessOfGroup(
       ungroupedPuzzles,
-      undefined,
+      [],
       tagsByIndex,
     );
     groups.push({
+      sharedTags: [],
       puzzles: ungroupedPuzzles,
       subgroups: [],
       puzzleIdCache: ungroupedPuzzleIdCache,
@@ -356,17 +366,16 @@ function puzzleGroupsByRelevance(
 
 function sortPuzzlesByRelevanceWithinPuzzleGroup(
   puzzles: PuzzleType[],
-  sharedTag: TagType | undefined,
+  sharedTags: TagType[],
   indexedTags: Map<string, TagType>,
 ) {
-  let group: string;
-  if (sharedTag?.name.lastIndexOf("group:", 0) === 0) {
-    group = sharedTag.name.slice("group:".length);
-  }
+  const groupNames = sharedTags
+    .filter((tag) => tag.name.lastIndexOf("group:", 0) === 0)
+    .map((tag) => tag.name.slice("group:".length));
   const sortedPuzzles = puzzles.slice(0);
   sortedPuzzles.sort((a, b) => {
-    const ia = puzzleInterestingness(a, indexedTags, group);
-    const ib = puzzleInterestingness(b, indexedTags, group);
+    const ia = puzzleInterestingness(a, indexedTags, groupNames);
+    const ib = puzzleInterestingness(b, indexedTags, groupNames);
     if (ia !== ib) {
       return ia - ib;
     } else {

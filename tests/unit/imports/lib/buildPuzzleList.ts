@@ -185,6 +185,40 @@ describe("buildPuzzleList", function () {
     assert.deepEqual(innerSection?.suppressedTagIds, [outer._id, inner._id]);
   });
 
+  it("keys a merged section by its oldest tag and hides all its tags", function () {
+    const x = makeTag("group:mx");
+    const y = makeTag("group:my");
+    const list = build({
+      puzzles: [
+        makePuzzle("First", ["group:mx", "group:my"]),
+        makePuzzle("Second", ["group:mx", "group:my"]),
+      ],
+    });
+    assert.equal(list.sections.length, 1);
+    const section = list.sections[0]!;
+    assert.equal(section.kind, "tag");
+    assert.equal(section.key, x._id);
+    assert.deepEqual(section.kind === "tag" ? section.tags : [], [x, y]);
+    assert.deepEqual(section.suppressedTagIds, [x._id, y._id]);
+  });
+
+  it("does not merge groups that only match on shown puzzles", function () {
+    const sx = makeTag("group:sx");
+    const sy = makeTag("group:sy");
+    const shared = makePuzzle("Shared", ["group:sx", "group:sy"]);
+    const list = build({
+      puzzles: [
+        shared,
+        makePuzzle("Solved X", ["group:sx"], { answers: ["ANSWER"] }),
+        makePuzzle("Solved Y", ["group:sy"], { answers: ["ANSWER"] }),
+      ],
+      showSolved: false,
+    });
+    assert.deepEqual(sectionKeys(list.sections), [sx._id, sy._id]);
+    assert.deepEqual(puzzleIds(list.sections[0]), [shared._id]);
+    assert.deepEqual(puzzleIds(list.sections[1]), [shared._id]);
+  });
+
   it("drops groups with no shown puzzles, including nested ones", function () {
     const kept = makeTag("group:kept");
     makeTag("group:kept-inner");

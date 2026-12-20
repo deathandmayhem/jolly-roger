@@ -102,13 +102,21 @@ const PuzzleSection = ({
   return (
     <PuzzleGroupDiv>
       <PuzzleGroupHeader
-        data-group-name={section.kind === "tag" ? section.tag.name : undefined}
+        data-group-name={
+          section.kind === "tag" ? section.tags[0].name : undefined
+        }
         onClick={() => collapse.toggle(section.key)}
       >
         <FontAwesomeIcon icon={collapsed ? faCaretRight : faCaretDown} />
-        {section.kind === "tag" && (
-          <Tag tag={section.tag} linkToSearch={false} popoverRelated={false} />
-        )}
+        {section.kind === "tag" &&
+          section.tags.map((tag) => (
+            <Tag
+              key={tag._id}
+              tag={tag}
+              linkToSearch={false}
+              popoverRelated={false}
+            />
+          ))}
         {section.kind === "bookmarked" && (
           <SectionLabel>
             {t("puzzleList.bookmarked", "Bookmarked")}
