@@ -185,17 +185,6 @@ export function queryOperatorsForHunt(
   };
 }
 
-export function userMaySeeUserInfoForHunt(
-  user: Pick<Meteor.User, "hunts" | "roles"> | null | undefined,
-  huntId: string,
-): boolean {
-  if (!user) {
-    return false;
-  }
-
-  return userHasEffectiveRoleForHunt(user, huntId, "operator");
-}
-
 export function checkAdmin(
   user: Pick<Meteor.User, "roles"> | null | undefined,
 ) {
