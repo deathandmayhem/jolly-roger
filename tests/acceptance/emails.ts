@@ -1,5 +1,4 @@
 import { promisify } from "node:util";
-import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import { assert } from "chai";
 import z from "zod";
@@ -10,21 +9,11 @@ import makeUserEmailPrimary from "../../imports/methods/makeUserEmailPrimary";
 import removeUserAccountEmail from "../../imports/methods/removeUserAccountEmail";
 import sendUserVerificationEmail from "../../imports/methods/sendUserVerificationEmail";
 import TypedMethod from "../../imports/methods/TypedMethod";
+import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
 import { subscribeAsync } from "./lib";
 
 // Test-only helper methods
-const createUser = new TypedMethod(
-  "test.methods.emails.createUser",
-  z.tuple([
-    z.strictObject({
-      email: z.string(),
-      password: z.string(),
-      displayName: z.string(),
-    }),
-  ]),
-  z.string(),
-);
 const createHunt = new TypedMethod(
   "test.methods.emails.createHunt",
   z.tuple([z.strictObject({ name: z.string() })]),
@@ -44,18 +33,6 @@ const verifyUserEmail = new TypedMethod(
 if (Meteor.isServer) {
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
-
-  defineMethod(createUser, {
-    async run({ email, password, displayName }) {
-      if (!Meteor.isAppTest) {
-        throw new Meteor.Error(500, "This code must not run in production");
-      }
-
-      const userId = await Accounts.createUserAsync({ email, password });
-      await MeteorUsers.updateAsync(userId, { $set: { displayName } });
-      return userId;
-    },
-  });
 
   defineMethod(createHunt, {
     async run({ name }) {
@@ -106,7 +83,7 @@ if (Meteor.isClient) {
     it("can add an email", async function () {
       await resetDatabase("email management add email");
 
-      await createUser.callPromise({
+      await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -129,7 +106,7 @@ if (Meteor.isClient) {
     it("can make a verified email primary", async function () {
       await resetDatabase("email management make primary");
 
-      const userId = await createUser.callPromise({
+      const userId = await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -156,7 +133,7 @@ if (Meteor.isClient) {
     it("cannot make unverified email primary", async function () {
       await resetDatabase("email management unverified primary");
 
-      await createUser.callPromise({
+      await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -178,7 +155,7 @@ if (Meteor.isClient) {
     it("can remove a secondary email", async function () {
       await resetDatabase("email management remove secondary");
 
-      await createUser.callPromise({
+      await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -201,7 +178,7 @@ if (Meteor.isClient) {
     it("cannot remove primary email", async function () {
       await resetDatabase("email management remove primary");
 
-      await createUser.callPromise({
+      await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -221,7 +198,7 @@ if (Meteor.isClient) {
     it("rate-limits verification email sending", async function () {
       await resetDatabase("email management rate limit");
 
-      await createUser.callPromise({
+      await createUserForTest({
         email: "primary@example.com",
         password: "password",
         displayName: "Test User",
@@ -245,13 +222,13 @@ if (Meteor.isClient) {
     it("only publishes primary email to other users", async function () {
       await resetDatabase("email management publication privacy");
 
-      const userAId = await createUser.callPromise({
+      const userAId = await createUserForTest({
         email: "usera@example.com",
         password: "password",
         displayName: "User A",
       });
 
-      const userBId = await createUser.callPromise({
+      const userBId = await createUserForTest({
         email: "userb@example.com",
         password: "password",
         displayName: "User B",
