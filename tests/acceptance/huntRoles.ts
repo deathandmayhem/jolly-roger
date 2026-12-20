@@ -1,5 +1,4 @@
 import { promisify } from "node:util";
-import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import { assert } from "chai";
 import z from "zod";
@@ -8,14 +7,10 @@ import MeteorUsers from "../../imports/lib/models/MeteorUsers";
 import { addUserToRole as serverAddUserToRole } from "../../imports/lib/permission_stubs";
 import setHuntRole from "../../imports/methods/setHuntRole";
 import TypedMethod from "../../imports/methods/TypedMethod";
+import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
 
 // Test-only setup methods that bypass our normal permission checks.
-const createUser = new TypedMethod(
-  "test.methods.huntRoles.createUser",
-  z.tuple([z.strictObject({ email: z.string(), password: z.string() })]),
-  z.string(),
-);
 const createHuntWithMembers = new TypedMethod(
   "test.methods.huntRoles.createHuntWithMembers",
   z.tuple([z.strictObject({ memberIds: z.array(z.string()) })]),
@@ -43,13 +38,6 @@ if (Meteor.isServer) {
       throw new Meteor.Error(500, "This code must not run in production");
     }
   };
-
-  defineMethod(createUser, {
-    run({ email, password }) {
-      assertAppTest();
-      return Accounts.createUserAsync({ email, password });
-    },
-  });
 
   defineMethod(createHuntWithMembers, {
     async run({ memberIds }) {
@@ -100,19 +88,19 @@ if (Meteor.isClient) {
 
     beforeEach(async function () {
       await resetDatabase("hunt role management");
-      ownerId = await createUser.callPromise({
+      ownerId = await createUserForTest({
         email: "owner@example.com",
         password: "password",
       });
-      operatorId = await createUser.callPromise({
+      operatorId = await createUserForTest({
         email: "operator@example.com",
         password: "password",
       });
-      memberId = await createUser.callPromise({
+      memberId = await createUserForTest({
         email: "member@example.com",
         password: "password",
       });
-      outsiderId = await createUser.callPromise({
+      outsiderId = await createUserForTest({
         email: "outsider@example.com",
         password: "password",
       });

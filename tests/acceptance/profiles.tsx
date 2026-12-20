@@ -1,5 +1,4 @@
 import { promisify } from "node:util";
-import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import { assert } from "chai";
 import z from "zod";
@@ -10,22 +9,12 @@ import {
   addUserToRole as serverAddUserToRole,
 } from "../../imports/lib/permission_stubs";
 import TypedMethod from "../../imports/methods/TypedMethod";
+import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
 import { stabilize, subscribeAsync } from "./lib";
 
 // To make these tests easier to setup, use these methods to punch through most
 // of our normal permissions. They don't even require that you be logged in.
-const createUser = new TypedMethod(
-  "test.methods.profiles.createUser",
-  z.tuple([
-    z.strictObject({
-      email: z.string(),
-      password: z.string(),
-      displayName: z.string(),
-    }),
-  ]),
-  z.string(),
-);
 const addUserToRole = new TypedMethod(
   "test.methods.profiles.addUserToRole",
   z.tuple([
@@ -52,18 +41,6 @@ const setUserCustomAvatar = new TypedMethod(
 if (Meteor.isServer) {
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
-
-  defineMethod(createUser, {
-    async run({ email, password, displayName }) {
-      if (!Meteor.isAppTest) {
-        throw new Meteor.Error(500, "This code must not run in production");
-      }
-
-      const userId = await Accounts.createUserAsync({ email, password });
-      await MeteorUsers.updateAsync(userId, { $set: { displayName } });
-      return userId;
-    },
-  });
 
   defineMethod(addUserToRole, {
     async run({ userId, scope, role }) {
@@ -116,17 +93,17 @@ if (Meteor.isClient) {
       it("behaves correctly", async function () {
         await resetDatabase("user profile publishes displayNames");
 
-        const userId: string = await createUser.callPromise({
+        const userId: string = await createUserForTest({
           email: "jolly-roger@deathandmayhem.com",
           password: "password",
           displayName: "U1",
         });
-        const sameHuntUserId: string = await createUser.callPromise({
+        const sameHuntUserId: string = await createUserForTest({
           email: "jolly-roger+same-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U2",
         });
-        const differentHuntUserId: string = await createUser.callPromise({
+        const differentHuntUserId: string = await createUserForTest({
           email: "jolly-roger+different-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U3",
@@ -193,17 +170,17 @@ if (Meteor.isClient) {
       it("publishes customAvatar correctly", async function () {
         await resetDatabase("user profile publishes avatars");
 
-        const userId: string = await createUser.callPromise({
+        const userId: string = await createUserForTest({
           email: "jolly-roger@deathandmayhem.com",
           password: "password",
           displayName: "U1",
         });
-        const sameHuntUserId: string = await createUser.callPromise({
+        const sameHuntUserId: string = await createUserForTest({
           email: "jolly-roger+same-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U2",
         });
-        const differentHuntUserId: string = await createUser.callPromise({
+        const differentHuntUserId: string = await createUserForTest({
           email: "jolly-roger+different-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U3",
@@ -299,17 +276,17 @@ if (Meteor.isClient) {
       it("behaves correctly", async function () {
         await resetDatabase("user profile publishes allProfiles");
 
-        const userId: string = await createUser.callPromise({
+        const userId: string = await createUserForTest({
           email: "jolly-roger@deathandmayhem.com",
           password: "password",
           displayName: "U1",
         });
-        const sameHuntUserId: string = await createUser.callPromise({
+        const sameHuntUserId: string = await createUserForTest({
           email: "jolly-roger+same-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U2",
         });
-        const differentHuntUserId: string = await createUser.callPromise({
+        const differentHuntUserId: string = await createUserForTest({
           email: "jolly-roger+different-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U3",
@@ -375,17 +352,17 @@ if (Meteor.isClient) {
       it("behaves correctly", async function () {
         await resetDatabase("user profile publishes huntRoles");
 
-        const userId: string = await createUser.callPromise({
+        const userId: string = await createUserForTest({
           email: "jolly-roger@deathandmayhem.com",
           password: "password",
           displayName: "U1",
         });
-        const sameHuntUserId: string = await createUser.callPromise({
+        const sameHuntUserId: string = await createUserForTest({
           email: "jolly-roger+same-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U2",
         });
-        const differentHuntUserId: string = await createUser.callPromise({
+        const differentHuntUserId: string = await createUserForTest({
           email: "jolly-roger+different-hunt@deathandmayhem.com",
           password: "password",
           displayName: "U3",
