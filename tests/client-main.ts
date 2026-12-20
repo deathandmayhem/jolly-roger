@@ -25,6 +25,7 @@ import "./acceptance/authentication";
 import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
 import "./acceptance/emails";
+import "./acceptance/huntMembershipChecks";
 import "./acceptance/huntRoles";
 import "./acceptance/profiles";
 import "./acceptance/typedMethods";
