@@ -1,6 +1,7 @@
 import { Meteor } from "meteor/meteor";
 import i18n, { t } from "i18next";
 import Flags from "../../Flags";
+import Logger from "../../Logger";
 import Announcements from "../../lib/models/Announcements";
 import type { ChatMessageContentType } from "../../lib/models/ChatMessages";
 import ChatMessages from "../../lib/models/ChatMessages";
@@ -75,12 +76,27 @@ const DiscordHooks: Hookset = {
       return;
     }
 
-    const announcement = (await Announcements.findOneAsync(announcementId))!;
-    const sender = (await MeteorUsers.findOneAsync(announcement.createdBy))!;
-    const hunt = (await Hunts.findOneAsync(announcement.hunt))!;
+    const announcement = await Announcements.findOneAsync(announcementId);
+    if (!announcement) {
+      Logger.warn("Announcement not found, skipping Discord hook", {
+        hook: "onAnnouncement",
+        announcement: announcementId,
+      });
+      return;
+    }
+    const hunt = await Hunts.findOneAsync(announcement.hunt);
+    if (!hunt) {
+      Logger.warn("Hunt not found, skipping Discord hook", {
+        hook: "onAnnouncement",
+        announcement: announcementId,
+        hunt: announcement.hunt,
+      });
+      return;
+    }
+    const sender = await MeteorUsers.findOneAsync(announcement.createdBy);
     const messageObj = {
       embed: {
-        title: `Announcement from ${sender.displayName ?? sender._id}`,
+        title: `Announcement from ${sender?.displayName ?? announcement.createdBy}`,
         description: announcement.message,
       },
     };
@@ -98,8 +114,23 @@ const DiscordHooks: Hookset = {
       return;
     }
 
-    const puzzle = (await Puzzles.findOneAsync(puzzleId))!;
-    const hunt = (await Hunts.findOneAsync(puzzle.hunt))!;
+    const puzzle = await Puzzles.findOneAsync(puzzleId);
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping Discord hook", {
+        hook: "onPuzzleCreated",
+        puzzle: puzzleId,
+      });
+      return;
+    }
+    const hunt = await Hunts.findOneAsync(puzzle.hunt);
+    if (!hunt) {
+      Logger.warn("Hunt not found, skipping Discord hook", {
+        hook: "onPuzzleCreated",
+        puzzle: puzzleId,
+        hunt: puzzle.hunt,
+      });
+      return;
+    }
     if (hunt.puzzleHooksDiscordChannel) {
       const title = i18n.t("discord.hooks.unlocked", "{{puzzle}} unlocked", {
         lng: serverLanguage,
@@ -143,12 +174,27 @@ const DiscordHooks: Hookset = {
       return;
     }
 
-    const puzzle = (await Puzzles.findOneAsync(puzzleId))!;
+    const puzzle = await Puzzles.findOneAsync(puzzleId);
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping Discord hook", {
+        hook: "onPuzzleUpdated",
+        puzzle: puzzleId,
+      });
+      return;
+    }
     if (puzzle.title === oldPuzzle.title) {
       return;
     }
 
-    const hunt = (await Hunts.findOneAsync(puzzle.hunt))!;
+    const hunt = await Hunts.findOneAsync(puzzle.hunt);
+    if (!hunt) {
+      Logger.warn("Hunt not found, skipping Discord hook", {
+        hook: "onPuzzleUpdated",
+        puzzle: puzzleId,
+        hunt: puzzle.hunt,
+      });
+      return;
+    }
     if (hunt.puzzleHooksDiscordChannel) {
       const title = i18n.t(
         "discord.hooks.renamed",
@@ -197,8 +243,23 @@ const DiscordHooks: Hookset = {
       return;
     }
 
-    const puzzle = (await Puzzles.findOneAsync(puzzleId))!;
-    const hunt = (await Hunts.findOneAsync(puzzle.hunt))!;
+    const puzzle = await Puzzles.findOneAsync(puzzleId);
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping Discord hook", {
+        hook: "onPuzzleSolved",
+        puzzle: puzzleId,
+      });
+      return;
+    }
+    const hunt = await Hunts.findOneAsync(puzzle.hunt);
+    if (!hunt) {
+      Logger.warn("Hunt not found, skipping Discord hook", {
+        hook: "onPuzzleSolved",
+        puzzle: puzzleId,
+        hunt: puzzle.hunt,
+      });
+      return;
+    }
     if (hunt.puzzleHooksDiscordChannel) {
       const url = Meteor.absoluteUrl(
         `hunts/${puzzle.hunt}/puzzles/${puzzle._id}`,
@@ -249,11 +310,34 @@ const DiscordHooks: Hookset = {
     }
 
     const chatMessage = await ChatMessages.findOneAsync(chatMessageId);
-    if (!chatMessage?.content) {
+    if (!chatMessage) {
+      Logger.warn("Chat message not found, skipping Discord hook", {
+        hook: "onChatMessageCreated",
+        chatMessage: chatMessageId,
+      });
       return;
     }
-    const puzzle = (await Puzzles.findOneAsync(chatMessage.puzzle))!;
-    const hunt = (await Hunts.findOneAsync(chatMessage.hunt))!;
+    if (!chatMessage.content) {
+      return;
+    }
+    const puzzle = await Puzzles.findOneAsync(chatMessage.puzzle);
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping Discord hook", {
+        hook: "onChatMessageCreated",
+        chatMessage: chatMessageId,
+        puzzle: chatMessage.puzzle,
+      });
+      return;
+    }
+    const hunt = await Hunts.findOneAsync(chatMessage.hunt);
+    if (!hunt) {
+      Logger.warn("Hunt not found, skipping Discord hook", {
+        hook: "onChatMessageCreated",
+        chatMessage: chatMessageId,
+        hunt: chatMessage.hunt,
+      });
+      return;
+    }
     if (hunt.firehoseDiscordChannel) {
       const channel = hunt.firehoseDiscordChannel.id;
 
