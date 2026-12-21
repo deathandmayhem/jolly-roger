@@ -10,14 +10,18 @@ import type { TagType } from "../../lib/models/Tags";
 import Loading from "./Loading";
 import type { ModalFormHandle } from "./ModalForm";
 import ModalForm from "./ModalForm";
-import type { PuzzleModalFormSubmitPayload } from "./PuzzleFormHelpers";
+import type {
+  PuzzleModalFormSubmitPayload,
+  UsePuzzleFormDefaults,
+} from "./PuzzleFormHelpers";
 import { usePuzzleForm } from "./PuzzleFormHelpers";
 
 export type { PuzzleModalFormSubmitPayload };
 
 export type PuzzleModalFormHandle = {
   reset: () => void;
-  show: () => void;
+  // Given defaults, starts the form over from them
+  show: (defaults?: UsePuzzleFormDefaults) => void;
 };
 
 export interface PuzzleModalFormProps {
@@ -49,20 +53,28 @@ const PuzzleModalForm = ({
     puzzle,
   });
 
-  const show = useCallback(() => {
-    formRef.current?.show();
-  }, []);
+  const show = useCallback(
+    (defaults?: UsePuzzleFormDefaults) => {
+      if (defaults) {
+        reset(defaults);
+      }
+      formRef.current?.show();
+    },
+    [reset],
+  );
 
   useImperativeHandle(ref, () => ({
     show,
     reset,
   }));
 
+  // Open via formRef rather than show, which changes whenever the hunt's tags
+  // do and would reopen the form each time
   useEffect(() => {
     if (showOnMount) {
-      show();
+      formRef.current?.show();
     }
-  }, [showOnMount, show]);
+  }, [showOnMount]);
 
   return (
     <Suspense

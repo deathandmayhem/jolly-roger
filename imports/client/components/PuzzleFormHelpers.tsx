@@ -45,6 +45,8 @@ export enum PuzzleModalFormSubmitState {
 export interface UsePuzzleFormDefaults {
   title?: string;
   url?: string;
+  // Tag names
+  tags?: string[];
 }
 
 export interface UsePuzzleFormArgs {
@@ -62,7 +64,8 @@ export interface UsePuzzleFormResult {
   title: string;
   fields: React.ReactNode;
   submit: (callback?: () => void) => void;
-  reset: () => void;
+  // Resets to the given defaults rather than the form's own, if provided
+  reset: (defaults?: UsePuzzleFormDefaults) => void;
   disabled: boolean;
 }
 
@@ -86,7 +89,9 @@ export const usePuzzleForm = ({
 
   const [title, setTitle] = useState(puzzle?.title ?? defaults?.title ?? "");
   const [url, setUrl] = useState(puzzle?.url ?? defaults?.url ?? "");
-  const [tags, setTags] = useState(puzzle ? tagNamesForIds(puzzle.tags) : []);
+  const [tags, setTags] = useState(
+    puzzle ? tagNamesForIds(puzzle.tags) : (defaults?.tags ?? []),
+  );
   const [docType, setDocType] = useState<GdriveMimeTypesType | undefined>(
     puzzle ? undefined : "spreadsheet",
   );
@@ -319,23 +324,26 @@ export const usePuzzleForm = ({
     ],
   );
 
-  const reset = useCallback(() => {
-    setTitle(puzzle?.title ?? defaults?.title ?? "");
-    setUrl(puzzle?.url ?? defaults?.url ?? "");
-    setTags(puzzle ? tagNamesForIds(puzzle.tags) : []);
-    setExpectedAnswerCount(puzzle ? puzzle.expectedAnswerCount : 1);
-    setDocType(puzzle ? undefined : "spreadsheet");
-    setConsiderCompletedWithNoAnswer(puzzle?.completedWithNoAnswer);
-    setTitleDirty(false);
-    setUrlDirty(false);
-    setTagsDirty(false);
-    setExpectedAnswerCountDirty(false);
-    setConsiderCompletedWithNoAnswerDirty(false);
-    setConfirmingDuplicateUrl(false);
-    setAllowDuplicateUrls(puzzle ? undefined : false);
-    setSubmitState(PuzzleModalFormSubmitState.IDLE);
-    setErrorMessage("");
-  }, [puzzle, defaults?.title, defaults?.url, tagNamesForIds]);
+  const reset = useCallback(
+    (newDefaults = defaults) => {
+      setTitle(puzzle?.title ?? newDefaults?.title ?? "");
+      setUrl(puzzle?.url ?? newDefaults?.url ?? "");
+      setTags(puzzle ? tagNamesForIds(puzzle.tags) : (newDefaults?.tags ?? []));
+      setExpectedAnswerCount(puzzle ? puzzle.expectedAnswerCount : 1);
+      setDocType(puzzle ? undefined : "spreadsheet");
+      setConsiderCompletedWithNoAnswer(puzzle?.completedWithNoAnswer);
+      setTitleDirty(false);
+      setUrlDirty(false);
+      setTagsDirty(false);
+      setExpectedAnswerCountDirty(false);
+      setConsiderCompletedWithNoAnswerDirty(false);
+      setConfirmingDuplicateUrl(false);
+      setAllowDuplicateUrls(puzzle ? undefined : false);
+      setSubmitState(PuzzleModalFormSubmitState.IDLE);
+      setErrorMessage("");
+    },
+    [puzzle, defaults, tagNamesForIds],
+  );
 
   const disableForm = submitState === PuzzleModalFormSubmitState.SUBMITTING;
 
