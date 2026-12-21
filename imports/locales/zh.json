@@ -257,7 +257,8 @@
       "member": "已删除的谜题"
     },
     "filterByPlaceholder": "按标题、答案、或标签筛选",
-    "openPuzzle": "打开谜题网页"
+    "openPuzzle": "打开谜题网页",
+    "addPuzzleHere": "在此添加谜题"
   },
   "tags": {
     "tags": "标签",

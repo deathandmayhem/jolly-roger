@@ -182,6 +182,10 @@ const PuzzleListView = ({
     }
   }, []);
 
+  const showAddModalWithTags = useCallback((tags: string[]) => {
+    addModalRef.current?.show({ tags });
+  }, []);
+
   const { t } = useTranslation();
 
   return (
@@ -251,6 +255,11 @@ const PuzzleListView = ({
             canUpdate={canUpdate}
             canDestroy={canDestroy}
             requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
+            onAddPuzzle={
+              canUpdate && !operatorActionsHidden
+                ? showAddModalWithTags
+                : undefined
+            }
           />
         ))}
       </div>

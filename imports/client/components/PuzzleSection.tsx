@@ -1,9 +1,13 @@
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
+import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { ComponentPropsWithRef, FC, MouseEvent } from "react";
+import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
+import { indexedById } from "../../lib/listUtils";
 import type { TagType } from "../../lib/models/Tags";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
@@ -42,6 +46,15 @@ const MutedSectionLabel = styled(SectionLabel)`
   color: #808080;
 `;
 
+const AddPuzzleButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
+  Button,
+)`
+  margin: 2px 4px 2px 0;
+  padding: 0 6px;
+  line-height: 22px;
+  vertical-align: top;
+`;
+
 const defaultDeletedPuzzlesMessage: Record<ConfiguredPermissionLevel, string> =
   {
     hunt_owner: "Deleted puzzles (hunt owner only)",
@@ -57,6 +70,7 @@ const PuzzleSection = ({
   canUpdate,
   canDestroy,
   requiredPermissionLevelToDestroy,
+  onAddPuzzle,
 }: {
   section: PuzzleListSection;
   collapse: PuzzleListCollapse;
@@ -65,10 +79,23 @@ const PuzzleSection = ({
   canUpdate: boolean;
   canDestroy: boolean;
   requiredPermissionLevelToDestroy: ConfiguredPermissionLevel;
+  // Opens the add puzzle form with these tag names
+  onAddPuzzle?: (tags: string[]) => void;
 }) => {
   const collapsed = collapse.isCollapsed(section.key);
 
   const { t } = useTranslation();
+
+  const onAddPuzzleClick = (event: MouseEvent) => {
+    // Don't also collapse the group
+    event.stopPropagation();
+    // A puzzle needs the tags of this group and any groups it's nested in to
+    // show up here, which are also the tags we hide on the group's puzzles
+    const tagsById = indexedById(allTags);
+    onAddPuzzle?.(
+      section.suppressedTagIds.flatMap((id) => tagsById.get(id)?.name ?? []),
+    );
+  };
 
   const contents = (
     <>
@@ -90,6 +117,7 @@ const PuzzleSection = ({
           canUpdate={canUpdate}
           canDestroy={canDestroy}
           requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
+          onAddPuzzle={onAddPuzzle}
         />
       ))}
     </>
@@ -117,6 +145,16 @@ const PuzzleSection = ({
               popoverRelated={false}
             />
           ))}
+        {section.kind === "tag" && onAddPuzzle && (
+          <AddPuzzleButton
+            variant="outline-secondary"
+            size="sm"
+            onClick={onAddPuzzleClick}
+          >
+            <FontAwesomeIcon icon={faPlus} />{" "}
+            {t("puzzleList.addPuzzleHere", "Add puzzle here")}
+          </AddPuzzleButton>
+        )}
         {section.kind === "bookmarked" && (
           <SectionLabel>
             {t("puzzleList.bookmarked", "Bookmarked")}
