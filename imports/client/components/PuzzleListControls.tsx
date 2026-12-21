@@ -19,15 +19,8 @@ import ToggleButton from "react-bootstrap/ToggleButton";
 import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
-import type { TagType } from "../../lib/models/Tags";
-import createPuzzle from "../../methods/createPuzzle";
 import type { PuzzleListState } from "../hooks/persisted-state";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
-import type {
-  PuzzleModalFormHandle,
-  PuzzleModalFormSubmitPayload,
-} from "./PuzzleModalForm";
-import PuzzleModalForm from "./PuzzleModalForm";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const ViewControls = styled.div<{ $canUpdate?: boolean }>`
@@ -114,8 +107,6 @@ const StyledButton: FC<ComponentPropsWithRef<typeof Button>> = styled(Button)`
 `;
 
 const PuzzleListControls = ({
-  huntId,
-  tags,
   canUpdate,
   canDestroy,
   displayMode,
@@ -126,9 +117,8 @@ const PuzzleListControls = ({
   onOperatorActionsHiddenChange,
   searchString,
   onSearchStringChange,
+  onAddPuzzle,
 }: {
-  huntId: string;
-  tags: TagType[];
   canUpdate: boolean;
   canDestroy: boolean;
   displayMode: PuzzleListState["displayMode"];
@@ -139,8 +129,8 @@ const PuzzleListControls = ({
   onOperatorActionsHiddenChange: (hidden: boolean) => void;
   searchString: string;
   onSearchStringChange: (value: string) => void;
+  onAddPuzzle: () => void;
 }) => {
-  const addModalRef = useRef<PuzzleModalFormHandle>(null);
   const searchBarRef = useRef<HTMLInputElement>(null);
 
   useFocusRefOnFindHotkey(searchBarRef);
@@ -150,29 +140,6 @@ const PuzzleListControls = ({
       onOperatorActionsHiddenChange(value === "hide");
     },
     [onOperatorActionsHiddenChange],
-  );
-
-  const onAdd = useCallback(
-    (
-      state: PuzzleModalFormSubmitPayload,
-      callback: (error?: Error) => void,
-    ) => {
-      const { docType, ...rest } = state;
-      if (!docType) {
-        callback(new Error("No docType provided"));
-        return;
-      }
-
-      function onAddComplete(error?: Error) {
-        if (!error && addModalRef.current) {
-          addModalRef.current.reset();
-        }
-        callback(error);
-      }
-
-      createPuzzle.call({ docType, ...rest }, onAddComplete);
-    },
-    [],
   );
 
   const onSearchInputChange: NonNullable<FormControlProps["onChange"]> =
@@ -194,12 +161,6 @@ const PuzzleListControls = ({
     [onShowSolvedChange],
   );
 
-  const showAddModal = useCallback(() => {
-    if (addModalRef.current) {
-      addModalRef.current.show();
-    }
-  }, []);
-
   const { t } = useTranslation();
 
   const idPrefix = useId();
@@ -207,12 +168,6 @@ const PuzzleListControls = ({
   const canManagePuzzles = canUpdate || canDestroy;
   const addPuzzleContent = canManagePuzzles && (
     <>
-      <PuzzleModalForm
-        huntId={huntId}
-        tags={tags}
-        ref={addModalRef}
-        onSubmit={onAdd}
-      />
       <OperatorActionsFormGroup>
         <FormLabel>
           {t("puzzleList.privilegedActions", "Puzzle management UI")}
@@ -244,7 +199,7 @@ const PuzzleListControls = ({
       </OperatorActionsFormGroup>
       {!operatorActionsHidden && canUpdate ? (
         <AddPuzzleFormGroup>
-          <StyledButton variant="primary" onClick={showAddModal}>
+          <StyledButton variant="primary" onClick={onAddPuzzle}>
             <FontAwesomeIcon icon={faPlus} />{" "}
             {t("puzzle.edit.addPuzzle", "Add a puzzle")}
           </StyledButton>
