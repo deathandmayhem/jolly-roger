@@ -183,6 +183,7 @@ const Image = styled.img`
 `;
 const ChatImageRenderer = ({
   attributes,
+  children,
   element,
 }: ElementRendererProps<ImageElement>) => {
   const selected = useSelected();
@@ -194,12 +195,14 @@ const ChatImageRenderer = ({
     case "loading":
       return (
         <Elem {...attributes} contentEditable={false}>
+          {children}
           <FontAwesomeIcon icon={faSpinner} spin />
         </Elem>
       );
     case "error":
       return (
         <Elem {...attributes} contentEditable={false}>
+          {children}
           <FontAwesomeIcon
             icon={faFileCircleExclamation}
             aria-label="Image upload failed"
@@ -210,7 +213,8 @@ const ChatImageRenderer = ({
     case "success":
       return (
         <Elem {...attributes} contentEditable={false}>
-          <Image {...attributes} src={element.url} />
+          {children}
+          <Image src={element.url} />
         </Elem>
       );
     default:
