@@ -94,6 +94,7 @@ import useBlockUpdate from "../hooks/useBlockUpdate";
 import type { Action, CallState } from "../hooks/useCallState";
 import useCallState from "../hooks/useCallState";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
 import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
@@ -2431,12 +2432,11 @@ const PuzzlePage = React.memo(() => {
     () => Puzzles.findOneAllowingDeleted(puzzleId),
     [puzzleId],
   );
+  const selfUser = useMeteorUser();
   const bookmarked = useTracker(
-    () => !!Bookmarks.findOne({ puzzle: puzzleId, user: Meteor.userId()! }),
-    [puzzleId],
+    () => !!Bookmarks.findOne({ puzzle: puzzleId, user: selfUser._id }),
+    [puzzleId, selfUser._id],
   );
-
-  const selfUser = useTracker(() => Meteor.user()!, []);
 
   const { t } = useTranslation();
 

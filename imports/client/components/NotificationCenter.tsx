@@ -53,6 +53,7 @@ import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import { useGuessQueueNotifications } from "../hooks/persisted-state";
 import { useBlockReasons } from "../hooks/useBlockUpdate";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import AnnouncementToast from "./AnnouncementToast";
@@ -970,16 +971,10 @@ const NotificationCenter = () => {
       !Flags.active("disable.discord"),
     [],
   );
-  const { hasOwnProfile, discordConfiguredByUser } = useTracker(() => {
-    const user = Meteor.user()!;
-    return {
-      hasOwnProfile: !!user.displayName,
-      discordConfiguredByUser: !!user.discordAccount,
-    };
-  }, []);
-
-  const selfUserId = useTracker(() => Meteor.userId()!, []);
-  const self = useTracker(() => Meteor.user(), []);
+  const user = useMeteorUser();
+  const selfUserId = user._id;
+  const hasOwnProfile = !!user.displayName;
+  const discordConfiguredByUser = !!user.discordAccount;
   // Lookup tables to support guesses/pendingAnnouncements/chatNotifications/bookmarkNotifications
   const hunts = useTracker(
     () =>
@@ -1046,10 +1041,10 @@ const NotificationCenter = () => {
       loading
         ? []
         : PendingAnnouncements.find(
-            { user: Meteor.userId()! },
+            { user: selfUserId },
             { sort: { createdAt: 1 } },
           ).fetch(),
-    [loading],
+    [loading, selfUserId],
   );
   const chatNotifications = useTracker(
     () =>
@@ -1198,7 +1193,7 @@ const NotificationCenter = () => {
         puzzle={puzzle}
         hunt={hunt}
         guesser={displayNames.get(g.createdBy) ?? "???"}
-        canOperate={userHasPermissionForAction(self, hunt, "operateGuessQueue")}
+        canOperate={userHasPermissionForAction(user, hunt, "operateGuessQueue")}
         onDismiss={dismissGuess}
       />,
     );

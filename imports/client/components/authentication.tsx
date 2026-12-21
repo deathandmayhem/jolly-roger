@@ -3,6 +3,7 @@ import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router";
+import { MeteorUserProvider } from "../hooks/useMeteorUser";
 import App from "./App";
 import SplashPage from "./SplashPage";
 
@@ -43,7 +44,11 @@ export const AuthenticatedPage = ({
     return <Navigate to="/login" state={{ pathname, search }} />;
   }
 
-  return <App>{children}</App>;
+  return (
+    <MeteorUserProvider>
+      <App>{children}</App>
+    </MeteorUserProvider>
+  );
 };
 
 export const UnauthenticatedPage = ({

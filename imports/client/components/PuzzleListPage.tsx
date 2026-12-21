@@ -29,6 +29,7 @@ import {
   useHuntPuzzleListShowSolved,
   useOperatorActionsHiddenForHunt,
 } from "../hooks/persisted-state";
+import { useMeteorUserId } from "../hooks/useMeteorUser";
 import usePuzzleListCollapse, {
   type PuzzleListCollapse,
 } from "../hooks/usePuzzleListCollapse";
@@ -93,12 +94,13 @@ const PuzzleListView = ({
     () => Tags.find({ hunt: huntId }).fetch(),
     [huntId],
   );
+  const selfUserId = useMeteorUserId();
   const bookmarked = useTracker(() => {
-    const bookmarks = Bookmarks.find({ hunt: huntId, user: Meteor.userId()! })
+    const bookmarks = Bookmarks.find({ hunt: huntId, user: selfUserId })
       .fetch()
       .map((b) => b.puzzle);
     return new Set(bookmarks);
-  }, [huntId]);
+  }, [huntId, selfUserId]);
 
   const [operatorActionsHidden, setOperatorActionsHidden] =
     useOperatorActionsHiddenForHunt(huntId);
