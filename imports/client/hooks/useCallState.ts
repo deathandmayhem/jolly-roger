@@ -391,8 +391,8 @@ const useTransport = (
       const turnConfig = turnConfigUrls
         ? {
             urls: turnConfigUrls,
-            username: turnConfigUsername!,
-            credential: turnConfigCredential!,
+            username: turnConfigUsername,
+            credential: turnConfigCredential,
           }
         : undefined;
       logger.info("Creating new Mediasoup transport", {
