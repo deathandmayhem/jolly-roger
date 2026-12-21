@@ -68,8 +68,8 @@ function participantState(explicitlyMuted: boolean, deafened: boolean) {
 }
 
 export type AudioState = {
-  audioContext: AudioContext | undefined;
-  mediaSource: MediaStream | undefined;
+  audioContext: AudioContext;
+  mediaSource: MediaStream;
 };
 export type TransportState = {
   send: types.Transport | undefined;
