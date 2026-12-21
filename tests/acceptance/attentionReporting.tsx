@@ -14,6 +14,8 @@ import {
 import sinon from "sinon";
 import z from "zod";
 import FixtureHunt from "../../imports/FixtureHunt";
+import { GLOBAL_SCOPE } from "../../imports/lib/isAdmin";
+import { addUserToRole } from "../../imports/lib/permission_stubs";
 import addHuntUser from "../../imports/methods/addHuntUser";
 import createFixtureHunt from "../../imports/methods/createFixtureHunt";
 import createHunt from "../../imports/methods/createHunt";
@@ -21,6 +23,7 @@ import provisionFirstUser from "../../imports/methods/provisionFirstUser";
 import reportAttention from "../../imports/methods/reportAttention";
 import setFeatureFlag from "../../imports/methods/setFeatureFlag";
 import TypedMethod from "../../imports/methods/TypedMethod";
+import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
 import { stabilize, USER_EMAIL, USER_PASSWORD } from "./lib";
 
@@ -33,12 +36,26 @@ const barrier = new TypedMethod(
   z.void(),
 );
 
+const makeAdmin = new TypedMethod(
+  "test.methods.attentionReportingMakeAdmin",
+  z.tuple([z.strictObject({ userId: z.string() })]),
+  z.void(),
+);
+
 if (Meteor.isServer) {
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
   defineMethod(barrier, {
     async run() {
       // no-op
+    },
+  });
+  defineMethod(makeAdmin, {
+    async run({ userId }) {
+      if (!Meteor.isAppTest) {
+        throw new Meteor.Error(500, "This code must not run in production");
+      }
+      await addUserToRole(userId, GLOBAL_SCOPE, "admin");
     },
   });
 }
@@ -178,12 +195,19 @@ if (Meteor.isClient) {
     });
 
     it("reports a hunt once the user joins it", async function () {
+      const otherAdminEmail = "other-admin@example.com";
+      const otherAdminId = await createUserForTest({
+        email: otherAdminEmail,
+        password: "password",
+      });
+      await makeAdmin.callPromise({ userId: otherAdminId });
+      await promisify(Meteor.loginWithPassword)(otherAdminEmail, "password");
       const huntId = await createHunt.callPromise({
-        name: "Unjoined Hunt",
+        name: "Other Admin's Hunt",
         mailingLists: [],
-        openSignups: false,
         hasGuessQueue: true,
       });
+      await promisify(Meteor.loginWithPassword)(USER_EMAIL, USER_PASSWORD);
       render(<TestApp />);
 
       await visit(`/hunts/${huntId}/puzzles`);
