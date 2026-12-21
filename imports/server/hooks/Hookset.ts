@@ -1,16 +1,7 @@
 import type { PuzzleType } from "../../lib/models/Puzzles";
 
-interface Hookset {
-  // A TypeScript interface that hook event subscribers must satisfy.
-
-  // If you want to run code when one of these events occurs:
-  //
-  // * Define an object of type Hookset
-  // * Include the onWhatever properties for events you want to receive
-  // * Add your object to the registry in imports/server/hooks/GlobalHooks.ts
-
-  name: string;
-
+// The events that a Hookset can subscribe to.
+interface HookFunctions {
   // Triggered when a new announcement is posted.  Contains the ID of the
   // announcement
   onAnnouncement?: (announcementId: string) => void | Promise<void>;
@@ -44,6 +35,20 @@ interface Hookset {
   // Triggered when a new guess is created, whether submitted to the guess
   // queue or entered directly as an answer.
   onGuessCreated?: (guessId: string) => void | Promise<void>;
+}
+
+export type HookFunctionName = keyof HookFunctions;
+
+interface Hookset extends HookFunctions {
+  // A TypeScript interface that hook event subscribers must satisfy.
+
+  // If you want to run code when one of these events occurs:
+  //
+  // * Define an object of type Hookset
+  // * Include the onWhatever properties for events you want to receive
+  // * Add your object to the registry in imports/server/hooks/GlobalHooks.ts
+
+  name: string;
 }
 
 export default Hookset;

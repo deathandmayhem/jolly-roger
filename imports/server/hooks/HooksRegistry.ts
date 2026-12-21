@@ -1,6 +1,7 @@
 import Logger from "../../Logger";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import type HookSet from "./Hookset";
+import type { HookFunctionName } from "./Hookset";
 
 // No deps, just defines what a set of hooks looks like and a place
 // to hold them.
@@ -22,92 +23,50 @@ class HooksRegistry {
     }
   }
 
-  async runAnnouncementHooks(announcementId: string) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onAnnouncement) {
-        await hook.onAnnouncement(announcementId);
+  private async runHooks<K extends HookFunctionName>(
+    functionName: K,
+    ...args: Parameters<NonNullable<HookSet[K]>>
+  ) {
+    for (const hookSet of this.registeredHooks) {
+      const hook = hookSet[functionName] as
+        | ((...a: typeof args) => void | Promise<void>)
+        | undefined;
+      if (hook) {
+        try {
+          await hook.apply(hookSet, args);
+        } catch (error) {
+          Logger.error("Error while running hook", {
+            hook: functionName,
+            hookSet: hookSet.name,
+            error,
+          });
+        }
       }
     }
+  }
+
+  async runAnnouncementHooks(announcementId: string) {
+    await this.runHooks("onAnnouncement", announcementId);
   }
 
   async runPuzzleCreatedHooks(puzzleId: string) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onPuzzleCreated) {
-        try {
-          await hook.onPuzzleCreated(puzzleId);
-        } catch (error) {
-          Logger.error("Error while running hook", {
-            hook: "onPuzzleCreated",
-            hookSet: hook.name,
-            error,
-          });
-        }
-      }
-    }
+    await this.runHooks("onPuzzleCreated", puzzleId);
   }
 
   async runPuzzleUpdatedHooks(puzzleId: string, oldPuzzle: PuzzleType) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onPuzzleUpdated) {
-        try {
-          await hook.onPuzzleUpdated(puzzleId, oldPuzzle);
-        } catch (error) {
-          Logger.error("Error while running hook", {
-            hook: "onPuzzleUpdated",
-            hookSet: hook.name,
-            error,
-          });
-        }
-      }
-    }
+    await this.runHooks("onPuzzleUpdated", puzzleId, oldPuzzle);
   }
 
   async runPuzzleSolvedHooks(puzzleId: string, answer: string) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onPuzzleSolved) {
-        try {
-          await hook.onPuzzleSolved(puzzleId, answer);
-        } catch (error) {
-          Logger.error("Error while running hook", {
-            hook: "onPuzzleSolved",
-            hookSet: hook.name,
-            error,
-          });
-        }
-      }
-    }
+    await this.runHooks("onPuzzleSolved", puzzleId, answer);
   }
 
   async runPuzzleNoLongerSolvedHooks(puzzleId: string, answer: string) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onPuzzleNoLongerSolved) {
-        try {
-          await hook.onPuzzleNoLongerSolved(puzzleId, answer);
-        } catch (error) {
-          Logger.error("Error while running hook", {
-            hook: "onPuzzleNoLongerSolved",
-            hookSet: hook.name,
-            error,
-          });
-        }
-      }
-    }
+    await this.runHooks("onPuzzleNoLongerSolved", puzzleId, answer);
   }
 
   async runChatMessageCreatedHooks(chatMessageId: string) {
-    for (const hook of this.registeredHooks) {
-      if (hook.onChatMessageCreated) {
-        try {
-          await hook.onChatMessageCreated(chatMessageId);
-        } catch (error) {
-          Logger.error("Error while running hook", {
-            hook: "onChatMessageCreated",
-            hookSet: hook.name,
-            error,
-          });
-        }
-      }
-    }
+    await this.runHooks("onChatMessageCreated", chatMessageId);
   }
 
   async runGuessCreatedHooks(guessId: string) {
