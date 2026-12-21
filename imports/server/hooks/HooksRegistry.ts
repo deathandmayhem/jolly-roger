@@ -109,6 +109,22 @@ class HooksRegistry {
       }
     }
   }
+
+  async runGuessCreatedHooks(guessId: string) {
+    for (const hook of this.registeredHooks) {
+      if (hook.onGuessCreated) {
+        try {
+          await hook.onGuessCreated(guessId);
+        } catch (error) {
+          Logger.error("Error while running hook", {
+            hook: "onGuessCreated",
+            hookSet: hook.name,
+            error,
+          });
+        }
+      }
+    }
+  }
 }
 
 export default HooksRegistry;

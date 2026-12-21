@@ -1,13 +1,13 @@
 import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
-import Guesses from "../../lib/models/Guesses";
 import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
 import { userIsInHunt } from "../../lib/permission_stubs";
 import createGuess from "../../methods/createGuess";
 import { answerify } from "../../model-helpers";
+import createGuessInternal from "../createGuessInternal";
 import sendChatMessageInternal from "../sendChatMessageInternal";
 import defineMethod from "./defineMethod";
 
@@ -57,7 +57,7 @@ defineMethod(createGuess, {
       direction,
       confidence,
     });
-    const guessId = await Guesses.insertAsync({
+    const guessId = await createGuessInternal({
       hunt: puzzle.hunt,
       puzzle: puzzleId,
       guess,

@@ -3,13 +3,13 @@ import { Meteor } from "meteor/meteor";
 import i18n from "i18next";
 import Logger from "../../Logger";
 import { contentFromMessage } from "../../lib/models/ChatMessages";
-import Guesses from "../../lib/models/Guesses";
 import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
 import { userIsInHunt } from "../../lib/permission_stubs";
 import addPuzzleAnswer from "../../methods/addPuzzleAnswer";
 import { answerify } from "../../model-helpers";
+import createGuessInternal from "../createGuessInternal";
 import GlobalHooks from "../GlobalHooks";
 import { serverLanguage } from "../lang";
 import sendChatMessageInternal from "../sendChatMessageInternal";
@@ -77,7 +77,7 @@ defineMethod(addPuzzleAnswer, {
       user: this.userId,
       guess: answer,
     });
-    await Guesses.insertAsync({
+    await createGuessInternal({
       hunt: puzzle.hunt,
       puzzle: puzzleId,
       guess: answer,
