@@ -178,7 +178,7 @@ const PuzzleListView = ({
 
   const showAddModal = useCallback(() => {
     if (addModalRef.current) {
-      addModalRef.current.show();
+      addModalRef.current.show({ tags: [] });
     }
   }, []);
 
