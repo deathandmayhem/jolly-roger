@@ -2,7 +2,7 @@ import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useDeferredValue, useMemo } from "react";
+import { useCallback, useDeferredValue, useMemo, useRef } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
@@ -23,6 +23,7 @@ import {
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import puzzlesForPuzzleList from "../../lib/publications/puzzlesForPuzzleList";
+import createPuzzle from "../../methods/createPuzzle";
 import {
   useHuntPuzzleListDisplayMode,
   useHuntPuzzleListShowSolved,
@@ -36,6 +37,11 @@ import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
 import HuntNav from "./HuntNav";
 import PuzzleListControls from "./PuzzleListControls";
+import type {
+  PuzzleModalFormHandle,
+  PuzzleModalFormSubmitPayload,
+} from "./PuzzleModalForm";
+import PuzzleModalForm from "./PuzzleModalForm";
 import PuzzleSection from "./PuzzleSection";
 import { mediaBreakpointDown } from "./styling/responsive";
 
@@ -145,13 +151,54 @@ const PuzzleListView = ({
   const canExpandAllGroups =
     displayMode === "group" && anyCollapsed(list.sections, collapse);
 
+  const addModalRef = useRef<PuzzleModalFormHandle>(null);
+
+  const onAdd = useCallback(
+    (
+      state: PuzzleModalFormSubmitPayload,
+      callback: (error?: Error) => void,
+    ) => {
+      const { docType, ...rest } = state;
+      if (!docType) {
+        callback(new Error("No docType provided"));
+        return;
+      }
+
+      function onAddComplete(error?: Error) {
+        if (!error && addModalRef.current) {
+          addModalRef.current.reset();
+        }
+        callback(error);
+      }
+
+      createPuzzle.call({ docType, ...rest }, onAddComplete);
+    },
+    [],
+  );
+
+  const showAddModal = useCallback(() => {
+    if (addModalRef.current) {
+      addModalRef.current.show({ tags: [] });
+    }
+  }, []);
+
+  const showAddModalWithTags = useCallback((tags: string[]) => {
+    addModalRef.current?.show({ tags });
+  }, []);
+
   const { t } = useTranslation();
 
   return (
     <div>
+      {canUpdate && (
+        <PuzzleModalForm
+          huntId={huntId}
+          tags={allTags}
+          ref={addModalRef}
+          onSubmit={onAdd}
+        />
+      )}
       <PuzzleListControls
-        huntId={huntId}
-        tags={allTags}
         canUpdate={canUpdate}
         canDestroy={canDestroy}
         displayMode={displayMode}
@@ -162,6 +209,7 @@ const PuzzleListView = ({
         onOperatorActionsHiddenChange={setOperatorActionsHidden}
         searchString={searchString}
         onSearchStringChange={setSearchString}
+        onAddPuzzle={showAddModal}
       />
       <div>
         {list.fellBackToSolved && (
@@ -207,6 +255,11 @@ const PuzzleListView = ({
             canUpdate={canUpdate}
             canDestroy={canDestroy}
             requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
+            onAddPuzzle={
+              canUpdate && !operatorActionsHidden
+                ? showAddModalWithTags
+                : undefined
+            }
           />
         ))}
       </div>

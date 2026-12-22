@@ -202,6 +202,30 @@ describe("buildPuzzleList", function () {
     assert.deepEqual(section.suppressedTagIds, [x._id, y._id]);
   });
 
+  it("puts a puzzle with a section's hidden tags in that section", function () {
+    // Adding a puzzle from a group's header relies on this
+    const outer = makeTag("group:add-outer");
+    const innerA = makeTag("group:add-inner-a");
+    makeTag("group:add-inner-b");
+    const outerPuzzle = makePuzzle("Outer", ["group:add-outer"]);
+    const innerPuzzle = makePuzzle("Inner", [
+      "group:add-outer",
+      "group:add-inner-a",
+      "group:add-inner-b",
+    ]);
+    const before = build({ puzzles: [outerPuzzle, innerPuzzle] });
+    const inner = before.sections[0]?.subsections[0];
+    assert.equal(inner?.key, innerA._id);
+
+    const added = { ...makePuzzle("Added", []), tags: inner!.suppressedTagIds };
+    const list = build({ puzzles: [outerPuzzle, innerPuzzle, added] });
+    assert.deepEqual(sectionKeys(list.sections), [outer._id]);
+    assert.deepEqual(puzzleIds(list.sections[0]), [outerPuzzle._id]);
+    const newInner = list.sections[0]?.subsections[0];
+    assert.equal(newInner?.key, innerA._id);
+    assert.deepEqual(puzzleIds(newInner), [innerPuzzle._id, added._id]);
+  });
+
   it("does not merge groups that only match on shown puzzles", function () {
     const sx = makeTag("group:sx");
     const sy = makeTag("group:sy");
