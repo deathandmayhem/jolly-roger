@@ -20,6 +20,7 @@ import DiscordCache from "../../lib/models/DiscordCache";
 import DiscordRoleGrants from "../../lib/models/DiscordRoleGrants";
 import DocumentActivities from "../../lib/models/DocumentActivities";
 import Documents from "../../lib/models/Documents";
+import EngagementRollups from "../../lib/models/EngagementRollups";
 import FeatureFlags from "../../lib/models/FeatureFlags";
 import FolderPermissions from "../../lib/models/FolderPermissions";
 import Guesses from "../../lib/models/Guesses";
@@ -52,6 +53,7 @@ import Tags from "../../lib/models/Tags";
 import { userAvatarKey } from "../../lib/s3";
 import { AllModels } from "../../lib/typedModel/Model";
 import addUsersToDiscordRole from "../addUsersToDiscordRole";
+import { rebuildEngagementRollup } from "../engagementRollup";
 import { ensureHuntFolderPermission } from "../gdrive";
 import ignoringDuplicateKeyErrors, {
   isDuplicateKeyError,
@@ -346,6 +348,16 @@ const ADDITIONAL_FK_UPDATES = new Map<{ name: string }, FKUpdateFn>([
       await BookmarkNotifications.collection
         .rawCollection()
         .deleteMany({ user: source });
+    },
+  ],
+  // Rebuilt from rows reassigned above, so keep this last.
+  [
+    EngagementRollups,
+    async (source, target) => {
+      await EngagementRollups.collection
+        .rawCollection()
+        .deleteMany({ user: { $in: [source, target] } });
+      await rebuildEngagementRollup({ user: target });
     },
   ],
 ]);

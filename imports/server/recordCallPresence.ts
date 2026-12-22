@@ -1,5 +1,6 @@
 import { ACTIVITY_GRANULARITY } from "../lib/config/activityTracking";
 import roundedTime from "../lib/roundedTime";
+import { recordEngagement } from "./engagementRollup";
 import ignoringDuplicateKeyErrors from "./ignoringDuplicateKeyErrors";
 import CallActivities from "./models/CallActivities";
 
@@ -16,13 +17,22 @@ export default async function recordCallPresence({
   user: string;
   ts?: Date;
 }): Promise<void> {
-  await ignoringDuplicateKeyErrors(async () => {
-    await CallActivities.insertAsync({
+  const inserted = await ignoringDuplicateKeyErrors(() =>
+    CallActivities.insertAsync({
       hunt,
       call,
       user,
       ts,
       speaking: false,
-    });
+    }),
+  );
+
+  await recordEngagement({
+    user,
+    hunt,
+    puzzle: call,
+    signal: "call",
+    at: new Date(),
+    increment: inserted !== undefined,
   });
 }

@@ -8,8 +8,10 @@ import ChatMessageRevisions from "../../../../imports/lib/models/ChatMessageRevi
 import ChatMessages, {
   type ChatMessageMentionNodeType,
 } from "../../../../imports/lib/models/ChatMessages";
+import EngagementRollups from "../../../../imports/lib/models/EngagementRollups";
 import MergeOperations from "../../../../imports/lib/models/MergeOperations";
 import MeteorUsers from "../../../../imports/lib/models/MeteorUsers";
+import { rebuildEngagementRollup } from "../../../../imports/server/engagementRollup";
 import enqueueJob from "../../../../imports/server/jobs/framework/enqueueJob";
 import resetDatabase from "../../../lib/resetDatabase";
 import runJob from "../../../lib/runJob";
@@ -541,5 +543,51 @@ describe("user merge", function () {
       targetId,
       "Remaining bookmark should belong to target",
     );
+  });
+
+  it("rebuilds the engagement rollup for the merged user", async function () {
+    await resetDatabase("merge engagement rollup");
+
+    const sourceId = await createUser("source@example.com", "Source");
+    const targetId = await createUser("target@example.com", "Target");
+
+    const huntId = Random.id();
+    const puzzleId = Random.id();
+    const t0 = new Date("2027-01-16T12:00:00Z");
+    const t1 = new Date("2027-01-16T12:01:00Z");
+    const t2 = new Date("2027-01-16T12:02:00Z");
+
+    for (const [sender, timestamp] of [
+      [sourceId, t0],
+      [sourceId, t2],
+      [targetId, t1],
+    ] as const) {
+      await ChatMessages.collection.rawCollection().insertOne({
+        _id: Random.id(),
+        hunt: huntId,
+        puzzle: puzzleId,
+        sender,
+        timestamp,
+        createdBy: sender,
+        updatedBy: sender,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        deleted: false,
+      });
+    }
+    await rebuildEngagementRollup();
+
+    await runMergeJob(sourceId, targetId);
+
+    assert.isEmpty(
+      await EngagementRollups.find({ user: sourceId }).fetchAsync(),
+    );
+    const rollups = await EngagementRollups.find({
+      user: targetId,
+    }).fetchAsync();
+    assert.lengthOf(rollups, 1);
+    assert.equal(rollups[0]!.puzzle, puzzleId);
+    assert.equal(rollups[0]!.count.chat, 3);
+    assert.deepEqual(rollups[0]!.last.chat, t2);
   });
 });
