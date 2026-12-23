@@ -36,7 +36,7 @@ import "./destroyAPIKey";
 import "./destroyHunt";
 import "./destroyPuzzle";
 import "./dismissBookmarkNotification";
-import "./dismissChatNotification";
+import "./dismissChatNotifications";
 import "./dismissPendingAnnouncement";
 import "./editChatMessage";
 import "./ensurePuzzleDocument";

@@ -1,5 +1,8 @@
 import type { Meteor } from "meteor/meteor";
-import type { ChatMessageType } from "./models/ChatMessages";
+import type {
+  ChatMessageContentType,
+  ChatMessageType,
+} from "./models/ChatMessages";
 import nodeIsMention from "./nodeIsMention";
 import nodeIsRoleMention from "./nodeIsRoleMention";
 import nodeIsText from "./nodeIsText";
@@ -38,6 +41,22 @@ export function normalizedMessageDingsUserByDingword(
   });
 }
 
+export function contentMentionsUser(
+  content: ChatMessageContentType | undefined,
+  userId: string,
+  roles: string[],
+): boolean {
+  return (content?.children ?? []).some((child) => {
+    if (nodeIsMention(child)) {
+      return child.userId === userId;
+    } else if (nodeIsRoleMention(child)) {
+      return roles.includes(child.roleId);
+    } else {
+      return false;
+    }
+  });
+}
+
 export function messageDingsUser(
   chatMessage: PartialChatMessageType,
   user: Meteor.User,
@@ -51,24 +70,9 @@ export function messageDingsUser(
     normalizedText,
     user,
   );
-  const dingedByMentions = (chatMessage.content?.children ?? []).some(
-    (child) => {
-      if (nodeIsMention(child)) {
-        return child.userId === user._id;
-      } else {
-        return false;
-      }
-    },
-  );
   const roles = listAllRolesForHunt(user, { _id: chatMessage.hunt });
-  const dingedByRoleMentions = (chatMessage.content?.children ?? []).some(
-    (child) => {
-      if (nodeIsRoleMention(child)) {
-        return roles.includes(child.roleId);
-      } else {
-        return false;
-      }
-    },
+  return (
+    dingedByDingwords ||
+    contentMentionsUser(chatMessage.content, user._id, roles)
   );
-  return dingedByDingwords || dingedByMentions || dingedByRoleMentions;
 }

@@ -5,7 +5,7 @@ export default new TypedMethod(
   "ChatNotifications.methods.dismiss",
   z.tuple([
     z.strictObject({
-      chatNotificationId: z.string(),
+      chatNotificationIds: z.string().array(),
     }),
   ]),
   z.void(),
