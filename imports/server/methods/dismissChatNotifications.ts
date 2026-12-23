@@ -7,7 +7,7 @@ defineMethod(dismissChatNotifications, {
   async run({ chatNotificationIds }) {
     check(this.userId, String);
 
-    await ChatNotifications.removeAsync({
+    await ChatNotifications.destroyAsync({
       _id: { $in: chatNotificationIds },
       user: this.userId,
     });
