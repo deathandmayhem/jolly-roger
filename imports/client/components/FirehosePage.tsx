@@ -167,6 +167,7 @@ const FirehosePage = () => {
     loading: chatMessagesLoading,
     hasOlder,
     searching,
+    shownSearch,
     messages,
     loadOlder,
   } = useFirehoseMessages(
@@ -180,7 +181,7 @@ const FirehosePage = () => {
 
   useLayoutEffect(() => {
     scrollToBottom();
-  }, [debouncedSearch, scrollToBottom]);
+  }, [shownSearch, scrollToBottom]);
 
   const searchBarRef = useRef<HTMLInputElement>(null);
 
@@ -200,11 +201,7 @@ const FirehosePage = () => {
 
   let searchStatus;
   if (searching) {
-    searchStatus = t(
-      "chat.firehose.matchesSoFar",
-      "{{count}} matches so far, searching older messages...",
-      { count: messages.length },
-    );
+    searchStatus = t("chat.firehose.searching", "Searching...");
   } else if (hasOlder) {
     searchStatus = t(
       "chat.firehose.matchesOrMore",
@@ -254,7 +251,9 @@ const FirehosePage = () => {
             </Button>
           </InputGroup>
         </FormGroup>
-        {debouncedSearch.trim() && <div>{searchStatus}</div>}
+        {(debouncedSearch.trim() || (searching && !loading)) && (
+          <div>{searchStatus}</div>
+        )}
         <MessagesPane ref={scrollRef} onScroll={onScroll}>
           {!loading && hasOlder && (
             <LoadingOlderRow>

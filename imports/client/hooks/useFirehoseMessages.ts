@@ -1,7 +1,7 @@
 import { EJSON } from "meteor/ejson";
 import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FIREHOSE_WINDOW } from "../../lib/config/firehose";
 import type { FirehoseSearchTermType } from "../../lib/firehoseSearch";
 import {
@@ -55,10 +55,25 @@ function usePageEnds(search: string, isPinned: () => boolean) {
   return { pageEnds, addPage };
 }
 
+type Pages = {
+  // Every page boundary, newest first, including where the last page starts
+  breaks: Date[];
+  search: FirehoseSearchTermType[];
+};
+
+// We don't search the newest messages on the server, so that everyone's
+// subscription to them is the same, whatever they're searching for.
+function pageSubscriptions(huntId: string, { breaks, search }: Pages) {
+  return breaks.map((since, i) =>
+    i === 0
+      ? { huntId, since }
+      : { huntId, since, before: breaks[i - 1]!, search },
+  );
+}
+
 // Subscribes to a page of matching messages before each of `pageEnds`, and to
-// everything since the first one. We don't search the newest messages on the
-// server, so that everyone's subscription to them is the same, whatever
-// they're searching for.
+// everything since the first one. Returns the newest set of pages that has
+// finished loading.
 function useSubscribeToPages(
   huntId: string,
   pageEnds: Date[],
@@ -75,43 +90,46 @@ function useSubscribeToPages(
     [lastPageEnd],
   ).find((doc) => EJSON.equals({ search: doc.search }, { search }));
 
-  // Every page boundary, including where the last page starts, and the search
-  // that they were picked for. While we wait to find out where the last page
-  // starts, we keep using the previous ones, so that messages don't disappear and
-  // then come back.
   const newPages = lastPage && {
     breaks: [...pageEnds, lastPage.start ?? new Date(0)],
     search,
   };
-  const [pages, setPages] = useState({ breaks: [] as Date[], search });
+  const [pages, setPages] = useState<Pages>({ breaks: [], search });
   const pagesChanging = !newPages || !EJSON.equals(pages, newPages);
   if (newPages && pagesChanging) {
     setPages(newPages);
   }
 
+  // Stay subscribed to the pages we're showing until their replacements are
+  // ready. Otherwise we'd have to show a mix of the two, with gaps in it.
+  const [shown, setShown] = useState<Pages>();
+  const wanted = pageSubscriptions(huntId, pages);
+  const outgoing =
+    shown && shown !== pages
+      ? pageSubscriptions(huntId, shown).filter(
+          (args) => !wanted.some((other) => EJSON.equals(args, other)),
+        )
+      : [];
+
   // useTracker behaves differently with/without a dependency list. With one, it
   // starts the new tracker before stopping the old one, and because of that won't
   // reuse the old subscriptions. No dependency list reduces subscription churn.
-  const ready = useTracker(() =>
-    pages.breaks
-      .map((since, i) =>
-        i === 0
-          ? typedSubscribe(chatMessagesForFirehose, { huntId, since })
-          : typedSubscribe(chatMessagesForFirehose, {
-              huntId,
-              since,
-              before: pages.breaks[i - 1]!,
-              search: pages.search,
-            }),
-      )
-      .every((handle) => handle.ready()),
-  );
+  const ready = useTracker(() => {
+    outgoing.forEach((args) => {
+      typedSubscribe(chatMessagesForFirehose, args);
+    });
+    return wanted
+      .map((args) => typedSubscribe(chatMessagesForFirehose, args))
+      .every((handle) => handle.ready());
+  });
+  if (ready && !pagesChanging && shown !== pages) {
+    setShown(pages);
+  }
 
   return {
-    ready: ready && !pagesChanging,
+    shown,
+    ready: !pagesChanging && shown === pages,
     lastPageStart: lastPage?.start,
-    // the last break is 0 if there's nothing older
-    hasOlder: pages.breaks.length > 0 && pages.breaks.at(-1)!.getTime() > 0,
   };
 }
 
@@ -142,34 +160,39 @@ function useFirehoseMessages(
 ) {
   const { pageEnds, addPage } = usePageEnds(search, isPinned);
   const terms = useSearchTerms(search, displayNames, puzzles);
-  const { ready, lastPageStart, hasOlder } = useSubscribeToPages(
+  const { shown, ready, lastPageStart } = useSubscribeToPages(
     huntId,
     pageEnds,
     terms,
   );
 
-  // Unlike `ready`, this stays false while we load other pages
-  const [loading, setLoading] = useState(true);
-  if (loading && ready) {
-    setLoading(false);
-  }
-
-  const messages = useObservedFind(
+  const shownTerms = shown?.search;
+  const loaded = useObservedFind(
     () =>
-      loading
-        ? undefined
-        : ChatMessages.find(
-            { ...firehoseSearchSelector(terms), hunt: huntId },
-            { sort: { timestamp: 1 } },
-          ),
-    [loading, huntId, terms],
+      shownTerms &&
+      ChatMessages.find(
+        { ...firehoseSearchSelector(shownTerms), hunt: huntId },
+        { sort: { timestamp: 1 } },
+      ),
+    [huntId, shownTerms],
+  );
+  // Leave out messages from pages that are still arriving or going away. This
+  // isn't part of the query because a new query would re-render every message.
+  const oldest = shown?.breaks.at(-1);
+  const messages = useMemo(
+    () => (loaded && oldest ? loaded.filter((m) => m.timestamp >= oldest) : []),
+    [loaded, oldest],
   );
 
   return {
-    messages: messages ?? [],
-    loading,
-    searching: !ready,
-    hasOlder,
+    messages,
+    loading: !shown,
+    // whether `messages` are still the results of the previous search
+    searching: !EJSON.equals({ terms }, { terms: shownTerms }),
+    // changes when `messages` switches to the results of a different search
+    shownSearch: shownTerms?.map(({ text }) => text).join(" "),
+    // the last break is 0 if there's nothing older
+    hasOlder: !!oldest && oldest.getTime() > 0,
     loadOlder:
       ready && lastPageStart ? () => addPage(lastPageStart) : undefined,
   };

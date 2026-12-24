@@ -22,7 +22,12 @@ import { USER_EMAIL, USER_PASSWORD } from "./lib";
 
 const insertMessages = new TypedMethod(
   "test.methods.firehose.insertMessages",
-  z.tuple([z.strictObject({ timestamps: z.date().array() })]),
+  z.tuple([
+    z.strictObject({
+      timestamps: z.date().array(),
+      text: z.string().default("test message"),
+    }),
+  ]),
   z.void(),
 );
 
@@ -31,7 +36,7 @@ if (Meteor.isServer) {
     require("../../imports/server/methods/defineMethod").default;
 
   defineMethod(insertMessages, {
-    async run({ timestamps }) {
+    async run({ timestamps, text }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");
       }
@@ -39,7 +44,7 @@ if (Meteor.isServer) {
         await ChatMessages.insertAsync({
           hunt: FixtureHunt._id,
           puzzle: Random.id(),
-          content: contentFromMessage("test message"),
+          content: contentFromMessage(text),
           timestamp,
         });
       }
@@ -62,8 +67,21 @@ if (Meteor.isClient) {
       (m.timestamp.getTime() - start) / 1000;
     const range = (from: number, to: number) =>
       Array.from({ length: to - from }, (_, i) => from + i);
-    const insert = (seconds: number[]) =>
-      insertMessages.callPromise({ timestamps: seconds.map(at) });
+    const insert = (seconds: number[], text?: string) =>
+      insertMessages.callPromise({ timestamps: seconds.map(at), text });
+    // The server handles messages from each client in order, so by the time
+    // this returns, any subscription changes have gone through too.
+    const roundTrip = () =>
+      act(async () => {
+        Tracker.flush();
+        await insert([]);
+        Tracker.flush();
+      });
+    // The hook finds out where a page starts before subscribing to it
+    const sync = async () => {
+      await roundTrip();
+      await roundTrip();
+    };
 
     beforeEach(async function () {
       await resetDatabase("useFirehoseMessages");
@@ -85,19 +103,6 @@ if (Meteor.isClient) {
         now: start,
         toFake: ["Date", "setInterval", "clearInterval"],
       });
-      // The server handles messages from each client in order, so by the time
-      // this method returns, any subscription changes have gone through too.
-      const roundTrip = () =>
-        act(async () => {
-          Tracker.flush();
-          await insert([]);
-          Tracker.flush();
-        });
-      // The hook finds out where a page starts before subscribing to it
-      const sync = async () => {
-        await roundTrip();
-        await roundTrip();
-      };
       const all = range(-(FIREHOSE_PAGE_SIZE + 50), 0);
       const newest = all.slice(-FIREHOSE_PAGE_SIZE);
       await insert(all);
@@ -136,6 +141,48 @@ if (Meteor.isClient) {
       renders.forEach((messages) => {
         assert.includeMembers(messages, newest);
       });
+    });
+
+    it("never shows a mix of two searches' results", async function () {
+      sinon.useFakeTimers({ now: start, toFake: ["Date"] });
+      const recent = [...range(-FIREHOSE_PAGE_SIZE, 0), 1];
+      const oldMatches = range(-1000, -990);
+      await insert(oldMatches, "needle");
+      await insert(recent);
+
+      const renders: number[][] = [];
+      const { result, rerender } = renderHook(
+        ({ search }) => {
+          const firehose = useFirehoseMessages(
+            FixtureHunt._id,
+            search,
+            new Map(),
+            new Map(),
+            () => true,
+          );
+          renders.push(firehose.messages.map(secondOf));
+          return firehose;
+        },
+        { initialProps: { search: "needle" } },
+      );
+      await sync();
+      assert.deepEqual(renders.at(-1), oldMatches);
+
+      for (const [search, before, after] of [
+        ["", oldMatches, recent],
+        ["needle", recent, oldMatches],
+      ] as const) {
+        renders.length = 0;
+        rerender({ search });
+        assert.isTrue(result.current.searching);
+        await sync();
+        assert.isFalse(result.current.searching);
+        assert.deepEqual(renders.at(-1), after);
+        const switched = renders.findIndex((r) => r[0] === after[0]);
+        renders.forEach((messages, i) => {
+          assert.deepEqual(messages, i < switched ? before : after);
+        });
+      }
     });
   });
 }
