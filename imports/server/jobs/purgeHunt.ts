@@ -21,6 +21,7 @@ import DiscordCache from "../../lib/models/DiscordCache";
 import DiscordRoleGrants from "../../lib/models/DiscordRoleGrants";
 import DocumentActivities from "../../lib/models/DocumentActivities";
 import Documents from "../../lib/models/Documents";
+import EngagementRollups from "../../lib/models/EngagementRollups";
 import FeatureFlags from "../../lib/models/FeatureFlags";
 import FolderPermissions from "../../lib/models/FolderPermissions";
 import Guesses from "../../lib/models/Guesses";
@@ -83,6 +84,7 @@ const COLLECTIONS_TO_PURGE = [
   Announcements,
   DocumentActivities,
   AttentionTransitions,
+  EngagementRollups,
   Documents,
   Guesses,
   BookmarkNotifications,

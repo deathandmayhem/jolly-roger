@@ -11,12 +11,13 @@ import Documents from "../lib/models/Documents";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import Settings from "../lib/models/Settings";
 import roundedTime from "../lib/roundedTime";
+import { recordEngagement } from "./engagementRollup";
 import GoogleClient from "./googleClientRefresher";
 import ignoringDuplicateKeyErrors from "./ignoringDuplicateKeyErrors";
 import DriveActivityLatests from "./models/DriveActivityLatests";
 import withLock, { PREEMPT_TIMEOUT } from "./withLock";
 
-async function recordDriveChanges(
+export async function recordDriveChanges(
   ts: Date,
   fileIds: string[],
   googleAccountIds: string[],
@@ -49,15 +50,26 @@ async function recordDriveChanges(
         { sort: { createdAt: 1 } },
       );
 
-      await ignoringDuplicateKeyErrors(async () => {
-        await DocumentActivities.insertAsync({
+      const inserted = await ignoringDuplicateKeyErrors(() =>
+        DocumentActivities.insertAsync({
           ts: time,
           document: document._id,
           hunt: document.hunt,
           puzzle: document.puzzle,
           user: user?._id,
+        }),
+      );
+
+      if (user) {
+        await recordEngagement({
+          user: user._id,
+          hunt: document.hunt,
+          puzzle: document.puzzle,
+          signal: "docEdit",
+          at: ts,
+          increment: inserted !== undefined,
         });
-      });
+      }
     }
   }
 }

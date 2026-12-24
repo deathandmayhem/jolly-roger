@@ -40,6 +40,10 @@ interface Hookset {
   // Triggered when a new message is added to a puzzle's chat (either from a
   // user or e.g. in response to a guess transitioning state).
   onChatMessageCreated?: (chatMessageId: string) => void | Promise<void>;
+
+  // Triggered when a new guess is created, whether submitted to the guess
+  // queue or entered directly as an answer.
+  onGuessCreated?: (guessId: string) => void | Promise<void>;
 }
 
 export default Hookset;

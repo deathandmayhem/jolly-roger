@@ -196,6 +196,15 @@ model, with a separate record per user so that we can deduplicate a single user
 acting across Google Drive, voice calls, and Jolly Roger chat in the same time
 bucket.
 
+In `DocumentActivities`, each edit's time is rounded down to the start of its
+5-minute bucket (`ACTIVITY_GRANULARITY`), the same buckets the activity
+sparklines on the puzzle list use. Additionally, when we can match an edit to a
+Jolly Roger account, we roll that user's edits on that puzzle up into
+`EngagementRollups`. For the rollups, counting individual doc edits is hard, so
+we only count the number of 5-minute buckets that have edits, but we use the
+most accurate latest timestamp that we have available (which, when rebuilding
+the rollup, is only the rounded timestamp).
+
 As a note, we experimented with using Google Drive watches (both
 [drive][changes.watch] and [individual file][files.watch]), but found them to be
 significantly lacking in functionality by comparison. Google Drive only sends
