@@ -124,8 +124,11 @@ if (Meteor.isClient) {
       await sync();
       assert.deepEqual(renders.at(-1), newest);
 
+      // It looks up where the next page starts ahead of time, so loading it only
+      // takes one round trip
+      await roundTrip();
       act(() => result.current.loadOlder!());
-      await sync();
+      await roundTrip();
       assert.deepEqual(renders.at(-1), all);
 
       act(() => void clock.tick(FIREHOSE_WINDOW));

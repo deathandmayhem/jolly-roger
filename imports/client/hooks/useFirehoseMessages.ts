@@ -16,7 +16,6 @@ import roundedTime from "../../lib/roundedTime";
 import FirehosePageStarts from "../FirehosePageStarts";
 import typedSubscribe from "../typedSubscribe";
 import useObservedFind from "./useObservedFind";
-import useTypedSubscribe from "./useTypedSubscribe";
 
 // Keeps track of where each page ends, newest first
 function usePageEnds(search: string, isPinned: () => boolean) {
@@ -82,13 +81,15 @@ function useSubscribeToPages(
   // Each page starts where the next one ends, so we only need to look up where
   // the last one starts.
   const lastPageEnd = pageEnds.at(-1)!;
-  useTypedSubscribe(firehosePageStart, { huntId, before: lastPageEnd, search });
   // Zod can reorder the keys of the `search` we get back, and Minimongo
   // compares keys in order, so do our own order-insensitive comparison
-  const lastPage = useObservedFind(
-    () => FirehosePageStarts.find({ before: lastPageEnd }),
-    [lastPageEnd],
-  ).find((doc) => EJSON.equals({ search: doc.search }, { search }));
+  const lastPage = useObservedFind(() => FirehosePageStarts.find({}), []).find(
+    ({ before, search: docSearch }) =>
+      EJSON.equals(
+        { before, search: docSearch },
+        { before: lastPageEnd, search },
+      ),
+  );
 
   const newPages = lastPage && {
     breaks: [...pageEnds, lastPage.start ?? new Date(0)],
@@ -126,10 +127,22 @@ function useSubscribeToPages(
     setShown(pages);
   }
 
+  const settled = !pagesChanging && shown === pages;
+  const lastPageStart = lastPage?.start;
+  // Once everything has loaded, look up where the next page starts too, so that
+  // loading it only takes one round trip.
+  const lookups =
+    settled && lastPageStart ? [lastPageEnd, lastPageStart] : [lastPageEnd];
+  useTracker(() => {
+    lookups.forEach((before) => {
+      typedSubscribe(firehosePageStart, { huntId, before, search });
+    });
+  });
+
   return {
     shown,
-    ready: !pagesChanging && shown === pages,
-    lastPageStart: lastPage?.start,
+    ready: settled,
+    lastPageStart,
   };
 }
 

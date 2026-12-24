@@ -216,7 +216,8 @@ const FirehosePage = () => {
 
   const onScroll = (e: UIEvent<HTMLElement>) => {
     // Start loading before you reach the top
-    if (e.currentTarget.scrollTop < 500) {
+    const { scrollTop, clientHeight } = e.currentTarget;
+    if (scrollTop < 2 * clientHeight) {
       loadOlder?.();
     }
   };
