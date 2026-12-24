@@ -17,7 +17,6 @@ const DocumentSchema = withCommon(
           value: z.object({
             type: z.enum(["spreadsheet", "document"]),
             id: nonEmptyString,
-            resourceKey: nonEmptyString.optional(),
             folder: nonEmptyString.optional(),
           }),
         }),

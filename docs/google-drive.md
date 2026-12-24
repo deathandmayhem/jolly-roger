@@ -181,14 +181,6 @@ changes in state of the various circuit breaker feature flags covering the
 Google Drive integration, while also being proactive about ensuring the correct
 permissions are in place.
 
-Google has begun attaching [resource keys][] to some link-shared files, an
-extra token that the share link must carry for anyone reaching the file through
-the "anyone with the link" permission rather than a direct grant. We have never
-seen the Drive API return one for the files we create, but we request it when
-creating a document, store any key we get on the `Documents` record, and
-include it in the document URLs, so those links keep working if Google ever
-starts issuing keys for our files.
-
 ## Activity tracking
 
 Edits on Google Drive files are a key indicator of solving activity on a puzzle,
@@ -350,7 +342,6 @@ granted access on docs and folders owned by the Jolly Roger service user). This
 method takes advantage of this fact to try and fully populate the property.
 
 [anonymous animals]: https://support.google.com/docs/answer/2494888?visit_id=1-636184745566842981-35709989&hl=en&rd=1
-[resource keys]: https://developers.google.com/drive/api/v3/resource-keys
 [Drive Activity API]: https://developers.google.com/drive/activity/v2
 [changes.watch]: https://developers.google.com/drive/api/v2/reference/changes/watch
 [files.watch]: https://developers.google.com/drive/api/reference/rest/v2/files/watch

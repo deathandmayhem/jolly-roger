@@ -197,29 +197,20 @@ const GoogleDocumentDisplay = ({
   let url: string;
   let title: string;
   let icon: IconDefinition;
-  const params = new URLSearchParams();
   // If the user has linked their Google account, try to force usage of that specific account.
   // Otherwise, they may open the document anonymously. If the user isn't signed in, they will be
   // redirected to the default account in their browser session anyway.
-  if (user.googleAccount) {
-    params.set("authuser", user.googleAccount);
-  }
-  // Files with a resourceKey can only be reached through a link (rather than by
-  // direct permission) when the link carries the key.
-  if (document.value.resourceKey) {
-    params.set("resourcekey", document.value.resourceKey);
-  }
-  params.set("ui", "2");
-  params.set("rm", "embedded");
+  const authUserParam = user.googleAccount
+    ? `authuser=${user.googleAccount}&`
+    : "";
   switch (document.value.type) {
     case "spreadsheet":
-      params.set("gid", "0");
-      url = `https://docs.google.com/spreadsheets/d/${document.value.id}/edit?${params}#gid=0`;
+      url = `https://docs.google.com/spreadsheets/d/${document.value.id}/edit?${authUserParam}ui=2&rm=embedded&gid=0#gid=0`;
       title = "Sheet";
       icon = faTable;
       break;
     case "document":
-      url = `https://docs.google.com/document/d/${document.value.id}/edit?${params}#gid=0`;
+      url = `https://docs.google.com/document/d/${document.value.id}/edit?${authUserParam}ui=2&rm=embedded#gid=0`;
       title = "Doc";
       icon = faFileAlt;
       break;
