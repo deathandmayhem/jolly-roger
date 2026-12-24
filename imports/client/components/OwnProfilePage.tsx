@@ -18,9 +18,11 @@ import FormLabel from "react-bootstrap/FormLabel";
 import FormText from "react-bootstrap/FormText";
 import ListGroup from "react-bootstrap/ListGroup";
 import ListGroupItem from "react-bootstrap/ListGroupItem";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
 import Flags from "../../Flags";
+import type { DingwordWarning } from "../../lib/dingwordLogic";
+import { dingwordWarning } from "../../lib/dingwordLogic";
 import { formatDiscordName } from "../../lib/discord";
 import type { APIKeyType } from "../../lib/models/APIKeys";
 import Hunts from "../../lib/models/Hunts";
@@ -604,6 +606,56 @@ const BookmarkletSection = () => {
   );
 };
 
+function splitDingwords(dingwordsFlat: string): string[] {
+  return dingwordsFlat
+    .split(",")
+    .map((x) => {
+      return x.trim().toLowerCase();
+    })
+    .filter((x) => x.length > 0);
+}
+
+const DingwordWarningText = ({
+  dingword,
+  warning,
+}: {
+  dingword: string;
+  warning: DingwordWarning;
+}) => {
+  const { t } = useTranslation();
+  if (warning.type === "neverMatches") {
+    return (
+      <Trans
+        i18nKey="profile.dingwords.neverMatches"
+        t={t}
+        defaults="<code>{{dingword}}</code> can't match anything (symbols are ignored)."
+        components={{ code: <code /> }}
+        values={{ dingword }}
+      />
+    );
+  } else if (warning.exact) {
+    return (
+      <Trans
+        i18nKey="profile.dingwords.ignoresSymbolsExact"
+        t={t}
+        defaults='<code>{{dingword}}</code> only matches "{{matchesAs}}" (symbols are ignored).'
+        components={{ code: <code /> }}
+        values={{ dingword, matchesAs: warning.matchesAs }}
+      />
+    );
+  } else {
+    return (
+      <Trans
+        i18nKey="profile.dingwords.ignoresSymbols"
+        t={t}
+        defaults='<code>{{dingword}}</code> matches anything starting with "{{matchesAs}}" (symbols are ignored).'
+        components={{ code: <code /> }}
+        values={{ dingword, matchesAs: warning.matchesAs }}
+      />
+    );
+  }
+};
+
 const OwnProfilePage = ({
   initialUser,
   apiKeys,
@@ -647,16 +699,10 @@ const OwnProfilePage = ({
     }
 
     setSubmitState(OwnProfilePageSubmitState.SUBMITTING);
-    const dingwords = dingwordsFlat
-      .split(",")
-      .map((x) => {
-        return x.trim().toLowerCase();
-      })
-      .filter((x) => x.length > 0);
     const newProfile = {
       displayName: trimmedDisplayName,
       phoneNumber: phoneNumber !== "" ? phoneNumber : undefined,
-      dingwords,
+      dingwords: splitDingwords(dingwordsFlat),
     };
     updateProfile.call(newProfile, (error) => {
       if (error) {
@@ -667,6 +713,15 @@ const OwnProfilePage = ({
       }
     });
   }, [dingwordsFlat, displayName, phoneNumber]);
+
+  const dingwordWarnings = useMemo(
+    () =>
+      [...new Set(splitDingwords(dingwordsFlat))].flatMap((dingword) => {
+        const warning = dingwordWarning(dingword);
+        return warning ? [{ dingword, warning }] : [];
+      }),
+    [dingwordsFlat],
+  );
 
   const dismissAlert = useCallback(() => {
     setSubmitState(OwnProfilePageSubmitState.IDLE);
@@ -737,9 +792,7 @@ const OwnProfilePage = ({
       </FormGroup>
 
       <FormGroup className="mb-3" controlId={`${idPrefix}-dingwords`}>
-        <FormLabel>
-          {t("profile.dingwords.label", "Dingwords (experimental)")}
-        </FormLabel>
+        <FormLabel>{t("profile.dingwords.label", "Dingwords")}</FormLabel>
         <FormControl
           type="text"
           value={dingwordsFlat}
@@ -748,14 +801,25 @@ const OwnProfilePage = ({
           placeholder="cryptic,biology,chemistry"
         />
         <FormText>
-          {t(
-            "profile.dingwords.help",
-            `Get an in-app notification if anyone sends a chat message
-            containing one of your comma-separated, case-insensitive dingwords
-            as a substring. This feature is experimental and may be disabled
-            without notice.`,
-          )}
+          <Trans
+            i18nKey="profile.dingwords.help"
+            t={t}
+            defaults={`Get an in-app notification if anyone sends a chat
+              message containing one of your comma-separated, case-insensitive
+              dingwords. A dingword can be one or more words, and its last word
+              only has to match the start of a word, so <code>crypt</code>
+              matches "cryptic" and <code>text adventure</code> matches "text
+              adventures". To match only whole words, put the dingword in
+              double quotes, so <code>"tea"</code> won't match "team" and
+              <code>"text adventure"</code> won't match "text adventures".`}
+            components={{ code: <code /> }}
+          />
         </FormText>
+        {dingwordWarnings.map(({ dingword, warning }) => (
+          <FormText key={dingword} as="div" className="text-warning-emphasis">
+            <DingwordWarningText dingword={dingword} warning={warning} />
+          </FormText>
+        ))}
       </FormGroup>
 
       <ActionButtonRow>

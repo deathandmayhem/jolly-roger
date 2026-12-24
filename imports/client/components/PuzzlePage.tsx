@@ -724,9 +724,8 @@ const ChatHistoryMessage = React.memo(
     message,
     displayNames,
     isSystemMessage,
-    isHighlighted,
     suppressSender,
-    selfUserId,
+    selfUser,
     roles,
     users,
     isEditing,
@@ -738,9 +737,8 @@ const ChatHistoryMessage = React.memo(
     message: FilteredChatMessageType;
     displayNames: Map<string, string>;
     isSystemMessage: boolean;
-    isHighlighted: boolean;
     suppressSender: boolean;
-    selfUserId: string;
+    selfUser: Meteor.User;
     roles: string[];
     users: Meteor.User[];
     isEditing?: boolean;
@@ -758,7 +756,8 @@ const ChatHistoryMessage = React.memo(
 
     const { content } = message;
     const isDeleted = !content;
-    const isEditable = !isDeleted && message.sender === selfUserId;
+    const isEditable = !isDeleted && message.sender === selfUser._id;
+    const isHighlighted = messageDingsUser(message, selfUser);
 
     const handleEdit = useCallback(() => {
       onEdit?.(message);
@@ -827,7 +826,7 @@ const ChatHistoryMessage = React.memo(
           <ChatMessage
             message={content}
             displayNames={displayNames}
-            selfUserId={selfUserId}
+            selfUserId={selfUser._id}
             roles={roles}
             isEdited={message.edited}
           />
@@ -960,16 +959,14 @@ const ChatHistory = React.memo(
               !!lastMessage &&
               lastMessage.sender === msg.sender &&
               lastMessage.timestamp.getTime() + 60000 > msg.timestamp.getTime();
-            const isHighlighted = messageDingsUser(msg, selfUser);
             return (
               <ChatHistoryMessage
                 key={msg._id}
                 message={msg}
                 displayNames={displayNames}
                 isSystemMessage={msg.sender === undefined}
-                isHighlighted={isHighlighted}
                 suppressSender={suppressSender}
-                selfUserId={selfUser._id}
+                selfUser={selfUser}
                 roles={roles}
                 users={users}
                 isEditing={editingMessageId === msg._id}

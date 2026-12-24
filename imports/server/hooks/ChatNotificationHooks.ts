@@ -1,7 +1,7 @@
 import Flags from "../../Flags";
 import {
+  matchingDingwords,
   normalizedForDingwordSearch,
-  normalizedMessageDingsUserByDingword,
 } from "../../lib/dingwordLogic";
 import ChatMessages from "../../lib/models/ChatMessages";
 import ChatNotifications from "../../lib/models/ChatNotifications";
@@ -70,7 +70,7 @@ const ChatNotificationHooks: Hookset = {
 
     // Respect feature flag.
     if (!(await Flags.activeAsync("disable.dingwords"))) {
-      const normalizedText = normalizedForDingwordSearch(chatMessage);
+      const messageWords = normalizedForDingwordSearch(chatMessage);
 
       // Find all users who are in this hunt with dingwords set.
       for await (const u of MeteorUsers.find(
@@ -87,7 +87,7 @@ const ChatNotificationHooks: Hookset = {
           continue;
         }
 
-        if (normalizedMessageDingsUserByDingword(normalizedText, u)) {
+        if (matchingDingwords(messageWords, u.dingwords ?? []).length > 0) {
           usersToNotify.add(u._id);
         }
       }

@@ -37,8 +37,8 @@ function showUnsupportedPage() {
   document.body.append(container);
 }
 
-// Check for the newest feature we depend on (es2023.array)
-if (typeof Array.prototype.toSorted !== "function") {
+// Check for the newest feature we depend on (the es2024 regex `v` flag)
+if (!("unicodeSets" in RegExp.prototype)) {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", showUnsupportedPage);
   } else {
