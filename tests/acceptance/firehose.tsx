@@ -3,6 +3,7 @@ import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import { Tracker } from "meteor/tracker";
 import { assert } from "chai";
+import { MemoryRouter, Route, Routes } from "react-router";
 import sinon from "sinon";
 import z from "zod";
 import FixtureHunt from "../../imports/FixtureHunt";
@@ -54,11 +55,16 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
-  const { act, cleanup, renderHook } =
+  const { act, cleanup, render, renderHook, waitFor } =
     require("@testing-library/react") as typeof import("@testing-library/react");
   const useFirehoseMessages =
     require("../../imports/client/hooks/useFirehoseMessages")
       .default as typeof import("../../imports/client/hooks/useFirehoseMessages").default;
+
+  const FirehosePage = require("../../imports/client/components/FirehosePage")
+    .default as typeof import("../../imports/client/components/FirehosePage").default;
+  const { BreadcrumbsProvider } =
+    require("../../imports/client/hooks/breadcrumb") as typeof import("../../imports/client/hooks/breadcrumb");
 
   describe("useFirehoseMessages", function () {
     // Tests refer to messages by when they were sent, in seconds after `start`
@@ -217,6 +223,64 @@ if (Meteor.isClient) {
         .forEach((call) => {
           assert.deepEqual((call.args[1] as any).search[0].senders, ["user"]);
         });
+    });
+  });
+
+  describe("FirehosePage", function () {
+    let clock: sinon.SinonFakeTimers;
+
+    beforeEach(async function () {
+      await resetDatabase("FirehosePage");
+      await provisionFirstUser.callPromise({
+        email: USER_EMAIL,
+        password: USER_PASSWORD,
+      });
+      await promisify(Meteor.loginWithPassword)(USER_EMAIL, USER_PASSWORD);
+      await createFixtureHunt.callPromise();
+      clock = sinon.useFakeTimers({
+        now: Date.UTC(2026, 0, 16),
+        toFake: ["Date", "setInterval", "clearInterval"],
+      });
+      await insertMessages.callPromise({
+        timestamps: Array.from(
+          { length: 2 * FIREHOSE_PAGE_SIZE + 50 },
+          (_, i) => new Date(Date.now() - (i + 1) * 1000),
+        ),
+      });
+    });
+
+    afterEach(function () {
+      cleanup();
+      sinon.restore();
+    });
+
+    const scroller = () =>
+      [...document.querySelectorAll<HTMLElement>("div")].find(
+        (el) => getComputedStyle(el).overflowY === "scroll",
+      )!;
+    const rowCount = () => scroller().lastElementChild!.childElementCount;
+    const renderPage = async () => {
+      render(
+        <MemoryRouter initialEntries={[`/hunts/${FixtureHunt._id}/firehose`]}>
+          <BreadcrumbsProvider>
+            <Routes>
+              <Route
+                path="/hunts/:huntId/firehose"
+                element={<FirehosePage />}
+              />
+            </Routes>
+          </BreadcrumbsProvider>
+        </MemoryRouter>,
+      );
+      await waitFor(() => assert.equal(rowCount(), FIREHOSE_PAGE_SIZE));
+    };
+
+    it("keeps loading if you reach the top before it's ready to", async function () {
+      await renderPage();
+      // Start over from a newer time, and scroll up before that finishes
+      act(() => void clock.tick(FIREHOSE_WINDOW));
+      scroller().scrollTop = 0;
+      await waitFor(() => assert.isAbove(rowCount(), FIREHOSE_PAGE_SIZE));
     });
   });
 }

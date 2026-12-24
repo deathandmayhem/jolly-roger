@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import type { UIEvent } from "react";
 import React, {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -222,6 +223,16 @@ const FirehosePage = () => {
       loadOlder?.();
     }
   };
+
+  // You can reach the top while we can't load more yet, e.g. while a new search
+  // loads. There's nowhere left to scroll, so onScroll won't be called again.
+  // No dependency list, because `loadOlder` is new on every render anyway.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (scroller && scroller.scrollTop <= 0 && !isPinned()) {
+      loadOlder?.();
+    }
+  });
 
   const searchId = useId();
 
