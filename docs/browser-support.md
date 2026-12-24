@@ -4,16 +4,18 @@ files:
   - imports/client/i18n.ts
   - rspack.config.js
   - tsconfig.client.json
-updated: 2026-11-27
+  - tsconfig.json
+updated: 2026-12-24
 ---
 
 # Browser Support
 
-Today, Jolly Roger supports browsers from roughly mid-2023 or newer. The newest
-feature that we currently use is `Array.prototype.toSorted` (from ES2023). This
-means that we currently support Chrome and Edge >= 110, Firefox >= 115, and
-Safari >= 16 (including on iOS), although those exact versions are derived from
-the features we care about, and are not binding on their own.
+Today, Jolly Roger supports browsers from roughly late 2023 or newer. The newest
+feature that we currently use is the regex `v` flag (from ES2024), for matching
+emoji in dingwords. This means that we currently support Chrome and Edge >= 112,
+Firefox >= 116, and Safari >= 17 (including on iOS), although those exact
+versions are derived from the features we care about, and are not binding on
+their own.
 
 Rather than rely on polyfills and other backwards-compatibility, this browser
 support cutoff manifests in two ways:
@@ -67,27 +69,24 @@ Oxlint will eventually grow coverage ([oxc#27384][]).
 
 ## Raising the Bar
 
-In order to change the oldest acceptable version, change all three places that
+In order to change the oldest acceptable version, change all four places that
 currently check:
 
 - `imports/client/browserSupport.ts`: Update the runtime check to the newest
   feature that you want to depend on
 - `tsconfig.client.json`: Change the `lib` directive to match the browsers that
   support that feature
+- `tsconfig.json`: Update the `target` as needed to support newer syntax
 - `rspack.config.js`: Update the `ecmaVersion` as needed (or possible) to
   support newer syntax.
 
 ## Gaps
 
 Because these specifiers are all in terms of standards, they don't necessarily
-align exactly with browser support. A few specific things that will pass linting
-but aren't actually supported by our nominal floor:
+align exactly with browser support. Some things pass linting but aren't actually
+supported by our nominal floor:
 
 - `Intl.Segmenter` is part of ES2022, but wasn't supported by Firefox until
   v125. We feature-detect that instead of dropping it.
-- Class static blocks aren't supported until Safari v16.4 (although we don't
-  currently use those).
-- Regex lookbehind (`(?<=...)` and `(?<!...)`) is ES2018, but isn't supported
-  until Safari v16.4 (although we don't currently use it in regex literals).
 
 [oxc#27384]: https://github.com/oxc-project/oxc/issues/27384
