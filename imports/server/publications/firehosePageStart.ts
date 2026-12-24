@@ -33,6 +33,7 @@ definePublication(firehosePageStart, {
       },
     );
     this.added(FIREHOSE_PAGE_STARTS_COLLECTION, Random.id(), {
+      huntId,
       before,
       search,
       start: oldestOnPage?.timestamp,

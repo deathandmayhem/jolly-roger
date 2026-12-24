@@ -127,8 +127,7 @@ const LoadingOlderRow = styled.div`
   overflow-anchor: none;
 `;
 
-const FirehosePage = () => {
-  const huntId = useParams<"huntId">().huntId!;
+const HuntFirehose = ({ huntId }: { huntId: string }) => {
   const [searchString, setSearchString] = useSearchString();
   const [debouncedSearch] = useDebounceValue(searchString, SEARCH_DEBOUNCE);
 
@@ -289,6 +288,12 @@ const FirehosePage = () => {
       </FirehosePageLayout>
     </FixedLayout>
   );
+};
+
+const FirehosePage = () => {
+  const huntId = useParams<"huntId">().huntId!;
+  // The pages we've loaded only make sense for one hunt
+  return <HuntFirehose key={huntId} huntId={huntId} />;
 };
 
 export default FirehosePage;

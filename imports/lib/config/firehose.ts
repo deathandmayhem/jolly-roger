@@ -8,6 +8,7 @@ export const FIREHOSE_PAGE_STARTS_COLLECTION = "firehosePageStarts";
 
 export type PublishedFirehosePageStart = {
   _id: string;
+  huntId: string;
   before: Date;
   search: FirehoseSearchTermType[];
   // unset if there's nothing older

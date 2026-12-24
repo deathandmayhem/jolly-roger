@@ -83,12 +83,14 @@ function useSubscribeToPages(
   const lastPageEnd = pageEnds.at(-1)!;
   // Zod can reorder the keys of the `search` we get back, and Minimongo
   // compares keys in order, so do our own order-insensitive comparison
-  const lastPage = useObservedFind(() => FirehosePageStarts.find({}), []).find(
-    ({ before, search: docSearch }) =>
-      EJSON.equals(
-        { before, search: docSearch },
-        { before: lastPageEnd, search },
-      ),
+  const lastPage = useObservedFind(
+    () => FirehosePageStarts.find({ huntId }),
+    [huntId],
+  ).find(({ before, search: docSearch }) =>
+    EJSON.equals(
+      { before, search: docSearch },
+      { before: lastPageEnd, search },
+    ),
   );
 
   const newPages = search &&
