@@ -204,11 +204,6 @@ const GoogleDocumentDisplay = ({
   if (user.googleAccount) {
     params.set("authuser", user.googleAccount);
   }
-  // Files with a resourceKey can only be reached through a link (rather than by
-  // direct permission) when the link carries the key.
-  if (document.value.resourceKey) {
-    params.set("resourcekey", document.value.resourceKey);
-  }
   params.set("ui", "2");
   params.set("rm", "embedded");
   switch (document.value.type) {
