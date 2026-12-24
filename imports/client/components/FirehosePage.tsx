@@ -175,6 +175,7 @@ const FirehosePage = () => {
     debouncedSearch,
     displayNames,
     puzzles,
+    namesLoading,
     isPinned,
   );
   const loading = namesLoading || chatMessagesLoading;

@@ -76,7 +76,7 @@ function pageSubscriptions(huntId: string, { breaks, search }: Pages) {
 function useSubscribeToPages(
   huntId: string,
   pageEnds: Date[],
-  search: FirehoseSearchTermType[],
+  search: FirehoseSearchTermType[] | undefined,
 ) {
   // Each page starts where the next one ends, so we only need to look up where
   // the last one starts.
@@ -91,11 +91,12 @@ function useSubscribeToPages(
       ),
   );
 
-  const newPages = lastPage && {
-    breaks: [...pageEnds, lastPage.start ?? new Date(0)],
-    search,
-  };
-  const [pages, setPages] = useState<Pages>({ breaks: [], search });
+  const newPages = search &&
+    lastPage && {
+      breaks: [...pageEnds, lastPage.start ?? new Date(0)],
+      search,
+    };
+  const [pages, setPages] = useState<Pages>({ breaks: [], search: [] });
   const pagesChanging = !newPages || !EJSON.equals(pages, newPages);
   if (newPages && pagesChanging) {
     setPages(newPages);
@@ -134,9 +135,11 @@ function useSubscribeToPages(
   const lookups =
     settled && lastPageStart ? [lastPageEnd, lastPageStart] : [lastPageEnd];
   useTracker(() => {
-    lookups.forEach((before) => {
-      typedSubscribe(firehosePageStart, { huntId, before, search });
-    });
+    if (search) {
+      lookups.forEach((before) => {
+        typedSubscribe(firehosePageStart, { huntId, before, search });
+      });
+    }
   });
 
   return {
@@ -152,8 +155,13 @@ function useSearchTerms(
   search: string,
   displayNames: Map<string, string>,
   puzzles: Map<string, PuzzleType>,
+  namesLoading: boolean,
 ) {
-  const newTerms = firehoseSearchTerms(search, displayNames, puzzles);
+  // Without names, we'd search for the wrong thing, and then have to start over
+  const newTerms =
+    namesLoading && search.trim()
+      ? undefined
+      : firehoseSearchTerms(search, displayNames, puzzles);
   const [terms, setTerms] = useState(newTerms);
   if (EJSON.equals({ terms }, { terms: newTerms })) {
     return terms;
@@ -169,10 +177,11 @@ function useFirehoseMessages(
   search: string,
   displayNames: Map<string, string>,
   puzzles: Map<string, PuzzleType>,
+  namesLoading: boolean,
   isPinned: () => boolean,
 ) {
   const { pageEnds, addPage } = usePageEnds(search, isPinned);
-  const terms = useSearchTerms(search, displayNames, puzzles);
+  const terms = useSearchTerms(search, displayNames, puzzles, namesLoading);
   const { shown, ready, lastPageStart } = useSubscribeToPages(
     huntId,
     pageEnds,
@@ -201,7 +210,7 @@ function useFirehoseMessages(
     messages,
     loading: !shown,
     // whether `messages` are still the results of the previous search
-    searching: !EJSON.equals({ terms }, { terms: shownTerms }),
+    searching: !shownTerms || !EJSON.equals({ terms }, { terms: shownTerms }),
     // changes when `messages` switches to the results of a different search
     shownSearch: shownTerms?.map(({ text }) => text).join(" "),
     // the last break is 0 if there's nothing older

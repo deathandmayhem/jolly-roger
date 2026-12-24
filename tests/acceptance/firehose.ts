@@ -14,6 +14,7 @@ import type { ChatMessageType } from "../../imports/lib/models/ChatMessages";
 import ChatMessages, {
   contentFromMessage,
 } from "../../imports/lib/models/ChatMessages";
+import firehosePageStart from "../../imports/lib/publications/firehosePageStart";
 import createFixtureHunt from "../../imports/methods/createFixtureHunt";
 import provisionFirstUser from "../../imports/methods/provisionFirstUser";
 import TypedMethod from "../../imports/methods/TypedMethod";
@@ -116,6 +117,7 @@ if (Meteor.isClient) {
           "",
           new Map(),
           new Map(),
+          false,
           isPinned,
         );
         renders.push(firehose.messages.map(secondOf));
@@ -161,6 +163,7 @@ if (Meteor.isClient) {
             search,
             new Map(),
             new Map(),
+            false,
             () => true,
           );
           renders.push(firehose.messages.map(secondOf));
@@ -186,6 +189,34 @@ if (Meteor.isClient) {
           assert.deepEqual(messages, i < switched ? before : after);
         });
       }
+    });
+
+    it("waits for names to load before searching", async function () {
+      const subscribe = sinon.spy(Meteor, "subscribe");
+      const lookups = () => subscribe.withArgs(firehosePageStart.name);
+      const { rerender } = renderHook(
+        ({ namesLoading }) =>
+          useFirehoseMessages(
+            FixtureHunt._id,
+            "needle",
+            new Map(namesLoading ? [] : [["user", "Needle"]]),
+            new Map(),
+            namesLoading,
+            () => true,
+          ),
+        { initialProps: { namesLoading: true } },
+      );
+      await sync();
+      assert.isFalse(lookups().called);
+
+      rerender({ namesLoading: false });
+      await sync();
+      assert.isTrue(lookups().called);
+      lookups()
+        .getCalls()
+        .forEach((call) => {
+          assert.deepEqual((call.args[1] as any).search[0].senders, ["user"]);
+        });
     });
   });
 }
