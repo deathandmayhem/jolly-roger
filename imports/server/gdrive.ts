@@ -72,15 +72,12 @@ async function createDocument(
     ? GoogleClient.drive.files.copy({
         fileId: template.value.id,
         requestBody: { name, mimeType, parents },
-        fields: "id, resourceKey",
       })
     : GoogleClient.drive.files.create({
         requestBody: { name, mimeType, parents },
-        fields: "id, resourceKey",
       }));
 
   const fileId = file.data.id!;
-  const resourceKey = file.data.resourceKey ?? undefined;
 
   const operationPromises: Promise<any>[] = [];
 
@@ -117,7 +114,7 @@ async function createDocument(
 
   await Promise.all(operationPromises);
 
-  return { id: fileId, resourceKey };
+  return fileId;
 }
 
 export async function moveDocument(id: string, newParentId: string) {
@@ -366,7 +363,7 @@ export async function ensureDocument(
           puzzle: puzzle._id,
         });
 
-        const { id: googleDocId, resourceKey } = await createDocument(
+        const googleDocId = await createDocument(
           await puzzleDocumentName(puzzle.title),
           type,
           folderId,
@@ -375,7 +372,7 @@ export async function ensureDocument(
           hunt: puzzle.hunt,
           puzzle: puzzle._id,
           provider: "google" as const,
-          value: { type, id: googleDocId, resourceKey, folder: folderId },
+          value: { type, id: googleDocId, folder: folderId },
         };
         const docId = await Documents.insertAsync(newDoc);
         doc = (await Documents.findOneAsync(docId))!;
