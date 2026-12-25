@@ -53,7 +53,7 @@
     "http-proxy-3": "^2.0.2",
     "i18next": "^27.2.13",
     "i18next-browser-languagedetector": "^8.3.2",
-    "ip-address": "^10.7.7",
+    "ip-address": "^10.7.8",
     "logfmt": "^1.4.0",
     "marked": "^18.4.2",
     "mediasoup": "^3.34.1",
