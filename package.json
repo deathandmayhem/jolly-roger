@@ -16,6 +16,7 @@
     "lint:css": "stylelint '**/*.scss' '**/*.tsx'",
     "lint:docs": "node tests/check_docs.mts",
     "lint:versions": "node tests/check_versions.mts",
+    "lint:meteor-user": "node tests/check_meteor_user.mts",
     "lint:knip": "knip",
     "lint": "meteor types && concurrently npm:lint:*",
     "screenshots": "node scripts/generate_screenshots.mts",
