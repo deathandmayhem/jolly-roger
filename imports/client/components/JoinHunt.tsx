@@ -14,6 +14,7 @@ import InvitationCodes from "../../lib/models/InvitationCodes";
 import huntForInvitationCode from "../../lib/publications/huntForInvitationCode";
 import acceptHuntInvitationCode from "../../methods/acceptHuntInvitationCode";
 import userLoginOptions from "../../methods/userLoginOptions";
+import useAuthenticated from "../hooks/useAuthenticated";
 import useTeamName from "../hooks/useTeamName";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import {
@@ -23,7 +24,6 @@ import {
   useGoogleSignInCredentialsField,
   usePasswordField,
 } from "./AccountFormHelpers";
-import { useAuthenticated } from "./authentication";
 import SplashPage from "./SplashPage";
 
 type LoginOptionsResult = { exists: boolean; loginMethods?: string[] };
