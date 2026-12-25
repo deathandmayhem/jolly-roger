@@ -21,8 +21,14 @@ class BugsnagTransport extends Transport {
     },
     next: () => void,
   ) {
-    if (!Bugsnag.isStarted()) return next();
-    if (!error || !(error instanceof Error)) return next();
+    if (!Bugsnag.isStarted()) {
+      next();
+      return;
+    }
+    if (!error || !(error instanceof Error)) {
+      next();
+      return;
+    }
 
     Bugsnag.notify(
       error,
