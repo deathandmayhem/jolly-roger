@@ -18,6 +18,9 @@ updates:
       # need to stay compatible with the Meteor version.
       - dependency-name: "@meteorjs/rspack"
       - dependency-name: "@rspack/*"
+      # Bootstrap 5 uses color functions that were removed in Sass 2
+      - dependency-name: "sass"
+        versions: [ ">=2" ]
     groups:
       aws:
         patterns:
