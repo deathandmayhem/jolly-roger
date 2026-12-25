@@ -359,5 +359,42 @@ if (Meteor.isClient) {
         assert.equal(status().textContent, `No matches in ${total} messages`),
       );
     });
+
+    it("keeps older pages if the search only changes in case or whitespace", async function () {
+      const { container } = await renderPage();
+      const type = async (value: string) => {
+        fireEvent.change(container.querySelector("input")!, {
+          target: { value },
+        });
+        // The debounce checks the (fake) time, but waits in real time
+        await act(async () => {
+          clock.tick(1000);
+          await new Promise((resolve) => {
+            setTimeout(resolve, 500);
+          });
+        });
+        // Any subscription changes start after that, and take a few round trips
+        for (let i = 0; i < 3; i++) {
+          await act(async () => {
+            Tracker.flush();
+            await insertMessages.callPromise({ timestamps: [] });
+            Tracker.flush();
+          });
+        }
+      };
+      const status = () => scroller().previousElementSibling!.textContent;
+
+      await type("test message");
+      await waitFor(() => assert.match(status(), /^200\+ matches/));
+      scroller().scrollTop = 0;
+      await waitFor(() => assert.match(status(), /^400\+ matches/));
+
+      const oldestRow = scroller().lastElementChild!.firstElementChild!;
+      await type(" Test  message ");
+      assert.match(status(), /^400\+ matches/);
+      // If the page had been dropped, it could have loaded again by now, but with
+      // new elements
+      assert.isTrue(oldestRow.isConnected);
+    });
   });
 }

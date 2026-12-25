@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import styled from "styled-components";
 import { useDebounceValue } from "usehooks-ts";
+import { normalizeFirehoseSearch } from "../../lib/firehoseSearch";
 import { indexedById } from "../../lib/listUtils";
 import type { ChatMessageType } from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
@@ -137,7 +138,8 @@ const LoadingOlderRow = styled.div`
 
 const HuntFirehose = ({ huntId }: { huntId: string }) => {
   const [searchString, setSearchString] = useSearchString();
-  const [debouncedSearch] = useDebounceValue(searchString, SEARCH_DEBOUNCE);
+  const search = normalizeFirehoseSearch(searchString);
+  const [debouncedSearch] = useDebounceValue(search, SEARCH_DEBOUNCE);
 
   const { t } = useTranslation();
 
@@ -211,9 +213,8 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
   }, [setSearchString]);
 
   const shownCount = messages.length;
-  const isSearch = searchString.trim() !== "";
-  const searchPending =
-    searching || searchString.trim() !== debouncedSearch.trim();
+  const isSearch = search !== "";
+  const searchPending = searching || search !== debouncedSearch;
   let status;
   if (isSearch && searchPending) {
     status = t("chat.firehose.searching", "Searching...");

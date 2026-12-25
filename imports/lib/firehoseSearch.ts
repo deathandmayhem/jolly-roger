@@ -13,6 +13,11 @@ export const FirehoseSearchTerm = z.strictObject({
 });
 export type FirehoseSearchTermType = z.infer<typeof FirehoseSearchTerm>;
 
+// Searches that only differ in case or whitespace have the same results
+export function normalizeFirehoseSearch(search: string) {
+  return search.trim().toLowerCase().replaceAll(/\s+/g, " ");
+}
+
 // Messages store their puzzle, sender and mentions as IDs, so to search by name,
 // we first find the IDs of everything with a matching name. We do that in the
 // browser, because it's easier for the browser to be reactive than the server.
