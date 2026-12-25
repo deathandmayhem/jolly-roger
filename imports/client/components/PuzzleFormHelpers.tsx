@@ -15,6 +15,7 @@ import { useTheme } from "styled-components";
 import type { GdriveMimeTypesType } from "../../lib/GdriveMimeTypes";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import type { TagType } from "../../lib/models/Tags";
+import { Url } from "../../lib/typedModel/regexes";
 import { useAddPuzzleHuntRecentTags } from "../hooks/persisted-state";
 import LabelledRadioGroup from "./LabelledRadioGroup";
 
@@ -216,6 +217,10 @@ export const usePuzzleForm = ({
     }
   }, [urlDirty, puzzle, url]);
 
+  // Mirror the server-side validation so a malformed URL gets a useful error
+  // instead of a generic failure.
+  const urlInvalid = currentUrl !== "" && !Url.test(currentUrl);
+
   const currentTags = useMemo(() => {
     if (!tagsDirty && puzzle) {
       return tagNamesForIds(puzzle.tags);
@@ -255,6 +260,16 @@ export const usePuzzleForm = ({
 
   const submit = useCallback(
     (callback?: () => void) => {
+      if (urlInvalid) {
+        setErrorMessage(
+          t(
+            "puzzle.edit.invalidUrl",
+            "Enter a full URL including the domain, like https://example.com/puzzle.",
+          ),
+        );
+        setSubmitState(PuzzleModalFormSubmitState.FAILED);
+        return;
+      }
       setSubmitState(PuzzleModalFormSubmitState.SUBMITTING);
       const payload: PuzzleModalFormSubmitPayload = {
         huntId,
@@ -314,6 +329,7 @@ export const usePuzzleForm = ({
       huntId,
       currentTitle,
       currentUrl,
+      urlInvalid,
       currentTags,
       currentExpectedAnswerCount,
       currentConsiderCompletedWithNoAnswer,
@@ -459,6 +475,9 @@ export const usePuzzleForm = ({
             disabled={disableForm}
             onChange={onUrlChange}
             value={currentUrl}
+            isInvalid={
+              submitState === PuzzleModalFormSubmitState.FAILED && urlInvalid
+            }
           />
           {allowDuplicateUrlsCheckbox}
         </Col>
