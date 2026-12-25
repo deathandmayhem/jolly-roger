@@ -7,7 +7,7 @@ files:
   - imports/server/lookupUrl.ts
   - imports/server/models/Blobs.ts
   - imports/server/publications/blobMappingsAll.ts
-updated: 2026-10-13
+updated: 2026-12-25
 ---
 
 # Custom Asset Pipeline

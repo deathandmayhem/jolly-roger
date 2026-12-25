@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { WebApp } from "meteor/webapp";
 import express from "express";
 import mime from "mime-types";
+import z from "zod";
 import { logger as defaultLogger } from "../Logger";
 import BlobMappings from "../lib/models/BlobMappings";
 import addRuntimeConfig from "./addRuntimeConfig";
@@ -100,8 +100,6 @@ const app = express();
 
 const router = express.Router();
 router.get("/:asset", (req, res) => {
-  check(req.params.asset, String);
-
   const blob =
     dbAssets.get(req.params.asset) ?? defaultAssets.get(req.params.asset);
   if (blob) {
@@ -120,17 +118,19 @@ router.get("/:asset", (req, res) => {
   res.status(404).send("Sorry, not found");
 });
 
+const UploadParams = z.strictObject({ uploadToken: z.string() });
+
 const UPLOAD_TOKEN_VALIDITY_MSEC = 60000; // 60 seconds
 const UPLOAD_MAX_FILE_SIZE = 1048576; // 1 MiB
 router.post(
   "/:uploadToken",
   expressAsyncWrapper(async (req, res, next) => {
-    check(req.params.uploadToken, String);
+    const { uploadToken: tokenId } = UploadParams.parse(req.params);
     // Look up upload token.  If missing, or too old (>1m), reject with a 403.
-    const uploadToken = await UploadTokens.findOneAsync(req.params.uploadToken);
+    const uploadToken = await UploadTokens.findOneAsync(tokenId);
 
     // Regardless of age, once a token is presented, we should remove it.
-    await UploadTokens.removeAsync(req.params.uploadToken);
+    await UploadTokens.removeAsync(tokenId);
 
     const now = Date.now();
     if (
@@ -164,7 +164,7 @@ router.post(
             // Concatenate chunks into a single buffer representing the entire file contents
             const contents = Buffer.concat(chunks);
             logger.info("200 POST", {
-              uploadToken: req.params.uploadToken,
+              uploadToken: tokenId,
               asset: uploadToken.asset,
               size: contents.length,
             });

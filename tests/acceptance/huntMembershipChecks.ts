@@ -9,13 +9,14 @@ import Documents from "../../imports/lib/models/Documents";
 import Hunts from "../../imports/lib/models/Hunts";
 import MeteorUsers from "../../imports/lib/models/MeteorUsers";
 import Puzzles from "../../imports/lib/models/Puzzles";
+import subscribersFetch from "../../imports/lib/publications/subscribersFetch";
+import subscribersInc from "../../imports/lib/publications/subscribersInc";
 import insertDocumentImage from "../../imports/methods/insertDocumentImage";
 import listDocumentSheets from "../../imports/methods/listDocumentSheets";
 import sendChatMessage from "../../imports/methods/sendChatMessage";
 import TypedMethod from "../../imports/methods/TypedMethod";
 import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
-import { subscribeAsync } from "./lib";
 
 // Test-only setup methods that bypass our normal permission checks.
 const createHuntWithDocument = new TypedMethod(
@@ -63,6 +64,9 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
+  const typedSubscribe = require("../../imports/client/typedSubscribe")
+    .default as typeof import("../../imports/client/typedSubscribe").default;
+
   const login = (email: string) =>
     promisify(Meteor.loginWithPassword)(email, "password");
 
@@ -127,14 +131,14 @@ if (Meteor.isClient) {
               { onReady: resolve, onStop: reject },
             );
           });
-        await memberSubscribe("subscribers.inc");
+        await memberSubscribe(subscribersInc.name);
 
         await login("outsider@example.com");
-        await subscribeAsync("subscribers.inc", { puzzleId });
-        await subscribeAsync("subscribers.fetch", { puzzleId });
+        await typedSubscribe.async(subscribersInc, { puzzleId });
+        await typedSubscribe.async(subscribersFetch, { puzzleId });
         assert.deepEqual(await Subscribers.find().fetchAsync(), []);
 
-        await memberSubscribe("subscribers.fetch");
+        await memberSubscribe(subscribersFetch.name);
         assert.deepEqual(
           await memberSubscribers.find().mapAsync(({ user }) => user),
           [memberId],

@@ -1,5 +1,4 @@
 import { Accounts } from "meteor/accounts-base";
-import { check } from "meteor/check";
 import type { Subscription } from "meteor/meteor";
 import { Meteor } from "meteor/meteor";
 import type { Mongo } from "meteor/mongo";
@@ -8,8 +7,14 @@ import { GLOBAL_SCOPE } from "../lib/isAdmin";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import type { ProfileFields } from "../lib/models/User";
 import { userHasEffectiveRoleForHunt } from "../lib/permission_stubs";
+import avatars from "../lib/publications/avatars";
+import displayNames from "../lib/publications/displayNames";
+import huntProfiles from "../lib/publications/huntProfiles";
+import huntRoles from "../lib/publications/huntRoles";
+import profile from "../lib/publications/profile";
 import type { SubSubscription } from "./PublicationMerger";
 import PublicationMerger from "./PublicationMerger";
+import definePublication from "./publications/definePublication";
 import publishCursor from "./publications/publishCursor";
 
 const profileFields: Record<ProfileFields, 1> = {
@@ -131,46 +136,46 @@ const filterToPrimaryEmail = (
   return u;
 };
 
-Meteor.publish("displayNames", async function (huntId: unknown) {
-  check(huntId, String);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  await republishOnUserChange(this, ["hunts"], (u) => {
-    if (!u.hunts?.includes(huntId)) {
-      return undefined;
+definePublication(displayNames, {
+  async run({ huntId }) {
+    if (!this.userId) {
+      return [];
     }
 
-    return MeteorUsers.find(
-      { hunts: huntId },
-      { projection: { displayName: 1 } },
-    );
-  });
+    await republishOnUserChange(this, ["hunts"], (u) => {
+      if (!u.hunts?.includes(huntId)) {
+        return undefined;
+      }
 
-  return undefined;
+      return MeteorUsers.find(
+        { hunts: huntId },
+        { projection: { displayName: 1 } },
+      );
+    });
+
+    return undefined;
+  },
 });
 
-Meteor.publish("avatars", async function (huntId: unknown) {
-  check(huntId, String);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  await republishOnUserChange(this, ["hunts"], (u) => {
-    if (!u.hunts?.includes(huntId)) {
-      return undefined;
+definePublication(avatars, {
+  async run({ huntId }) {
+    if (!this.userId) {
+      return [];
     }
 
-    return MeteorUsers.find(
-      { hunts: huntId },
-      { projection: { discordAccount: 1, customAvatar: 1 } },
-    );
-  });
+    await republishOnUserChange(this, ["hunts"], (u) => {
+      if (!u.hunts?.includes(huntId)) {
+        return undefined;
+      }
 
-  return undefined;
+      return MeteorUsers.find(
+        { hunts: huntId },
+        { projection: { discordAccount: 1, customAvatar: 1 } },
+      );
+    });
+
+    return undefined;
+  },
 });
 
 Meteor.publish("allProfiles", async function () {
@@ -202,18 +207,79 @@ Meteor.publish("allProfiles", async function () {
   return undefined;
 });
 
-Meteor.publish("huntProfiles", async function (huntId: unknown) {
-  check(huntId, String);
+definePublication(huntProfiles, {
+  async run({ huntId }) {
+    if (!this.userId) {
+      return [];
+    }
 
-  if (!this.userId) {
-    return [];
-  }
+    await republishOnUserChange(
+      this,
+      ["hunts"],
+      (u) => {
+        if (!u.hunts?.includes(huntId)) {
+          return undefined;
+        }
 
-  await republishOnUserChange(
-    this,
-    ["hunts"],
-    (u) => {
-      if (!u.hunts?.includes(huntId)) {
+        return MeteorUsers.find(
+          { hunts: huntId },
+          {
+            projection: {
+              "emails.address": 1,
+              hunts: 1,
+              ...profileFields,
+            },
+          },
+        );
+      },
+      (u) => {
+        const huntFilter = makeHuntFilterTransform(u.hunts);
+        return (published) => filterToPrimaryEmail(huntFilter(published));
+      },
+    );
+
+    return undefined;
+  },
+});
+
+definePublication(profile, {
+  async run({ userId }) {
+    if (!this.userId) {
+      return [];
+    }
+
+    await republishOnUserChange(
+      this,
+      ["hunts"],
+      (u) => {
+        // Profiles are public if you have any hunts in common
+        return MeteorUsers.find(
+          { _id: userId, hunts: { $in: u.hunts ?? [] } },
+          {
+            projection: {
+              "emails.address": 1,
+              hunts: 1,
+              ...profileFields,
+            },
+          },
+        );
+      },
+      (u) => {
+        const huntFilter = makeHuntFilterTransform(u.hunts);
+        return (published) => filterToPrimaryEmail(huntFilter(published));
+      },
+    );
+
+    return undefined;
+  },
+});
+
+definePublication(huntRoles, {
+  async run({ huntId }) {
+    await republishOnUserChange(this, ["hunts", "roles"], (u) => {
+      // Publish roles to all hunt members, so everyone can see who the
+      // operators and hunt owners are.
+      if (!userHasEffectiveRoleForHunt(u, huntId, "member")) {
         return undefined;
       }
 
@@ -221,76 +287,15 @@ Meteor.publish("huntProfiles", async function (huntId: unknown) {
         { hunts: huntId },
         {
           projection: {
-            "emails.address": 1,
-            hunts: 1,
-            ...profileFields,
+            // Specifying sub-fields here is allowed, but will conflict with any other
+            // concurrent publications for the same top-level field (roles). This
+            // should be fine so long as we don't try to subscribe to huntRoles for
+            // multiple hunts simultaneously.
+            [`roles.${GLOBAL_SCOPE}`]: 1,
+            [`roles.${huntId}`]: 1,
           },
         },
       );
-    },
-    (u) => {
-      const huntFilter = makeHuntFilterTransform(u.hunts);
-      return (published) => filterToPrimaryEmail(huntFilter(published));
-    },
-  );
-
-  return undefined;
-});
-
-Meteor.publish("profile", async function (userId: unknown) {
-  check(userId, String);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  await republishOnUserChange(
-    this,
-    ["hunts"],
-    (u) => {
-      // Profiles are public if you have any hunts in common
-      return MeteorUsers.find(
-        { _id: userId, hunts: { $in: u.hunts ?? [] } },
-        {
-          projection: {
-            "emails.address": 1,
-            hunts: 1,
-            ...profileFields,
-          },
-        },
-      );
-    },
-    (u) => {
-      const huntFilter = makeHuntFilterTransform(u.hunts);
-      return (published) => filterToPrimaryEmail(huntFilter(published));
-    },
-  );
-
-  return undefined;
-});
-
-Meteor.publish("huntRoles", async function (huntId: unknown) {
-  check(huntId, String);
-
-  await republishOnUserChange(this, ["hunts", "roles"], (u) => {
-    // Publish roles to all hunt members, so everyone can see who the
-    // operators and hunt owners are.
-    if (!userHasEffectiveRoleForHunt(u, huntId, "member")) {
-      return undefined;
-    }
-
-    return MeteorUsers.find(
-      { hunts: huntId },
-      {
-        projection: {
-          // Specifying sub-fields here is allowed, but will conflict with any other
-          // concurrent publications for the same top-level field (roles). This
-          // should be fine so long as we don't try to subscribe to huntRoles for
-          // multiple hunts simultaneously.
-          [`roles.${GLOBAL_SCOPE}`]: 1,
-          [`roles.${huntId}`]: 1,
-        },
-      },
-    );
-  });
+    });
+  },
 });

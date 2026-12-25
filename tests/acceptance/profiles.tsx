@@ -8,6 +8,9 @@ import {
   huntsUserIsOperatorFor,
   addUserToRole as serverAddUserToRole,
 } from "../../imports/lib/permission_stubs";
+import avatars from "../../imports/lib/publications/avatars";
+import displayNames from "../../imports/lib/publications/displayNames";
+import huntRoles from "../../imports/lib/publications/huntRoles";
 import TypedMethod from "../../imports/methods/TypedMethod";
 import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
@@ -88,6 +91,9 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
+  const typedSubscribe = require("../../imports/client/typedSubscribe")
+    .default as typeof import("../../imports/client/typedSubscribe").default;
+
   describe("user profile publishes", function () {
     describe("displayNames", function () {
       it("behaves correctly", async function () {
@@ -128,7 +134,7 @@ if (Meteor.isClient) {
           "password",
         );
 
-        let huntSub = await subscribeAsync("displayNames", huntId);
+        let huntSub = await typedSubscribe.async(displayNames, { huntId });
 
         assert.sameMembers(
           await MeteorUsers.find(
@@ -141,7 +147,9 @@ if (Meteor.isClient) {
 
         huntSub.stop();
         await stabilize();
-        huntSub = await subscribeAsync("displayNames", otherHuntId);
+        huntSub = await typedSubscribe.async(displayNames, {
+          huntId: otherHuntId,
+        });
 
         assert.sameMembers(
           await MeteorUsers.find(
@@ -222,7 +230,7 @@ if (Meteor.isClient) {
           "password",
         );
 
-        let huntSub = await subscribeAsync("avatars", huntId);
+        let huntSub = await typedSubscribe.async(avatars, { huntId });
 
         assert.sameMembers(
           (
@@ -239,7 +247,7 @@ if (Meteor.isClient) {
 
         huntSub.stop();
         await stabilize();
-        huntSub = await subscribeAsync("avatars", otherHuntId);
+        huntSub = await typedSubscribe.async(avatars, { huntId: otherHuntId });
 
         assert.sameMembers(
           (
@@ -422,9 +430,9 @@ if (Meteor.isClient) {
           "jolly-roger@deathandmayhem.com",
           "password",
         );
-        await subscribeAsync("huntRoles", huntId);
-        await subscribeAsync("huntRoles", otherHuntId);
-        await subscribeAsync("huntRoles", outsideHuntId);
+        await typedSubscribe.async(huntRoles, { huntId });
+        await typedSubscribe.async(huntRoles, { huntId: otherHuntId });
+        await typedSubscribe.async(huntRoles, { huntId: outsideHuntId });
 
         const userIsOperatorForAnyHunt = (u: Meteor.User) =>
           huntsUserIsOperatorFor(u).size > 0;

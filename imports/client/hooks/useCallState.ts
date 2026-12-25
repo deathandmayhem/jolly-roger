@@ -21,6 +21,9 @@ import type { RouterType } from "../../lib/models/mediasoup/Routers";
 import Routers from "../../lib/models/mediasoup/Routers";
 import type { TransportType } from "../../lib/models/mediasoup/Transports";
 import Transports from "../../lib/models/mediasoup/Transports";
+import mediasoupJoin from "../../lib/publications/mediasoupJoin";
+import mediasoupProducer from "../../lib/publications/mediasoupProducer";
+import mediasoupTransports from "../../lib/publications/mediasoupTransports";
 import mediasoupAckConsumer from "../../methods/mediasoupAckConsumer";
 import mediasoupAckPeerRemoteMute from "../../methods/mediasoupAckPeerRemoteMute";
 import mediasoupConnectTransport from "../../methods/mediasoupConnectTransport";
@@ -29,6 +32,7 @@ import mediasoupSetProducerPaused from "../../methods/mediasoupSetProducerPaused
 import { PREFERRED_AUDIO_DEVICE_STORAGE_KEY } from "../components/AudioConfig";
 import getAudioStream from "../getAudioStream";
 import { trace } from "../tracing";
+import typedSubscribe from "../typedSubscribe";
 import useBlockUpdate from "./useBlockUpdate";
 import { useMeteorUserId } from "./useMeteorUser";
 import useObservedFind from "./useObservedFind";
@@ -503,7 +507,7 @@ type ProducerState = {
   producer: types.Producer | undefined;
   subHandle: Meteor.SubscriptionHandle | undefined;
   producerServerCallback: ProducerCallback | undefined;
-  kind: string | undefined;
+  kind: types.MediaKind | undefined;
   rtpParameters: string | undefined;
 };
 
@@ -559,7 +563,7 @@ const useCallState = ({
     };
   }, [state.audioState?.mediaSource]);
 
-  // We cannot use `useSubscribe` here (nor for 'mediasoup:transports' below)
+  // We cannot use `useSubscribe` here (nor for mediasoupTransports below)
   // due to the following interactions:
   //
   // * we use these subscriptions to trigger server-side state changes
@@ -574,7 +578,7 @@ const useCallState = ({
   //   within render() rather than waiting until the effect phase.
   //
   // Taken together, if we used `useSubscribe` here, we can get into a situation
-  // where the 'mediasoup:join' subscription is initiated twice with the same
+  // where the mediasoupJoin subscription is initiated twice with the same
   // parameters (and the instance that is immediately cleaned up is the one that
   // was issued /second/), so then the backend removes all Peer records for this
   // particular hunt/puzzle/tab.
@@ -586,13 +590,12 @@ const useCallState = ({
   const joinSubRef = useRef<Meteor.SubscriptionHandle | undefined>(undefined);
   useEffect(() => {
     if (state.callState === CallJoinState.IN_CALL && !joinSubRef.current) {
-      // Subscribe to 'mediasoup:join' for huntId, puzzleId, tabId
-      joinSubRef.current = Meteor.subscribe(
-        "mediasoup:join",
+      // Subscribe to mediasoupJoin for huntId, puzzleId, tabId
+      joinSubRef.current = typedSubscribe(mediasoupJoin, {
         huntId,
-        puzzleId,
+        callId: puzzleId,
         tabId,
-      );
+      });
     }
 
     return () => {
@@ -657,16 +660,15 @@ const useCallState = ({
     undefined,
   );
   useEffect(() => {
-    if (!transportSubHandle.current && device && selfPeer?._id) {
-      logger.debug("subscribe mediasoup:transports", {
+    if (!transportSubHandle.current && device && rtpCaps && selfPeer?._id) {
+      logger.debug("subscribe mediasoupTransports", {
         peerId: selfPeer._id,
         rtpCaps,
       });
-      transportSubHandle.current = Meteor.subscribe(
-        "mediasoup:transports",
-        selfPeer._id,
-        rtpCaps,
-      );
+      transportSubHandle.current = typedSubscribe(mediasoupTransports, {
+        peerId: selfPeer._id,
+        rtpCapabilities: rtpCaps,
+      });
     }
 
     return () => {
@@ -788,7 +790,7 @@ const useCallState = ({
   //    us a kind and a set of rtpParameters, which we save in the map.  Because
   //    nothing else would trigger an effect, we update producerParamsGeneration
   //    to trigger the next step, where:
-  // 3. we call Meteor.subscribe('mediasoup:producer') with those rtpParameters.
+  // 3. we call typedSubscribe(mediasoupProducer) with those rtpParameters.
   // 4. The backend does some work, and then writes a new record to
   //    ProducerServers for that track id, and that record includes a transport ID.
   // 5. we call mediasoup's producerServerCallback with that transport ID.
@@ -813,7 +815,7 @@ const useCallState = ({
   // Incremented whenever the `kind` or `rtpParameters` of an entry
   // in `producerMapRef` are written to a new value.
   // Used in the deps array of the effect which consumes those fields and
-  // subscribes to 'mediasoup:producer'
+  // subscribes to mediasoupProducer
   const [producerParamsGeneration, setProducerParamsGeneration] = useState(0);
 
   // Once we have a ready producer (or producers), we want to be sure that their
@@ -830,7 +832,7 @@ const useCallState = ({
         rtpParameters,
         appData,
       }: {
-        kind: string;
+        kind: types.MediaKind;
         rtpParameters: types.RtpParameters;
         appData: any;
       },
@@ -986,20 +988,19 @@ const useCallState = ({
         ) {
           // Indicate intent to produce to the backend.
           const paused = producerShouldBePaused;
-          logger.debug("subscribe mediasoup:producer", {
+          logger.debug("subscribe mediasoupProducer", {
             tp: sendTransport.appData._id,
             track: track.id,
             kind: producerState.kind,
             paused,
           });
-          producerState.subHandle = Meteor.subscribe(
-            "mediasoup:producer",
-            sendTransport.appData._id,
-            track.id,
-            producerState.kind,
-            producerState.rtpParameters,
+          producerState.subHandle = typedSubscribe(mediasoupProducer, {
+            transportId: sendTransport.appData._id as string,
+            trackId: track.id,
+            kind: producerState.kind,
+            rtpParameters: producerState.rtpParameters,
             paused,
-          );
+          });
         }
       }
     });

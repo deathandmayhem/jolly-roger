@@ -1,4 +1,4 @@
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { useParams } from "react-router";
 import Hunts from "../../lib/models/Hunts";
 import InvitationCodes from "../../lib/models/InvitationCodes";
@@ -8,6 +8,8 @@ import {
   userHasPermissionForAction,
   userMayUseDiscordBotAPIs,
 } from "../../lib/permission_stubs";
+import huntProfiles from "../../lib/publications/huntProfiles";
+import huntRoles from "../../lib/publications/huntRoles";
 import invitationCodesForHunt from "../../lib/publications/invitationCodesForHunt";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -16,8 +18,8 @@ import ProfileList from "./ProfileList";
 const HuntProfileListPage = () => {
   const huntId = useParams<"huntId">().huntId!;
 
-  const profilesLoading = useSubscribe("huntProfiles", huntId);
-  const userRolesLoading = useSubscribe("huntRoles", huntId);
+  const profilesLoading = useTypedSubscribe(huntProfiles, { huntId });
+  const userRolesLoading = useTypedSubscribe(huntRoles, { huntId });
   const invitationCodesLoading = useTypedSubscribe(invitationCodesForHunt, {
     huntId,
   });

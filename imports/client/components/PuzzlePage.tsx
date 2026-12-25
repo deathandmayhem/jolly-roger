@@ -74,6 +74,7 @@ import {
   userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import chatMessagesForPuzzle from "../../lib/publications/chatMessagesForPuzzle";
+import huntProfiles from "../../lib/publications/huntProfiles";
 import puzzleForPuzzlePage from "../../lib/publications/puzzleForPuzzlePage";
 import subscribersFetch from "../../lib/publications/subscribersFetch";
 import subscribersInc from "../../lib/publications/subscribersInc";
@@ -1165,7 +1166,7 @@ const ChatSection = React.memo(
     }, []);
 
     // We want to have hunt profile data around so we can autocomplete from multiple fields.
-    const profilesLoadingFunc = useSubscribe("huntProfiles", huntId);
+    const profilesLoadingFunc = useTypedSubscribe(huntProfiles, { huntId });
     const profilesLoading = profilesLoadingFunc();
     const users = useTracker(() => {
       return profilesLoading
