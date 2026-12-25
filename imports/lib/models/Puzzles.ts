@@ -7,18 +7,25 @@ import withCommon from "../typedModel/withCommon";
 
 const tagList = foreignKey.array().default([]).meta({ uniqueItems: true });
 
-const Puzzle = withCommon(
-  z.object({
-    hunt: foreignKey,
-    tags: tagList,
-    title: nonEmptyString,
-    url: z.string().regex(Url).optional(),
-    answers: answer.array(),
-    expectedAnswerCount: z.int32().nonnegative(),
-    completedWithNoAnswer: z.boolean().optional(),
-    replacedBy: foreignKey.optional(),
-  }),
-);
+const BasePuzzle = z.object({
+  hunt: foreignKey,
+  tags: tagList,
+  title: nonEmptyString,
+  url: z.string().regex(Url).optional(),
+  answers: answer.array(),
+  expectedAnswerCount: z.int32().nonnegative(),
+  completedWithNoAnswer: z.boolean().optional(),
+  replacedBy: foreignKey.optional(),
+});
+// The fields that the update RPC accepts and stores as-is. Tags are editable
+// too, but callers send tag names, which have to be resolved to IDs first.
+export const EditablePuzzle = BasePuzzle.pick({
+  title: true,
+  url: true,
+  expectedAnswerCount: true,
+  completedWithNoAnswer: true,
+});
+const Puzzle = withCommon(BasePuzzle);
 
 const Puzzles = new SoftDeletedModel("jr_puzzles", Puzzle);
 Puzzles.addIndex({ deleted: 1, hunt: 1 });
