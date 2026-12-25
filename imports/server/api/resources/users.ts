@@ -1,10 +1,10 @@
 import { Accounts } from "meteor/accounts-base";
-import { check } from "meteor/check";
 import type { Meteor } from "meteor/meteor";
 import express from "express";
+import z from "zod";
 import MeteorUsers from "../../../lib/models/MeteorUsers";
 import { primaryEmail } from "../../../lib/models/User";
-import expressAsyncWrapper from "../../expressAsyncWrapper";
+import validatedHandler from "../validatedHandler";
 
 const users = express.Router();
 
@@ -38,16 +38,17 @@ const renderUser = function renderUser(user: Meteor.User) {
 
 users.get(
   "/:email",
-  expressAsyncWrapper(async (req, res) => {
-    check(req.params.email, String);
+  validatedHandler("GET /users/:email", {
+    params: z.strictObject({ email: z.string() }),
+    async run({ params: { email } }, res) {
+      const user = await findUserByEmail(email);
+      if (!user) {
+        res.sendStatus(404);
+        return;
+      }
 
-    const user = await findUserByEmail(req.params.email);
-    if (!user) {
-      res.sendStatus(404);
-      return;
-    }
-
-    res.json(renderUser(user));
+      res.json(renderUser(user));
+    },
   }),
 );
 
