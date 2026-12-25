@@ -81,6 +81,15 @@ describe("API", function () {
     assert.deepEqual(await tags.json(), { tags: puzzle.tags });
   });
 
+  it("rejects a puzzle with a duplicate URL", async function () {
+    const body = { ...puzzle, url: "https://example.com/puzzle" };
+    assert.equal((await postPuzzle(body)).status, 200);
+
+    const duplicate = await postPuzzle(body);
+    assert.equal(duplicate.status, 409);
+    assert.equal(await Puzzles.find().countAsync(), 1);
+  });
+
   const { title: _title, ...untitled } = puzzle;
   for (const [description, body] of [
     ["a missing field", untitled],

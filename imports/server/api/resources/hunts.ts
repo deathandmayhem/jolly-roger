@@ -86,6 +86,7 @@ hunts.post(
       } catch (error) {
         if (error instanceof Meteor.Error && typeof error.error === "number") {
           res.sendStatus(error.error);
+          return;
         }
         throw error;
       }
