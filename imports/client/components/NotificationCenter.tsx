@@ -53,6 +53,7 @@ import { requestDiscordCredential } from "../discord";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import { useGuessQueueNotifications } from "../hooks/persisted-state";
 import { useBlockReasons } from "../hooks/useBlockUpdate";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import AnnouncementToast from "./AnnouncementToast";
@@ -915,14 +916,15 @@ const CookieWarningMessage = ({ onDismiss }: { onDismiss: () => void }) => {
 };
 
 const NotificationCenter = () => {
+  const user = useMeteorUser();
   const googleEnabled = useTracker(() => {
     return (
       !Flags.active("disable.google") &&
       !!ServiceConfiguration.configurations.findOne({ service: "google" })
     );
   }, []);
-  const admin = useTracker(() => isAdmin(Meteor.user()), []);
-  const hasGoogleAccount = useTracker(() => !!Meteor.user()?.googleAccount, []);
+  const admin = isAdmin(user);
+  const hasGoogleAccount = !!user.googleAccount;
   const needsGoogleScriptInfo = googleEnabled && (admin || hasGoogleAccount);
   useSubscribe(needsGoogleScriptInfo ? "googleScriptInfo" : undefined);
   const showUpdateGoogleScript = useTracker(() => {
@@ -970,16 +972,9 @@ const NotificationCenter = () => {
       !Flags.active("disable.discord"),
     [],
   );
-  const { hasOwnProfile, discordConfiguredByUser } = useTracker(() => {
-    const user = Meteor.user()!;
-    return {
-      hasOwnProfile: !!user.displayName,
-      discordConfiguredByUser: !!user.discordAccount,
-    };
-  }, []);
-
-  const selfUserId = useTracker(() => Meteor.userId()!, []);
-  const self = useTracker(() => Meteor.user(), []);
+  const selfUserId = user._id;
+  const hasOwnProfile = !!user.displayName;
+  const discordConfiguredByUser = !!user.discordAccount;
   // Lookup tables to support guesses/pendingAnnouncements/chatNotifications/bookmarkNotifications
   const hunts = useTracker(
     () =>
@@ -1010,7 +1005,6 @@ const NotificationCenter = () => {
   );
   const guesses = useTracker(() => {
     if (loading) return [];
-    const user = Meteor.user();
     const shownHunts = [...hunts.values()]
       .filter(
         (hunt) =>
@@ -1040,16 +1034,23 @@ const NotificationCenter = () => {
     )
       .fetch()
       .filter((g) => puzzles.has(g.puzzle));
-  }, [loading, hunts, recentGuessEpoch, guessQueueNotifications, puzzles]);
+  }, [
+    loading,
+    user,
+    hunts,
+    recentGuessEpoch,
+    guessQueueNotifications,
+    puzzles,
+  ]);
   const pendingAnnouncements = useTracker(
     () =>
       loading
         ? []
         : PendingAnnouncements.find(
-            { user: Meteor.userId()! },
+            { user: selfUserId },
             { sort: { createdAt: 1 } },
           ).fetch(),
-    [loading],
+    [loading, selfUserId],
   );
   const chatNotifications = useTracker(
     () =>
@@ -1063,15 +1064,15 @@ const NotificationCenter = () => {
       ? []
       : BookmarkNotifications.find({}, { sort: { createdAt: 1 } }).fetch(),
   );
-  const rolesForChat = useTracker(() => {
+  const rolesForChat = useMemo(() => {
     const hunts = new Set(chatNotifications.map((cn) => cn.hunt));
     const roles = new Map(
       [...hunts].map((huntId) => {
-        return [huntId, listAllRolesForHunt(Meteor.user(), { _id: huntId })];
+        return [huntId, listAllRolesForHunt(user, { _id: huntId })];
       }),
     );
     return roles;
-  }, [chatNotifications]);
+  }, [chatNotifications, user]);
   const { mentions, dingwordGroups } = useMemo(
     () =>
       partitionChatNotifications(chatNotifications, selfUserId, rolesForChat),
@@ -1198,7 +1199,7 @@ const NotificationCenter = () => {
         puzzle={puzzle}
         hunt={hunt}
         guesser={displayNames.get(g.createdBy) ?? "???"}
-        canOperate={userHasPermissionForAction(self, hunt, "operateGuessQueue")}
+        canOperate={userHasPermissionForAction(user, hunt, "operateGuessQueue")}
         onDismiss={dismissGuess}
       />,
     );

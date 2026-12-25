@@ -30,6 +30,7 @@ import { PREFERRED_AUDIO_DEVICE_STORAGE_KEY } from "../components/AudioConfig";
 import getAudioStream from "../getAudioStream";
 import { trace } from "../tracing";
 import useBlockUpdate from "./useBlockUpdate";
+import { useMeteorUserId } from "./useMeteorUser";
 import useObservedFind from "./useObservedFind";
 
 const logger = defaultLogger.child({ label: "useCallState" });
@@ -602,7 +603,7 @@ const useCallState = ({
     };
   }, [state.callState, huntId, puzzleId, tabId]);
 
-  const userId = useTracker(() => Meteor.userId(), []);
+  const userId = useMeteorUserId();
   const peers = useObservedFind(
     () => Peers.find({ hunt: huntId, call: puzzleId }),
     [huntId, puzzleId],

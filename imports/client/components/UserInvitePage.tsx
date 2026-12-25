@@ -1,4 +1,4 @@
-import { Meteor } from "meteor/meteor";
+import type { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useCallback, useId, useMemo, useState } from "react";
@@ -18,6 +18,7 @@ import { userHasPermissionForAction } from "../../lib/permission_stubs";
 import addHuntUser from "../../methods/addHuntUser";
 import bulkAddHuntUsers from "../../methods/bulkAddHuntUsers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 
 const BulkError = styled.p`
   white-space: pre-wrap;
@@ -40,9 +41,7 @@ const UserInvitePage = () => {
     undefined,
   );
 
-  const user = useTracker(() => {
-    return Meteor.user();
-  }, []);
+  const user = useMeteorUser();
   const hunt = useTracker(() => {
     return Hunts.findOne(huntId);
   }, [huntId]);

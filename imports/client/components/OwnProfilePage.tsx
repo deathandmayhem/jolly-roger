@@ -40,6 +40,7 @@ import updateProfile from "../../methods/updateProfile";
 import uploadCustomAvatar from "../../methods/uploadCustomAvatar";
 import { processAvatarFile } from "../avatarUtils";
 import { requestDiscordCredential } from "../discord";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useS3ImageBucketConfigured from "../hooks/useS3ImageBucketConfigured";
 import useTeamName from "../hooks/useTeamName";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -427,8 +428,8 @@ const AvatarOverlay = styled.div<{ $visible?: boolean }>`
   pointer-events: none;
 `;
 
-const AvatarSection = ({ initialUser }: { initialUser: Meteor.User }) => {
-  const user = useTracker(() => Meteor.user() ?? initialUser, [initialUser]);
+const AvatarSection = () => {
+  const user = useMeteorUser();
   const { configured: s3Configured } = useS3ImageBucketConfigured();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -535,12 +536,13 @@ const BookmarkletSection = () => {
   const { t } = useTranslation();
   const huntsLoading = useTypedSubscribe(huntsAll);
   const loadingHunts = huntsLoading();
+  const user = useMeteorUser();
   const canUseBookmarklet = useTracker(() => {
     if (loadingHunts) {
       return false;
     }
-    return userMayWritePuzzlesForAnyHunt(Meteor.user(), Hunts.find({}).fetch());
-  }, [loadingHunts]);
+    return userMayWritePuzzlesForAnyHunt(user, Hunts.find({}).fetch());
+  }, [loadingHunts, user]);
 
   const bookmarkletHref = useMemo(() => {
     const targetUrl = Meteor.absoluteUrl("/hunts/addpuzzle");
@@ -737,7 +739,7 @@ const OwnProfilePage = ({
   return (
     <Container>
       <h1>{t("profile.ownProfileTitle", "Account information")}</h1>
-      <AvatarSection initialUser={initialUser} />
+      <AvatarSection />
       <EmailSection user={initialUser} />
       {submitState === OwnProfilePageSubmitState.SUBMITTING ? (
         <Alert variant="info">{t("common.saving", "Saving")}...</Alert>

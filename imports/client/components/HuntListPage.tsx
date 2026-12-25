@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { faBomb } from "@fortawesome/free-solid-svg-icons/faBomb";
 import { faEdit } from "@fortawesome/free-solid-svg-icons/faEdit";
@@ -28,6 +27,7 @@ import {
 import huntsAll from "../../lib/publications/huntsAll";
 import createFixtureHunt from "../../methods/createFixtureHunt";
 import destroyHunt from "../../methods/destroyHunt";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import HuntPurgeModal from "./HuntPurgeModal";
 import type { ModalFormHandle } from "./ModalForm";
@@ -36,16 +36,12 @@ import ModalForm from "./ModalForm";
 const Hunt = React.memo(({ hunt }: { hunt: HuntType }) => {
   const huntId = hunt._id;
 
-  const { canUpdate, canDestroy, canPurge } = useTracker(() => {
-    return {
-      canUpdate: userMayUpdateHunt(Meteor.user(), hunt),
-
-      // Because we delete by setting the deleted flag, you only need
-      // update to "remove" something
-      canDestroy: userMayUpdateHunt(Meteor.user(), hunt),
-      canPurge: userHasPermissionForAction(Meteor.user(), hunt, "purgeHunt"),
-    };
-  }, [hunt]);
+  const user = useMeteorUser();
+  const canUpdate = userMayUpdateHunt(user, hunt);
+  // Because we delete by setting the deleted flag, you only need update to
+  // "remove" something
+  const canDestroy = userMayUpdateHunt(user, hunt);
+  const canPurge = userHasPermissionForAction(user, hunt, "purgeHunt");
 
   const deleteModalRef = useRef<ModalFormHandle>(null);
   const purgeModalRef = useRef<ModalFormHandle>(null);
@@ -194,12 +190,9 @@ const HuntListPage = () => {
   const hunts = useTracker(() =>
     Hunts.find({}, { sort: { createdAt: -1 } }).fetch(),
   );
-  const { canAdd, myHunts } = useTracker(() => {
-    return {
-      canAdd: userMayCreateHunt(Meteor.user()),
-      myHunts: new Set(Meteor.user()?.hunts),
-    };
-  }, []);
+  const user = useMeteorUser();
+  const canAdd = userMayCreateHunt(user);
+  const myHunts = new Set(user.hunts);
 
   const [renderCreateFixtureModal, setRenderCreateFixtureModal] =
     useState(false);

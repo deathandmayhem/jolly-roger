@@ -21,6 +21,7 @@ import createPuzzle from "../../methods/createPuzzle";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useAddPuzzleLastSelectedHuntId } from "../hooks/persisted-state";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import Loading from "./Loading";
 import type { PuzzleModalFormSubmitPayload } from "./PuzzleFormHelpers";
@@ -51,7 +52,7 @@ const AddPuzzlePage = () => {
   const huntsLoading = useTypedSubscribe(huntsAll);
   const loadingHunts = huntsLoading();
 
-  const user = useTracker(() => Meteor.user(), []);
+  const user = useMeteorUser();
   const writableHunts = useTracker(() => {
     if (loadingHunts) {
       return [];

@@ -37,6 +37,8 @@ if (Meteor.isClient) {
     require("../../imports/client/components/Routes").default;
   const {
     AuthenticatedRouteList,
+  }: typeof import("../../imports/client/components/AuthenticatedRoutes") = require("../../imports/client/components/AuthenticatedRoutes");
+  const {
     UnauthenticatedRouteList,
   }: typeof import("../../imports/client/components/Routes") = require("../../imports/client/components/Routes");
 

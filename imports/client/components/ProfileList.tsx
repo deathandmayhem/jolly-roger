@@ -1,5 +1,4 @@
 import { Meteor } from "meteor/meteor";
-import { useTracker } from "meteor/react-meteor-data";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
 import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
@@ -45,6 +44,7 @@ import generateHuntInvitationCode from "../../methods/generateHuntInvitationCode
 import setHuntRole from "../../methods/setHuntRole";
 import syncHuntDiscordRole from "../../methods/syncHuntDiscordRole";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 
@@ -251,13 +251,10 @@ const HuntRoleControl = ({
   user: Meteor.User;
   hunt: HuntType;
 }) => {
-  const { role, assignableRoles, userIsAdmin } = useTracker(() => {
-    return {
-      role: huntRoleForUser(user, hunt._id),
-      assignableRoles: huntRolesUserMayAssign(Meteor.user(), hunt, user),
-      userIsAdmin: isAdmin(user),
-    };
-  }, [user, hunt]);
+  const selfUser = useMeteorUser();
+  const role = huntRoleForUser(user, hunt._id);
+  const assignableRoles = huntRolesUserMayAssign(selfUser, hunt, user);
+  const userIsAdmin = isAdmin(user);
 
   // The confirmation modal is mounted (and shown) the first time a new role is
   // picked, and then reshown for later picks.

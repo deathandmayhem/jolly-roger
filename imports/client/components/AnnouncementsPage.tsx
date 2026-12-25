@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useCallback, useId, useState } from "react";
@@ -15,6 +14,7 @@ import { userHasPermissionForAction } from "../../lib/permission_stubs";
 import announcementsForAnnouncementsPage from "../../lib/publications/announcementsForAnnouncementsPage";
 import postAnnouncement from "../../methods/postAnnouncement";
 import { useBreadcrumb } from "../hooks/breadcrumb";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import ActionButtonRow from "./ActionButtonRow";
@@ -149,17 +149,14 @@ const AnnouncementsPage = () => {
     () => (loading ? new Map<string, string>() : indexedDisplayNames()),
     [loading],
   );
-  const canCreateAnnouncements = useTracker(() => {
-    return userHasPermissionForAction(
-      Meteor.user(),
-      Hunts.findOne(huntId),
-      "sendAnnouncements",
-    );
-  }, [huntId]);
-  const selfDisplayName = useTracker(
-    () => Meteor.user()?.displayName ?? "???",
-    [],
+  const user = useMeteorUser();
+  const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
+  const canCreateAnnouncements = userHasPermissionForAction(
+    user,
+    hunt,
+    "sendAnnouncements",
   );
+  const selfDisplayName = user.displayName ?? "???";
 
   if (loading) {
     return <div>{t("common.loading", "loading")}...</div>;

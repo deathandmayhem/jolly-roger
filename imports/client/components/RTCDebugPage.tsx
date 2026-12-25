@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import { useSubscribe, useTracker } from "meteor/react-meteor-data";
 import { faArrowCircleLeft } from "@fortawesome/free-solid-svg-icons/faArrowCircleLeft";
 import { faBroadcastTower } from "@fortawesome/free-solid-svg-icons/faBroadcastTower";
@@ -61,6 +60,7 @@ import Transports from "../../lib/models/mediasoup/Transports";
 import Puzzles from "../../lib/models/Puzzles";
 import type { ServerType } from "../../lib/models/Servers";
 import Servers from "../../lib/models/Servers";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
@@ -1092,7 +1092,7 @@ const ServerTable = ({ servers }: { servers: ServerType[] }) => {
 };
 
 const RTCDebugPage = () => {
-  const viewerIsAdmin = useTracker(() => isAdmin(Meteor.user()));
+  const viewerIsAdmin = isAdmin(useMeteorUser());
   const debugInfoLoading = useSubscribe("mediasoup:debug");
   const loading = debugInfoLoading();
 

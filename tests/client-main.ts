@@ -10,6 +10,7 @@ configure({ reactStrictMode: true });
 import "./unit/imports/client/chatNotificationGroups";
 import "./unit/imports/client/components/InsertImage";
 import "./unit/imports/client/components/PuzzleSection";
+import "./unit/imports/client/hooks/useMeteorUser";
 import "./unit/imports/client/hooks/useObservedFind";
 import "./unit/imports/client/hooks/useSearchString";
 import "./unit/imports/lib/buildPuzzleList";
