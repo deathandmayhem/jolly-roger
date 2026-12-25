@@ -916,14 +916,15 @@ const CookieWarningMessage = ({ onDismiss }: { onDismiss: () => void }) => {
 };
 
 const NotificationCenter = () => {
+  const user = useMeteorUser();
   const googleEnabled = useTracker(() => {
     return (
       !Flags.active("disable.google") &&
       !!ServiceConfiguration.configurations.findOne({ service: "google" })
     );
   }, []);
-  const admin = useTracker(() => isAdmin(Meteor.user()), []);
-  const hasGoogleAccount = useTracker(() => !!Meteor.user()?.googleAccount, []);
+  const admin = isAdmin(user);
+  const hasGoogleAccount = !!user.googleAccount;
   const needsGoogleScriptInfo = googleEnabled && (admin || hasGoogleAccount);
   useSubscribe(needsGoogleScriptInfo ? "googleScriptInfo" : undefined);
   const showUpdateGoogleScript = useTracker(() => {
@@ -971,7 +972,6 @@ const NotificationCenter = () => {
       !Flags.active("disable.discord"),
     [],
   );
-  const user = useMeteorUser();
   const selfUserId = user._id;
   const hasOwnProfile = !!user.displayName;
   const discordConfiguredByUser = !!user.discordAccount;
@@ -1005,7 +1005,6 @@ const NotificationCenter = () => {
   );
   const guesses = useTracker(() => {
     if (loading) return [];
-    const user = Meteor.user();
     const shownHunts = [...hunts.values()]
       .filter(
         (hunt) =>
@@ -1035,7 +1034,14 @@ const NotificationCenter = () => {
     )
       .fetch()
       .filter((g) => puzzles.has(g.puzzle));
-  }, [loading, hunts, recentGuessEpoch, guessQueueNotifications, puzzles]);
+  }, [
+    loading,
+    user,
+    hunts,
+    recentGuessEpoch,
+    guessQueueNotifications,
+    puzzles,
+  ]);
   const pendingAnnouncements = useTracker(
     () =>
       loading
@@ -1058,15 +1064,15 @@ const NotificationCenter = () => {
       ? []
       : BookmarkNotifications.find({}, { sort: { createdAt: 1 } }).fetch(),
   );
-  const rolesForChat = useTracker(() => {
+  const rolesForChat = useMemo(() => {
     const hunts = new Set(chatNotifications.map((cn) => cn.hunt));
     const roles = new Map(
       [...hunts].map((huntId) => {
-        return [huntId, listAllRolesForHunt(Meteor.user(), { _id: huntId })];
+        return [huntId, listAllRolesForHunt(user, { _id: huntId })];
       }),
     );
     return roles;
-  }, [chatNotifications]);
+  }, [chatNotifications, user]);
   const { mentions, dingwordGroups } = useMemo(
     () =>
       partitionChatNotifications(chatNotifications, selfUserId, rolesForChat),

@@ -1,4 +1,4 @@
-import { Meteor } from "meteor/meteor";
+import type { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import { useSubscribe, useTracker } from "meteor/react-meteor-data";
 import { faAngleDoubleDown } from "@fortawesome/free-solid-svg-icons/faAngleDoubleDown";
@@ -1232,10 +1232,7 @@ const PuzzlePageMetadata = ({
 
   const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
   const hasGuessQueue = hunt?.hasGuessQueue ?? false;
-  const canUpdate = useTracker(
-    () => userHasPermissionForAction(Meteor.user(), hunt, "editPuzzles"),
-    [hunt],
-  );
+  const canUpdate = userHasPermissionForAction(selfUser, hunt, "editPuzzles");
 
   const allPuzzles = useTracker(
     () => Puzzles.find({ hunt: huntId }).fetch(),
@@ -2257,15 +2254,9 @@ const PuzzleDeletedModal = ({
   huntId: string;
   replacedBy?: string;
 }) => {
-  const canUndestroy = useTracker(
-    () =>
-      userHasPermissionForAction(
-        Meteor.user(),
-        Hunts.findOne(huntId),
-        "deletePuzzles",
-      ),
-    [huntId],
-  );
+  const user = useMeteorUser();
+  const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
+  const canUndestroy = userHasPermissionForAction(user, hunt, "deletePuzzles");
 
   const replacement = useTracker(
     () => Puzzles.findOneAllowingDeleted(replacedBy),

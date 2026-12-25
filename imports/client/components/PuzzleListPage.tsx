@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -29,7 +28,7 @@ import {
   useHuntPuzzleListShowSolved,
   useOperatorActionsHiddenForHunt,
 } from "../hooks/persisted-state";
-import { useMeteorUserId } from "../hooks/useMeteorUser";
+import { useMeteorUser, useMeteorUserId } from "../hooks/useMeteorUser";
 import usePuzzleListCollapse, {
   type PuzzleListCollapse,
 } from "../hooks/usePuzzleListCollapse";
@@ -274,18 +273,13 @@ const PuzzleListPage = () => {
 
   // Assertion is safe because hunt is already subscribed and checked by HuntApp
   const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
-  const { canUpdate, canDestroy, requiredPermissionLevelToDestroy } =
-    useTracker(() => {
-      const user = Meteor.user();
-      return {
-        canUpdate: userHasPermissionForAction(user, hunt, "editPuzzles"),
-        canDestroy: userHasPermissionForAction(user, hunt, "deletePuzzles"),
-        requiredPermissionLevelToDestroy: requiredPermissionForAction(
-          hunt,
-          "deletePuzzles",
-        ),
-      };
-    }, [hunt]);
+  const user = useMeteorUser();
+  const canUpdate = userHasPermissionForAction(user, hunt, "editPuzzles");
+  const canDestroy = userHasPermissionForAction(user, hunt, "deletePuzzles");
+  const requiredPermissionLevelToDestroy = requiredPermissionForAction(
+    hunt,
+    "deletePuzzles",
+  );
 
   const puzzlesLoading = useTypedSubscribe(puzzlesForPuzzleList, {
     huntId,

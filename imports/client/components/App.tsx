@@ -213,7 +213,7 @@ const AppNavbar = ({
       brandSrc2x: lookupUrl("brand@2x.png"),
     };
   }, []);
-  const userIsAdmin = useTracker(() => isAdmin(Meteor.user()), []);
+  const userIsAdmin = isAdmin(user);
 
   const navigate = useNavigate();
   const logout = useCallback(() => {

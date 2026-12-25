@@ -46,6 +46,7 @@ import generateUploadToken from "../../methods/generateUploadToken";
 import setFeatureFlag from "../../methods/setFeatureFlag";
 import type { DiscordGuildType } from "../discord";
 import { useBreadcrumb } from "../hooks/breadcrumb";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import lookupUrl from "../lookupUrl";
 import ActionButtonRow from "./ActionButtonRow";
@@ -2688,7 +2689,7 @@ const SetupPage = () => {
   });
 
   const loading = useTypedSubscribe(settingsAll);
-  const canConfigure = useTracker(() => isAdmin(Meteor.user()), []);
+  const canConfigure = isAdmin(useMeteorUser());
 
   if (loading()) {
     return <div>Loading...</div>;

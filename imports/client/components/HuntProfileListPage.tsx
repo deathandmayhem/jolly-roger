@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import { useSubscribe, useTracker } from "meteor/react-meteor-data";
 import { useParams } from "react-router";
 import Hunts from "../../lib/models/Hunts";
@@ -10,6 +9,7 @@ import {
   userMayUseDiscordBotAPIs,
 } from "../../lib/permission_stubs";
 import invitationCodesForHunt from "../../lib/publications/invitationCodesForHunt";
+import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import ProfileList from "./ProfileList";
 
@@ -36,19 +36,14 @@ const HuntProfileListPage = () => {
   );
 
   const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
-  const { canInvite, canSyncDiscord, canUpdateHuntInvitationCode } =
-    useTracker(() => {
-      const user = Meteor.user();
-      return {
-        canInvite: userHasPermissionForAction(user, hunt, "inviteUsers"),
-        canSyncDiscord: userMayUseDiscordBotAPIs(user),
-        canUpdateHuntInvitationCode: userHasPermissionForAction(
-          user,
-          hunt,
-          "manageInvitationLink",
-        ),
-      };
-    }, [hunt]);
+  const user = useMeteorUser();
+  const canInvite = userHasPermissionForAction(user, hunt, "inviteUsers");
+  const canSyncDiscord = userMayUseDiscordBotAPIs(user);
+  const canUpdateHuntInvitationCode = userHasPermissionForAction(
+    user,
+    hunt,
+    "manageInvitationLink",
+  );
   const roles = useTracker(
     () =>
       loading
