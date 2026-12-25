@@ -1,4 +1,5 @@
 import z from "zod";
+import { Url } from "../lib/typedModel/regexes";
 import TypedMethod from "./TypedMethod";
 
 export default new TypedMethod(
@@ -7,7 +8,7 @@ export default new TypedMethod(
     z.strictObject({
       puzzleId: z.string(),
       title: z.string(),
-      url: z.string().optional(),
+      url: z.string().regex(Url).optional(),
       tags: z.string().array(),
       expectedAnswerCount: z.number(),
       // We accept this argument since it's provided by the form, but it's not

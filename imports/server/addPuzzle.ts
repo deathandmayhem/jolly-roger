@@ -9,6 +9,7 @@ import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import Puzzles from "../lib/models/Puzzles";
 import { checkUserHasPermissionForAction } from "../lib/permission_stubs";
+import { Url } from "../lib/typedModel/regexes";
 import GlobalHooks from "./GlobalHooks";
 import { ensureDocument } from "./gdrive";
 import getOrCreateTagByName from "./getOrCreateTagByName";
@@ -88,6 +89,9 @@ export default async function addPuzzle({
   check(userId, String);
   check(huntId, String);
   check(url, Match.Optional(String));
+  if (url !== undefined && !Url.test(url)) {
+    throw new Meteor.Error(400, "Invalid puzzle URL");
+  }
   check(tags, [String]);
   check(expectedAnswerCount, Number);
   check(
