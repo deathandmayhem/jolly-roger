@@ -12,9 +12,11 @@ const UserMentionBlock = z.object({
 });
 export type ChatMessageMentionNodeType = z.infer<typeof UserMentionBlock>;
 
+export const MentionableRoles = ["operator"] as const;
+
 const RoleMentionBlock = z.object({
   type: z.literal("role-mention"),
-  roleId: z.literal("operator"), // expand this into a union if we add more roles
+  roleId: z.enum(MentionableRoles),
 });
 export type ChatMessageRoleMentionNodeType = z.infer<typeof RoleMentionBlock>;
 
@@ -97,6 +99,7 @@ const ChatMessage = withCommon(
 const ChatMessages = new SoftDeletedModel("jr_chatmessages", ChatMessage);
 ChatMessages.addIndex({ deleted: 1, puzzle: 1 });
 ChatMessages.addIndex({ hunt: 1, createdAt: 1 });
+ChatMessages.addIndex({ hunt: 1, timestamp: 1 });
 export type ChatMessageType = ModelType<typeof ChatMessages>;
 
 export default ChatMessages;

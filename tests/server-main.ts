@@ -49,6 +49,7 @@ import "./acceptance/authentication";
 import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
 import "./acceptance/emails";
+import "./acceptance/firehose";
 import "./acceptance/huntMembershipChecks";
 import "./acceptance/huntRoles";
 import "./acceptance/profiles";

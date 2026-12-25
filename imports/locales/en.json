@@ -25,7 +25,13 @@
     "viewersContext_other": "{{count}} viewers",
 
     "viewer_one": "viewer",
-    "viewer_other": "viewers"
+    "viewer_other": "viewers",
+
+    "firehose": {
+      "matches_zero": "No matches in {{totalCount, number}} messages",
+      "matches_one": "{{count, number}} match in {{totalCount, number}} messages",
+      "matches_other": "{{count, number}} matches in {{totalCount, number}} messages"
+    }
   },
   "notification": {
     "dingwords": {
