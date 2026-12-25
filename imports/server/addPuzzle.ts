@@ -50,7 +50,7 @@ async function createDocumentAndInsertPuzzle(
     tags: [...new Set(tagIds)],
     answers: [],
     url,
-    completedWithNoAnswer,
+    completedWithNoAnswer: completedWithNoAnswer ? (true as const) : undefined,
   };
 
   // By creating the document before we save the puzzle, we make sure nobody
