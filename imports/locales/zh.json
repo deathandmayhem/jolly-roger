@@ -95,14 +95,15 @@
     "firehose": {
       "title": "聊天记录",
       "breadcrumbTitle": "聊天记录",
-      "loading": "正在加载聊天消息...",
+      "loading": "正在加载消息...",
       "loadingOlder": "正在加载更早的消息...",
       "description": "此日志包含整个活动的所有聊天消息。向上滚动可加载更早的消息。",
       "filterBy": "搜索消息内容或发送者",
       "searching": "正在搜索...",
-      "matchesOrMore": "找到 {{count}}+ 条匹配的消息。向上滚动可加载更早的匹配消息。",
-      "matches_zero": "没有匹配的消息",
-      "matches": "找到 {{count}} 条匹配的消息"
+      "messageCount": "正在显示 {{shownCount, number}}/{{totalCount, number}} 条消息",
+      "matchesOrMore": "在 {{totalCount, number}} 条消息中找到 {{count, number}}+ 条匹配的消息。向上滚动可加载更早的匹配消息。",
+      "matches_zero": "{{totalCount, number}} 条消息中没有匹配的消息",
+      "matches": "在 {{totalCount, number}} 条消息中找到 {{count, number}} 条匹配的消息"
     }
   },
   "navigation": {

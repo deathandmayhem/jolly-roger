@@ -9,6 +9,7 @@ import "./discordGuildsAll";
 import "./discordRolesForConfiguredGuild";
 import "./documentsForPuzzleDeleteModal";
 import "./featureFlagsAll";
+import "./firehoseCount";
 import "./firehosePageStart";
 import "./guessesForGuessQueue";
 import "./huntForHuntApp";

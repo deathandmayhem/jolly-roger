@@ -55,7 +55,7 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
-  const { act, cleanup, render, renderHook, waitFor } =
+  const { act, cleanup, fireEvent, render, renderHook, waitFor } =
     require("@testing-library/react") as typeof import("@testing-library/react");
   const useFirehoseMessages =
     require("../../imports/client/hooks/useFirehoseMessages")
@@ -197,6 +197,48 @@ if (Meteor.isClient) {
       }
     });
 
+    it("counts every message in the hunt, even ones it hasn't loaded", async function () {
+      const clock = sinon.useFakeTimers({
+        now: start,
+        toFake: ["Date", "setInterval", "clearInterval"],
+      });
+      const older = FIREHOSE_PAGE_SIZE + 50;
+      await insert(range(-older, 0));
+      const totals: (number | undefined)[] = [];
+      const { result, rerender } = renderHook(
+        ({ search }) => {
+          const firehose = useFirehoseMessages(
+            FixtureHunt._id,
+            search,
+            new Map(),
+            new Map(),
+            false,
+            () => true,
+          );
+          if (!firehose.loading) {
+            totals.push(firehose.totalCount);
+          }
+          return firehose;
+        },
+        { initialProps: { search: "" } },
+      );
+      await sync();
+      assert.equal(result.current.totalCount, older);
+
+      await act(() => insert([1, 2]));
+      await sync();
+      assert.equal(result.current.totalCount, older + 2);
+
+      // Neither searching nor starting over from a newer time changes the total
+      totals.length = 0;
+      rerender({ search: "no matches" });
+      await sync();
+      assert.isEmpty(result.current.messages);
+      act(() => void clock.tick(FIREHOSE_WINDOW));
+      await sync();
+      assert.deepEqual([...new Set(totals)], [older + 2]);
+    });
+
     it("waits for names to load before searching", async function () {
       const subscribe = sinon.spy(Meteor, "subscribe");
       const lookups = () => subscribe.withArgs(firehosePageStart.name);
@@ -260,7 +302,7 @@ if (Meteor.isClient) {
       )!;
     const rowCount = () => scroller().lastElementChild!.childElementCount;
     const renderPage = async () => {
-      render(
+      const result = render(
         <MemoryRouter initialEntries={[`/hunts/${FixtureHunt._id}/firehose`]}>
           <BreadcrumbsProvider>
             <Routes>
@@ -273,6 +315,7 @@ if (Meteor.isClient) {
         </MemoryRouter>,
       );
       await waitFor(() => assert.equal(rowCount(), FIREHOSE_PAGE_SIZE));
+      return result;
     };
 
     it("keeps loading if you reach the top before it's ready to", async function () {
@@ -281,6 +324,40 @@ if (Meteor.isClient) {
       act(() => void clock.tick(FIREHOSE_WINDOW));
       scroller().scrollTop = 0;
       await waitFor(() => assert.isAbove(rowCount(), FIREHOSE_PAGE_SIZE));
+    });
+
+    it("says how much it has loaded", async function () {
+      const total = 2 * FIREHOSE_PAGE_SIZE + 50;
+      const status = () => scroller().previousElementSibling!;
+      const { container } = await renderPage();
+      const showing = (count: number) =>
+        waitFor(() =>
+          assert.equal(
+            status().textContent,
+            `Showing ${count} of ${total} messages`,
+          ),
+        );
+      await showing(FIREHOSE_PAGE_SIZE);
+      const { height } = status().getBoundingClientRect();
+      assert.isAbove(height, 0);
+
+      while (rowCount() < total) {
+        const before = rowCount();
+        scroller().scrollTop = 0;
+        await waitFor(() => assert.isAbove(rowCount(), before));
+      }
+      await showing(total);
+
+      fireEvent.change(container.querySelector("input")!, {
+        target: { value: "nothing matches this" },
+      });
+      await waitFor(() => assert.equal(status().textContent, "Searching..."));
+      assert.equal(status().getBoundingClientRect().height, height);
+      // The debounce checks the (fake) time
+      act(() => void clock.tick(1000));
+      await waitFor(() =>
+        assert.equal(status().textContent, `No matches in ${total} messages`),
+      );
     });
   });
 }

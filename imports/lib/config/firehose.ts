@@ -14,3 +14,13 @@ export type PublishedFirehosePageStart = {
   // unset if there's nothing older
   start?: Date;
 };
+
+export const FIREHOSE_COUNTS_COLLECTION = "firehoseCounts";
+
+export type PublishedFirehoseCount = {
+  _id: string;
+  huntId: string;
+  // `count` covers messages sent before this
+  before: Date;
+  count: number;
+};

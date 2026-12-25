@@ -11,15 +11,24 @@ import {
 import ChatMessages from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import chatMessagesForFirehose from "../../lib/publications/chatMessagesForFirehose";
+import firehoseCount from "../../lib/publications/firehoseCount";
 import firehosePageStart from "../../lib/publications/firehosePageStart";
 import roundedTime from "../../lib/roundedTime";
+import FirehoseCounts from "../FirehoseCounts";
 import FirehosePageStarts from "../FirehosePageStarts";
 import typedSubscribe from "../typedSubscribe";
 import useObservedFind from "./useObservedFind";
+import useTypedSubscribe from "./useTypedSubscribe";
 
-// Keeps track of where each page ends, newest first
+// Newest first. There's always at least one page.
+type PageEnds = [Date, ...Date[]];
+
+// Keeps track of where each page ends
 function usePageEnds(search: string, isPinned: () => boolean) {
-  const [requested, setRequested] = useState(() => ({
+  const [requested, setRequested] = useState<{
+    search: string;
+    pageEnds: PageEnds;
+  }>(() => ({
     search,
     // rounded, so that everyone who opens the page around the same time makes
     // the same subscriptions (Meteor uses one observer for identical queries)
@@ -28,7 +37,7 @@ function usePageEnds(search: string, isPinned: () => boolean) {
   let { pageEnds } = requested;
   if (search !== requested.search) {
     // the other pages came from the previous search
-    pageEnds = pageEnds.slice(0, 1);
+    pageEnds = [pageEnds[0]];
     setRequested({ search, pageEnds });
   }
 
@@ -75,7 +84,7 @@ function pageSubscriptions(huntId: string, { breaks, search }: Pages) {
 // finished loading.
 function useSubscribeToPages(
   huntId: string,
-  pageEnds: Date[],
+  pageEnds: PageEnds,
   search: FirehoseSearchTermType[] | undefined,
 ) {
   // Each page starts where the next one ends, so we only need to look up where
@@ -172,6 +181,24 @@ function useSearchTerms(
   return newTerms;
 }
 
+// Counts every message in the hunt, whether or not we've loaded it. `newestSince`
+// is the time that we're subscribed to all messages since.
+function useTotalCount(huntId: string, newestSince: Date) {
+  useTypedSubscribe(firehoseCount, { huntId, before: newestSince });
+  const older = useObservedFind(
+    () => FirehoseCounts.find({ huntId }, { sort: { before: -1 } }),
+    [huntId],
+  )[0];
+  const olderBefore = older?.before;
+  const newer = useObservedFind(
+    () =>
+      olderBefore &&
+      ChatMessages.find({ hunt: huntId, timestamp: { $gte: olderBefore } }),
+    [huntId, olderBefore],
+  );
+  return older && newer && older.count + newer.length;
+}
+
 // Loads a hunt's newest chat messages that match `search`, plus a page of older
 // ones each time you call `loadOlder`.
 function useFirehoseMessages(
@@ -189,6 +216,7 @@ function useFirehoseMessages(
     pageEnds,
     terms,
   );
+  const totalCount = useTotalCount(huntId, pageEnds[0]);
 
   const shownTerms = shown?.search;
   const loaded = useObservedFind(
@@ -210,7 +238,10 @@ function useFirehoseMessages(
 
   return {
     messages,
+    totalCount,
     loading: !shown,
+    // `breaks` has one more entry than the `pageEnds` it came from
+    loadingOlder: !!shown && pageEnds.length >= shown.breaks.length,
     // whether `messages` are still the results of the previous search
     searching: !shownTerms || !EJSON.equals({ terms }, { terms: shownTerms }),
     // changes when `messages` switches to the results of a different search

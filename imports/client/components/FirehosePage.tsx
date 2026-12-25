@@ -116,6 +116,14 @@ const Message = React.memo(({ msg, displayNames, puzzle }: MessageProps) => {
   );
 });
 
+// Always one line tall, so that the messages don't move when it changes
+const StatusLine = styled.div`
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 const MessagesPane = styled.div`
   overflow-y: scroll;
   flex: 1;
@@ -166,9 +174,11 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
   const {
     loading: chatMessagesLoading,
     hasOlder,
+    loadingOlder,
     searching,
     shownSearch,
     messages,
+    totalCount,
     loadOlder,
   } = useFirehoseMessages(
     huntId,
@@ -200,19 +210,35 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
     setSearchString("");
   }, [setSearchString]);
 
-  let searchStatus;
-  if (searching) {
-    searchStatus = t("chat.firehose.searching", "Searching...");
+  const shownCount = messages.length;
+  const isSearch = searchString.trim() !== "";
+  const searchPending =
+    searching || searchString.trim() !== debouncedSearch.trim();
+  let status;
+  if (isSearch && searchPending) {
+    status = t("chat.firehose.searching", "Searching...");
+  } else if (loading || searchPending || totalCount === undefined) {
+    status = t("chat.firehose.loading", "Loading messages...");
+  } else if (loadingOlder) {
+    status = t("chat.firehose.loadingOlder", "Loading older messages...");
+  } else if (!isSearch) {
+    status = t(
+      "chat.firehose.messageCount",
+      "Showing {{shownCount, number}} of {{totalCount, number}} messages",
+      { shownCount, totalCount },
+    );
   } else if (hasOlder) {
-    searchStatus = t(
+    status = t(
       "chat.firehose.matchesOrMore",
-      "{{count}}+ matches. Older ones load as you scroll up.",
-      { count: messages.length },
+      "{{count, number}}+ matches in {{totalCount, number}} messages. Older ones load as you scroll up.",
+      { count: shownCount, totalCount },
     );
   } else {
-    searchStatus = t("chat.firehose.matches", "{{count}} matches", {
-      count: messages.length,
-    });
+    status = t(
+      "chat.firehose.matches",
+      "{{count, number}} matches in {{totalCount, number}} messages",
+      { count: shownCount, totalCount },
+    );
   }
 
   const onScroll = (e: UIEvent<HTMLElement>) => {
@@ -263,9 +289,7 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
             </Button>
           </InputGroup>
         </FormGroup>
-        {(debouncedSearch.trim() || (searching && !loading)) && (
-          <div>{searchStatus}</div>
-        )}
+        <StatusLine>{status}</StatusLine>
         <MessagesPane ref={scrollRef} onScroll={onScroll}>
           {!loading && hasOlder && (
             <LoadingOlderRow>
@@ -273,16 +297,15 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
             </LoadingOlderRow>
           )}
           <div ref={contentRef}>
-            {loading
-              ? t("chat.firehose.loading", "Loading chat messages...")
-              : messages.map((msg) => (
-                  <Message
-                    key={msg._id}
-                    msg={msg}
-                    puzzle={puzzles.get(msg.puzzle)}
-                    displayNames={displayNames}
-                  />
-                ))}
+            {!loading &&
+              messages.map((msg) => (
+                <Message
+                  key={msg._id}
+                  msg={msg}
+                  puzzle={puzzles.get(msg.puzzle)}
+                  displayNames={displayNames}
+                />
+              ))}
           </div>
         </MessagesPane>
       </FirehosePageLayout>
