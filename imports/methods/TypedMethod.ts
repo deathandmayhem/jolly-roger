@@ -102,12 +102,15 @@ class TypedMethod<Args extends z.ZodTuple, Return extends z.ZodType> {
   }
 
   /** @deprecated Use callPromise on the server */
+  call<T extends z.input<Args>>(...args: ExactCallArgs<T, z.input<Args>>): void;
+  /** @deprecated Use callPromise on the server */
   call<T extends z.input<Args>>(
     ...args: [
       ...ExactCallArgs<T, z.input<Args>>,
-      callback?: TypedMethodCallback<Return>,
+      callback: TypedMethodCallback<Return>,
     ]
-  ): void {
+  ): void;
+  call(...args: unknown[]): void {
     let callback: TypedMethodCallback<Return> | undefined;
     if (typeof args.at(-1) === "function") {
       callback = args.pop() as TypedMethodCallback<Return>;
