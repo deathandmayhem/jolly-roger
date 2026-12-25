@@ -44,6 +44,7 @@ import "./unit/imports/server/retrieveOAuthCredential";
 import "./unit/imports/server/validateSchema";
 import "./unit/imports/server/mergeUsers";
 
+import "./acceptance/api";
 import "./acceptance/attentionReporting";
 import "./acceptance/authentication";
 import "./acceptance/chatActions";
