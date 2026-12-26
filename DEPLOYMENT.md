@@ -80,7 +80,13 @@ core](https://docs.meteor.com/environment-variables#ROOT_URL)) - the base URL
 server](https://webrtc.org/getting-started/turn-server) for robust audio chat
   connectivity.
 
-- `$TURN_SECRET` - the secret needed to authenticate with `$TURN_SERVER`.
+- `$TURN_SECRET` - the secret shared with `$TURN_SERVER`, used to generate
+  short-lived credentials for each connection (`use-auth-secret` in coturn).
+
+- `$TURN_USERNAME` and `$TURN_CREDENTIAL` - a fixed username and password for
+  `$TURN_SERVER`, for TURN servers that don't support a shared secret. Ignored if
+  `$TURN_SECRET` is set. Prefer `$TURN_SECRET` where possible: these are sent to
+  the browser of everyone who joins a call, and work until you change them.
 
 Also see the other environment variables defined by [Meteor
 core](https://docs.meteor.com/environment-variables) and other packages.
