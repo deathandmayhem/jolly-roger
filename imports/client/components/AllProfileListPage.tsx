@@ -1,9 +1,11 @@
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import MeteorUsers from "../../lib/models/MeteorUsers";
+import allProfiles from "../../lib/publications/allProfiles";
+import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import ProfileList from "./ProfileList";
 
 const AllProfileListPage = () => {
-  const profilesLoading = useSubscribe("allProfiles");
+  const profilesLoading = useTypedSubscribe(allProfiles);
   const loading = profilesLoading();
 
   const users = useTracker(() => {

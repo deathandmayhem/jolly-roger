@@ -5,20 +5,6 @@ import { Tracker } from "meteor/tracker";
 export const USER_EMAIL = "jolly-roger@deathandmayhem.com";
 export const USER_PASSWORD = "password";
 
-export const subscribeAsync = (name: string, ...args: any[]) =>
-  new Promise<Meteor.SubscriptionHandle>((resolve, reject) => {
-    const handle = Meteor.subscribe(name, ...args, {
-      onStop: (reason?: Meteor.Error) => {
-        if (reason) {
-          reject(reason);
-        }
-      },
-      onReady: () => {
-        resolve(handle);
-      },
-    });
-  });
-
 // waitForSubscriptions and afterFlush both taken from
 // https://guide.meteor.com/testing.html#full-app-integration-test
 

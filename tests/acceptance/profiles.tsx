@@ -8,13 +8,14 @@ import {
   huntsUserIsOperatorFor,
   addUserToRole as serverAddUserToRole,
 } from "../../imports/lib/permission_stubs";
+import allProfiles from "../../imports/lib/publications/allProfiles";
 import avatars from "../../imports/lib/publications/avatars";
 import displayNames from "../../imports/lib/publications/displayNames";
 import huntRoles from "../../imports/lib/publications/huntRoles";
 import TypedMethod from "../../imports/methods/TypedMethod";
 import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
-import { stabilize, subscribeAsync } from "./lib";
+import { stabilize } from "./lib";
 
 // To make these tests easier to setup, use these methods to punch through most
 // of our normal permissions. They don't even require that you be logged in.
@@ -323,7 +324,7 @@ if (Meteor.isClient) {
           "password",
         );
 
-        await subscribeAsync("allProfiles");
+        await typedSubscribe.async(allProfiles);
 
         let u3 = await MeteorUsers.findOneAsync(differentHuntUserId);
         assert.isUndefined(

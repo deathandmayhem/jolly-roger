@@ -1,6 +1,6 @@
 import type { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { faAngleDoubleDown } from "@fortawesome/free-solid-svg-icons/faAngleDoubleDown";
 import { faAngleDoubleUp } from "@fortawesome/free-solid-svg-icons/faAngleDoubleUp";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons/faArrowLeft";
@@ -74,6 +74,7 @@ import {
   userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import chatMessagesForPuzzle from "../../lib/publications/chatMessagesForPuzzle";
+import enabledChatImagePublication from "../../lib/publications/enabledChatImage";
 import huntProfiles from "../../lib/publications/huntProfiles";
 import puzzleForPuzzlePage from "../../lib/publications/puzzleForPuzzlePage";
 import subscribersFetch from "../../lib/publications/subscribersFetch";
@@ -1084,7 +1085,7 @@ const ChatInput = React.memo(
       e.target.value = "";
     }
 
-    useSubscribe("enabledChatImage");
+    useTypedSubscribe(enabledChatImagePublication);
     const enabledChatImage = useTracker(
       () => EnabledChatImage.findOne("enabledChatImage")?.enabled ?? false,
       [],

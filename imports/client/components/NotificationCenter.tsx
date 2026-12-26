@@ -1,6 +1,6 @@
 import { Meteor } from "meteor/meteor";
 import { OAuth } from "meteor/oauth";
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
@@ -39,6 +39,8 @@ import {
   userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import bookmarkNotificationsForSelf from "../../lib/publications/bookmarkNotificationsForSelf";
+import chatNotificationsForSelf from "../../lib/publications/chatNotificationsForSelf";
+import googleScriptInfo from "../../lib/publications/googleScriptInfo";
 import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncementsForSelf";
 import pendingGuessesForSelf from "../../lib/publications/pendingGuessesForSelf";
 import configureEnsureGoogleScript from "../../methods/configureEnsureGoogleScript";
@@ -926,7 +928,7 @@ const NotificationCenter = () => {
   const admin = isAdmin(user);
   const hasGoogleAccount = !!user.googleAccount;
   const needsGoogleScriptInfo = googleEnabled && (admin || hasGoogleAccount);
-  useSubscribe(needsGoogleScriptInfo ? "googleScriptInfo" : undefined);
+  useTypedSubscribe(needsGoogleScriptInfo ? googleScriptInfo : undefined);
   const showUpdateGoogleScript = useTracker(() => {
     return admin && needsGoogleScriptInfo
       ? GoogleScriptInfo.findOne()?.outOfDate
@@ -956,8 +958,8 @@ const NotificationCenter = () => {
   );
 
   const disableDingwords = useTracker(() => Flags.active("disable.dingwords"));
-  const chatNotificationsLoading = useSubscribe(
-    disableDingwords ? undefined : "chatNotifications",
+  const chatNotificationsLoading = useTypedSubscribe(
+    disableDingwords ? undefined : chatNotificationsForSelf,
   );
 
   const loading =

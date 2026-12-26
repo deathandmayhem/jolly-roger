@@ -1,10 +1,12 @@
 import { Meteor } from "meteor/meteor";
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { Navigate } from "react-router";
+import hasUsers from "../../lib/publications/hasUsers";
 import HasUsers from "../HasUsers";
+import useTypedSubscribe from "../hooks/useTypedSubscribe";
 
 const RootRedirector = () => {
-  const hasUsersLoading = useSubscribe("hasUsers");
+  const hasUsersLoading = useTypedSubscribe(hasUsers);
   const loading = hasUsersLoading();
 
   const { loggingIn, userId, hasUser } = useTracker(() => {
