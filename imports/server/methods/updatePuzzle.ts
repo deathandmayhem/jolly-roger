@@ -1,11 +1,10 @@
 import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
-import type { Mongo } from "meteor/mongo";
 import Logger from "../../Logger";
 import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import type { PuzzleType } from "../../lib/models/Puzzles";
-import Puzzles from "../../lib/models/Puzzles";
+import Puzzles, { EditablePuzzle } from "../../lib/models/Puzzles";
 import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import updatePuzzle from "../../methods/updatePuzzle";
 import GlobalHooks from "../GlobalHooks";
@@ -15,14 +14,8 @@ import getTeamName from "../getTeamName";
 import defineMethod from "./defineMethod";
 
 defineMethod(updatePuzzle, {
-  async run({
-    puzzleId,
-    title,
-    url,
-    tags,
-    expectedAnswerCount,
-    completedWithNoAnswer,
-  }) {
+  async run({ puzzleId, tags, ...value }) {
+    const { title, expectedAnswerCount, completedWithNoAnswer } = value;
     check(this.userId, String);
 
     const oldPuzzle = await Puzzles.findOneAllowingDeletedAsync(puzzleId);
@@ -51,24 +44,21 @@ defineMethod(updatePuzzle, {
       completedWithNoAnswer,
     });
 
-    const update: Mongo.Modifier<PuzzleType> = {
-      $set: {
-        title,
-        expectedAnswerCount,
-        tags: [...new Set(tagIds)],
-      },
+    // $set will not remove keys from a document, so any editable field that the
+    // caller left out has to go in $unset instead.
+    const toSet: { [key in keyof PuzzleType]?: any } = {
+      tags: [...new Set(tagIds)],
     };
-    if (url) {
-      update.$set = { ...update.$set, url };
-    } else {
-      update.$unset = { url: "" };
-    }
-    if (completedWithNoAnswer) {
-      update.$set = { ...update.$set, completedWithNoAnswer };
-    } else {
-      update.$unset = { completedWithNoAnswer: "" };
-    }
-    await Puzzles.updateAsync(puzzleId, update);
+    const toUnset: { [key in keyof PuzzleType]?: "" } = {};
+    Object.keys(EditablePuzzle.shape).forEach((key: string) => {
+      const typedKey = key as keyof typeof EditablePuzzle.shape;
+      if (value[typedKey] === undefined) {
+        toUnset[typedKey] = "";
+      } else {
+        toSet[typedKey] = value[typedKey];
+      }
+    });
+    await Puzzles.updateAsync(puzzleId, { $set: toSet, $unset: toUnset });
 
     // Run any puzzle update hooks
     Meteor.defer(() => {

@@ -277,7 +277,9 @@ export const usePuzzleForm = ({
         url: currentUrl !== "" ? currentUrl : undefined, // Make sure we send undefined if url is falsy
         tags: currentTags,
         expectedAnswerCount: currentExpectedAnswerCount,
-        completedWithNoAnswer: currentConsiderCompletedWithNoAnswer,
+        completedWithNoAnswer: currentConsiderCompletedWithNoAnswer
+          ? true
+          : undefined,
       };
       if (docType) {
         payload.docType = docType;

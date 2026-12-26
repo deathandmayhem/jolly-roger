@@ -37,4 +37,5 @@ import "./acceptance/huntMembershipChecks";
 import "./acceptance/huntRoles";
 import "./acceptance/profiles";
 import "./acceptance/typedMethods";
+import "./acceptance/updatePuzzle";
 import "./acceptance/smoke";
