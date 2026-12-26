@@ -43,6 +43,7 @@ import "./unit/imports/server/MigrationRegistry";
 import "./unit/imports/server/Model";
 import "./unit/imports/server/publishJoinedQuery";
 import "./unit/imports/server/retrieveOAuthCredential";
+import "./unit/imports/server/SoftDeletedModel";
 import "./unit/imports/server/validateSchema";
 import "./unit/imports/server/mergeUsers";
 

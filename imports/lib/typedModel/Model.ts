@@ -338,13 +338,28 @@ class Model<
     return result;
   }
 
+  // Subclasses can override these to restrict what the find methods match,
+  // without having to redeclare each method's types
+  protected scopeSelector(selector: Selector<any> | undefined): Selector<any> {
+    return selector ?? {};
+  }
+
+  protected scopeOptions(
+    options: Mongo.Options<any> | undefined,
+  ): Mongo.Options<any> | undefined {
+    return options;
+  }
+
   find<const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>>(
     selector?: S,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<
     SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
   > {
-    return this.collection.find(selector ?? {}, options) as Mongo.Cursor<
+    return this.collection.find(
+      this.scopeSelector(selector),
+      this.scopeOptions(options),
+    ) as Mongo.Cursor<
       SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
     >;
   }
@@ -357,7 +372,10 @@ class Model<
     | SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
     | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return this.collection.findOne(selector ?? {}, options) as
+    return this.collection.findOne(
+      this.scopeSelector(selector),
+      this.scopeOptions(options),
+    ) as
       | SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
       | undefined;
   }
@@ -370,7 +388,10 @@ class Model<
   ): Promise<
     SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S> | undefined
   > {
-    return this.collection.findOneAsync(selector ?? {}, options) as Promise<
+    return this.collection.findOneAsync(
+      this.scopeSelector(selector),
+      this.scopeOptions(options),
+    ) as Promise<
       | SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
       | undefined
     >;

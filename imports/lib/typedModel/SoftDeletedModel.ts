@@ -82,43 +82,23 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     });
   }
 
-  find<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
+  protected override scopeSelector(
+    selector: Selector<any> | undefined,
+  ): Selector<any> {
+    return injectQuery(selector, { deleted: false });
   }
 
-  /** @deprecated Use findOneAsync on the server */
-  findOne<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
-    // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
-  }
-
-  findOneAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
+  protected override scopeOptions(
+    options: Mongo.Options<any> | undefined,
+  ): Mongo.Options<any> | undefined {
+    return injectOptions(options);
   }
 
   findAllowingDeleted<S extends Selector<SDModelType<Schema>>>(
     selector?: S,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(selector as any, injectOptions(options)) as any;
+    return this.collection.find(selector ?? {}, injectOptions(options)) as any;
   }
 
   /** @deprecated Use findOneAllowingDeletedAsync on the server */
@@ -127,21 +107,27 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(selector as any, injectOptions(options)) as any;
+    return this.collection.findOne(
+      selector ?? {},
+      injectOptions(options),
+    ) as any;
   }
 
   findOneAllowingDeletedAsync<S extends Selector<SDModelType<Schema>>>(
     selector?: S,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(selector as any, injectOptions(options)) as any;
+    return this.collection.findOneAsync(
+      selector ?? {},
+      injectOptions(options),
+    ) as any;
   }
 
   findDeleted<S extends Selector<SDModelType<Schema>>>(
     selector?: S,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(
+    return this.collection.find(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;
@@ -153,7 +139,7 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(
+    return this.collection.findOne(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;
@@ -163,7 +149,7 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     selector?: S,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(
+    return this.collection.findOneAsync(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;
