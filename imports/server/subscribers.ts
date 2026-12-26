@@ -1,4 +1,4 @@
-// Used to track subscribers to the subscribers.counts record set
+// Used to track which users are viewing each puzzle
 //
 // So long as the server continues running, it can clean up after
 // itself (and does so). But if the server process is killed (or dies
@@ -50,82 +50,6 @@ Meteor.publish("subscribers.inc", async function (name, context) {
   return [];
 });
 
-// Ugh I tried to build something generic and it means our
-// permissioning totally breaks down. For now, we'll let anyone
-// (logged in) subscribe to any counter because Hunt is tomorrow and I
-// don't think counts are thaaat sensitive, especially if you can't
-// even look up the puzzle ids
-Meteor.publish("subscribers.counts", async function (q: Record<string, any>) {
-  check(q, Object);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  const query: Record<string, any> = {};
-  Object.entries(q).forEach(([k, v]) => {
-    if (k.startsWith("$")) {
-      throw new Meteor.Error(400, "Special query terms are not allowed");
-    }
-
-    query[`context.${k}`] = v;
-  });
-
-  let initialized = false;
-  const counters: Record<string, Record<string, number>> = {};
-
-  const cursor = Subscribers.find(query);
-  const handle = await cursor.observeAsync({
-    added: (doc) => {
-      const { name, user } = doc;
-      if (!Object.hasOwn(counters, name)) {
-        counters[name] = {};
-
-        if (initialized) {
-          this.added("subscribers.counts", name, { value: 0 });
-        }
-      }
-
-      if (!Object.hasOwn(counters[name]!, user)) {
-        counters[name]![user] = 0;
-      }
-
-      counters[name]![user]! += 1;
-      if (initialized) {
-        this.changed("subscribers.counts", name, {
-          value: Object.keys(counters[name]!).length,
-        });
-      }
-    },
-
-    removed: (doc) => {
-      const { name, user } = doc;
-
-      counters[name]![user]! -= 1;
-      if (counters[name]![user] === 0) {
-        delete counters[name]![user];
-      }
-
-      if (initialized) {
-        this.changed("subscribers.counts", name, {
-          value: Object.keys(counters[name]!).length,
-        });
-      }
-    },
-  });
-  this.onStop(() => handle.stop());
-
-  Object.entries(counters).forEach(([key, val]) => {
-    this.added("subscribers.counts", key, { value: Object.keys(val).length });
-  });
-  initialized = true;
-  this.ready();
-  return undefined;
-});
-
-// Unlike subscribers.counts, which takes a query string against the
-// context, we require you to specify the name of a subscription here
-// to avoid fanout.
 Meteor.publish("subscribers.fetch", async function (name) {
   check(name, String);
 
