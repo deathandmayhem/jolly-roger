@@ -14,7 +14,7 @@ const BasePuzzle = z.object({
   url: z.string().regex(Url).optional(),
   answers: answer.array(),
   expectedAnswerCount: z.int32().nonnegative(),
-  completedWithNoAnswer: z.boolean().optional(),
+  completedWithNoAnswer: z.literal(true).optional(),
   replacedBy: foreignKey.optional(),
 });
 // The fields that the update RPC accepts and stores as-is. Tags are editable

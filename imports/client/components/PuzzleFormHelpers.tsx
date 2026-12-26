@@ -34,7 +34,7 @@ export interface PuzzleModalFormSubmitPayload {
   docType?: GdriveMimeTypesType;
   expectedAnswerCount: number;
   allowDuplicateUrls?: boolean;
-  completedWithNoAnswer?: boolean;
+  completedWithNoAnswer?: true;
 }
 
 export enum PuzzleModalFormSubmitState {
@@ -100,7 +100,7 @@ export const usePuzzleForm = ({
     puzzle ? puzzle.expectedAnswerCount : 1,
   );
   const [considerCompletedWithNoAnswer, setConsiderCompletedWithNoAnswer] =
-    useState(puzzle?.completedWithNoAnswer);
+    useState<boolean | undefined>(puzzle?.completedWithNoAnswer);
   const [confirmingDuplicateUrl, setConfirmingDuplicateUrl] = useState(false);
   const [allowDuplicateUrls, setAllowDuplicateUrls] = useState(
     puzzle ? undefined : false,

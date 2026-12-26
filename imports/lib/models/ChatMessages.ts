@@ -93,7 +93,7 @@ const ChatMessage = withCommon(
     // The date this message was sent.  Used for ordering chats in the log.
     timestamp: z.date(),
     // If true, the message has been edited.
-    edited: z.boolean().optional(),
+    edited: z.literal(true).optional(),
   }),
 );
 const ChatMessages = new SoftDeletedModel("jr_chatmessages", ChatMessage);

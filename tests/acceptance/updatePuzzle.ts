@@ -28,7 +28,7 @@ if (Meteor.isClient) {
       await typedSubscribe.async(puzzlesForHunt, { huntId });
     });
 
-    for (const completedWithNoAnswer of [false, true]) {
+    for (const completedWithNoAnswer of [undefined, true] as const) {
       it(`clears the URL when completedWithNoAnswer is ${completedWithNoAnswer}`, async function () {
         const before = await Puzzles.findOneAsync(puzzleId);
         assert.isDefined(before?.url, "Fixture puzzle should start with a URL");
@@ -43,10 +43,7 @@ if (Meteor.isClient) {
 
         const after = await Puzzles.findOneAsync(puzzleId);
         assert.isUndefined(after?.url);
-        assert.equal(
-          after?.completedWithNoAnswer ?? false,
-          completedWithNoAnswer,
-        );
+        assert.equal(after?.completedWithNoAnswer, completedWithNoAnswer);
       });
     }
 
@@ -55,7 +52,7 @@ if (Meteor.isClient) {
         title: "America’s Best Friends",
         url: "https://example.com/puzzle",
         expectedAnswerCount: 2,
-        completedWithNoAnswer: true,
+        completedWithNoAnswer: true as const,
       };
       await updatePuzzle.callPromise({ puzzleId, tags: [], ...fields });
 
