@@ -2355,13 +2355,10 @@ const PuzzlePage = React.memo(() => {
     hunt: huntId,
   });
 
-  // Get the _list_ of subscribers to this puzzle and the _count_ of subscribers
-  // for all puzzles (it's OK if the latter trickles in)
   const subscribersLoading = useSubscribe(
     "subscribers.fetch",
     subscribersTopic,
   );
-  useSubscribe("subscribers.counts", { hunt: huntId });
 
   const displayNamesLoading = useSubscribeDisplayNames(huntId);
 
