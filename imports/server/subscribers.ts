@@ -6,83 +6,11 @@
 // garbage collect subscriber records based on the updatedAt of the
 // server record.
 
-import { check, Match } from "meteor/check";
-import { Meteor } from "meteor/meteor";
 import { registerPeriodicCleanupHook } from "./garbage-collection";
 import Subscribers from "./models/Subscribers";
-import serverId from "./serverId";
 
 // Clean up leaked subscribers from dead servers periodically.
 async function cleanupHook(deadServer: string) {
   await Subscribers.removeAsync({ server: deadServer });
 }
 registerPeriodicCleanupHook(cleanupHook);
-
-const contextMatcher = Match.Where(
-  (val: unknown): val is Record<string, string | boolean> => {
-    if (!Match.test(val, Object)) {
-      return false;
-    }
-
-    return Object.values(val).every(
-      (v) => Match.test(v, String) || Match.test(v, Boolean),
-    );
-  },
-);
-
-Meteor.publish("subscribers.inc", async function (name, context) {
-  check(name, String);
-  check(context, contextMatcher);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  const doc = await Subscribers.insertAsync({
-    server: serverId,
-    connection: this.connection.id,
-    user: this.userId,
-    name,
-    context,
-  });
-  this.onStop(() => Subscribers.removeAsync(doc));
-
-  return [];
-});
-
-Meteor.publish("subscribers.fetch", async function (name) {
-  check(name, String);
-
-  if (!this.userId) {
-    return [];
-  }
-
-  const users: Record<string, number> = {};
-
-  const cursor = Subscribers.find({ name });
-  const handle = await cursor.observeAsync({
-    added: (doc) => {
-      const { user } = doc;
-
-      if (!Object.hasOwn(users, user)) {
-        users[user] = 0;
-        this.added("subscribers", `${name}:${user}`, { name, user });
-      }
-
-      users[user]! += 1;
-    },
-
-    removed: (doc) => {
-      const { user } = doc;
-
-      users[user]! -= 1;
-      if (users[user] === 0) {
-        delete users[user];
-        this.removed("subscribers", `${name}:${user}`);
-      }
-    },
-  });
-  this.onStop(() => handle.stop());
-  this.ready();
-  return undefined;
-});

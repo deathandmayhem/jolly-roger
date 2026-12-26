@@ -26,4 +26,6 @@ import "./puzzlesForHunt";
 import "./puzzlesForPuzzleList";
 import "./settingsAll";
 import "./settingsByName";
+import "./subscribersFetch";
+import "./subscribersInc";
 import "./tagsForHunt";
