@@ -8,6 +8,7 @@ chai.use(chaiAsPromised);
 configure({ reactStrictMode: true });
 
 import "./unit/imports/client/chatNotificationGroups";
+import "./unit/imports/client/components/CallSection";
 import "./unit/imports/client/components/InsertImage";
 import "./unit/imports/client/components/PuzzleSection";
 import "./unit/imports/client/hooks/useMeteorUser";
