@@ -411,12 +411,6 @@ const PeerBox = ({
     setIsLocalMuted(!isLocalMuted);
   }, [isLocalMuted]);
 
-  useEffect(() => {
-    if (audioRef.current && stream) {
-      audioRef.current.muted = isLocalMuted;
-    }
-  }, [isLocalMuted, audioRef, stream]);
-
   const { t } = useTranslation();
 
   return (
