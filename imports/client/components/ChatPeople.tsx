@@ -16,10 +16,12 @@ import type { DiscordAccountType } from "../../lib/models/DiscordAccount";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import CallHistories from "../../lib/models/mediasoup/CallHistories";
 import Peers from "../../lib/models/mediasoup/Peers";
+import subscribersFetch from "../../lib/publications/subscribersFetch";
 import relativeTimeFormat from "../../lib/relativeTimeFormat";
 import type { Action, CallState } from "../hooks/useCallState";
 import { CallJoinState } from "../hooks/useCallState";
 import useSubscribeAvatars from "../hooks/useSubscribeAvatars";
+import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { Subscribers } from "../subscribers";
 import { trace } from "../tracing";
 import Avatar from "./Avatar";
@@ -126,7 +128,7 @@ const ChatPeople = ({
   const [viewersExpanded, setViewersExpanded] = useState(true);
 
   const subscriberTopic = `puzzle:${puzzleId}`;
-  const subscribersLoading = useSubscribe("subscribers.fetch", subscriberTopic);
+  const subscribersLoading = useTypedSubscribe(subscribersFetch, { puzzleId });
   const callMembersLoading = useSubscribe(
     "mediasoup:metadata",
     huntId,

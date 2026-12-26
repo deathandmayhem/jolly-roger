@@ -6,10 +6,14 @@
 // garbage collect subscriber records based on the updatedAt of the
 // server record.
 
-import { check, Match } from "meteor/check";
-import { Meteor } from "meteor/meteor";
+import MeteorUsers from "../lib/models/MeteorUsers";
+import Puzzles from "../lib/models/Puzzles";
+import { userIsInHunt } from "../lib/permission_stubs";
+import subscribersFetch from "../lib/publications/subscribersFetch";
+import subscribersInc from "../lib/publications/subscribersInc";
 import { registerPeriodicCleanupHook } from "./garbage-collection";
 import Subscribers from "./models/Subscribers";
+import definePublication from "./publications/definePublication";
 import serverId from "./serverId";
 
 // Clean up leaked subscribers from dead servers periodically.
@@ -18,71 +22,79 @@ async function cleanupHook(deadServer: string) {
 }
 registerPeriodicCleanupHook(cleanupHook);
 
-const contextMatcher = Match.Where(
-  (val: unknown): val is Record<string, string | boolean> => {
-    if (!Match.test(val, Object)) {
-      return false;
+async function findPuzzleForMember(userId: string, puzzleId: string) {
+  // Hunt members can still open the pages of deleted puzzles
+  const puzzle = await Puzzles.findOneAllowingDeletedAsync(puzzleId);
+  const user = await MeteorUsers.findOneAsync(userId);
+  if (!puzzle || !user || !userIsInHunt(user, puzzle.hunt)) {
+    return undefined;
+  }
+  return puzzle;
+}
+
+definePublication(subscribersInc, {
+  async run({ puzzleId }) {
+    if (!this.userId) {
+      return [];
     }
 
-    return Object.values(val).every(
-      (v) => Match.test(v, String) || Match.test(v, Boolean),
-    );
-  },
-);
+    const puzzle = await findPuzzleForMember(this.userId, puzzleId);
+    if (!puzzle) {
+      return [];
+    }
 
-Meteor.publish("subscribers.inc", async function (name, context) {
-  check(name, String);
-  check(context, contextMatcher);
+    const doc = await Subscribers.insertAsync({
+      server: serverId,
+      connection: this.connection.id,
+      user: this.userId,
+      name: `puzzle:${puzzle._id}`,
+      context: { puzzle: puzzle._id, hunt: puzzle.hunt },
+    });
+    this.onStop(() => Subscribers.removeAsync(doc));
 
-  if (!this.userId) {
     return [];
-  }
-
-  const doc = await Subscribers.insertAsync({
-    server: serverId,
-    connection: this.connection.id,
-    user: this.userId,
-    name,
-    context,
-  });
-  this.onStop(() => Subscribers.removeAsync(doc));
-
-  return [];
+  },
 });
 
-Meteor.publish("subscribers.fetch", async function (name) {
-  check(name, String);
+definePublication(subscribersFetch, {
+  async run({ puzzleId }) {
+    if (!this.userId) {
+      return [];
+    }
 
-  if (!this.userId) {
-    return [];
-  }
+    const puzzle = await findPuzzleForMember(this.userId, puzzleId);
+    if (!puzzle) {
+      return [];
+    }
 
-  const users: Record<string, number> = {};
+    const name = `puzzle:${puzzle._id}`;
+    const users: Record<string, number> = {};
 
-  const cursor = Subscribers.find({ name });
-  const handle = await cursor.observeAsync({
-    added: (doc) => {
-      const { user } = doc;
+    const cursor = Subscribers.find({ name });
+    const handle = await cursor.observeAsync({
+      added: (doc) => {
+        const { user } = doc;
 
-      if (!Object.hasOwn(users, user)) {
-        users[user] = 0;
-        this.added("subscribers", `${name}:${user}`, { name, user });
-      }
+        if (!Object.hasOwn(users, user)) {
+          users[user] = 0;
+          this.added("subscribers", `${name}:${user}`, { name, user });
+        }
 
-      users[user]! += 1;
-    },
+        users[user]! += 1;
+      },
 
-    removed: (doc) => {
-      const { user } = doc;
+      removed: (doc) => {
+        const { user } = doc;
 
-      users[user]! -= 1;
-      if (users[user] === 0) {
-        delete users[user];
-        this.removed("subscribers", `${name}:${user}`);
-      }
-    },
-  });
-  this.onStop(() => handle.stop());
-  this.ready();
-  return undefined;
+        users[user]! -= 1;
+        if (users[user] === 0) {
+          delete users[user];
+          this.removed("subscribers", `${name}:${user}`);
+        }
+      },
+    });
+    this.onStop(() => handle.stop());
+    this.ready();
+    return undefined;
+  },
 });

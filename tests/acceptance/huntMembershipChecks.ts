@@ -1,7 +1,10 @@
 import { promisify } from "node:util";
+import { DDP } from "meteor/ddp";
 import { Meteor } from "meteor/meteor";
+import { Mongo } from "meteor/mongo";
 import { assert } from "chai";
 import z from "zod";
+import type { SubscriberType } from "../../imports/client/subscribers";
 import Documents from "../../imports/lib/models/Documents";
 import Hunts from "../../imports/lib/models/Hunts";
 import MeteorUsers from "../../imports/lib/models/MeteorUsers";
@@ -12,6 +15,7 @@ import sendChatMessage from "../../imports/methods/sendChatMessage";
 import TypedMethod from "../../imports/methods/TypedMethod";
 import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
+import { subscribeAsync } from "./lib";
 
 // Test-only setup methods that bypass our normal permission checks.
 const createHuntWithDocument = new TypedMethod(
@@ -95,6 +99,49 @@ if (Meteor.isClient) {
 
       await login("member@example.com");
       await sendChatMessage.callPromise({ puzzleId, content: chatContent });
+    });
+
+    it("only tracks and shows viewers who are hunt members", async function () {
+      const { Subscribers } =
+        require("../../imports/client/subscribers") as typeof import("../../imports/client/subscribers");
+
+      // Stay logged in as both users at once, so that they're viewing the
+      // puzzle at the same time.
+      const memberConnection = DDP.connect(Meteor.absoluteUrl());
+      try {
+        const memberSubscribers = new Mongo.Collection<SubscriberType>(
+          "subscribers",
+          { connection: memberConnection },
+        );
+        const { id: memberId } = await memberConnection.callAsync<{
+          id: string;
+        }>("login", {
+          user: { email: "member@example.com" },
+          password: "password",
+        });
+        const memberSubscribe = (name: string) =>
+          new Promise<void>((resolve, reject) => {
+            memberConnection.subscribe(
+              name,
+              { puzzleId },
+              { onReady: resolve, onStop: reject },
+            );
+          });
+        await memberSubscribe("subscribers.inc");
+
+        await login("outsider@example.com");
+        await subscribeAsync("subscribers.inc", { puzzleId });
+        await subscribeAsync("subscribers.fetch", { puzzleId });
+        assert.deepEqual(await Subscribers.find().fetchAsync(), []);
+
+        await memberSubscribe("subscribers.fetch");
+        assert.deepEqual(
+          await memberSubscribers.find().mapAsync(({ user }) => user),
+          [memberId],
+        );
+      } finally {
+        memberConnection.disconnect();
+      }
     });
 
     it("only lets hunt members list document sheets", async function () {

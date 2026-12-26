@@ -17,6 +17,7 @@ import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import documentsForPuzzleDeleteModal from "../../lib/publications/documentsForPuzzleDeleteModal";
 import puzzlesForHunt from "../../lib/publications/puzzlesForHunt";
+import subscribersFetch from "../../lib/publications/subscribersFetch";
 import destroyPuzzle from "../../methods/destroyPuzzle";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -57,7 +58,9 @@ const PuzzleDeleteModal = ({
   const puzzlesLoading = useTypedSubscribe(puzzlesForHunt, {
     huntId: puzzle.hunt,
   });
-  const viewersLoading = useSubscribe("subscribers.fetch", subscriberTopic);
+  const viewersLoading = useTypedSubscribe(subscribersFetch, {
+    puzzleId: puzzle._id,
+  });
   const callersLoading = useSubscribe(
     "mediasoup:metadata",
     puzzle.hunt,

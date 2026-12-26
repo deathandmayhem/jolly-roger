@@ -75,6 +75,8 @@ import {
 } from "../../lib/permission_stubs";
 import chatMessagesForPuzzle from "../../lib/publications/chatMessagesForPuzzle";
 import puzzleForPuzzlePage from "../../lib/publications/puzzleForPuzzlePage";
+import subscribersFetch from "../../lib/publications/subscribersFetch";
+import subscribersInc from "../../lib/publications/subscribersInc";
 import { computeSolvedness } from "../../lib/solvedness";
 import addPuzzleAnswer from "../../methods/addPuzzleAnswer";
 import addPuzzleTag from "../../methods/addPuzzleTag";
@@ -2349,16 +2351,9 @@ const PuzzlePage = React.memo(() => {
   const idPrefix = useId();
 
   // Add the current user to the collection of people viewing this puzzle.
-  const subscribersTopic = `puzzle:${puzzleId}`;
-  useSubscribe("subscribers.inc", subscribersTopic, {
-    puzzle: puzzleId,
-    hunt: huntId,
-  });
+  useTypedSubscribe(subscribersInc, { puzzleId });
 
-  const subscribersLoading = useSubscribe(
-    "subscribers.fetch",
-    subscribersTopic,
-  );
+  const subscribersLoading = useTypedSubscribe(subscribersFetch, { puzzleId });
 
   const displayNamesLoading = useSubscribeDisplayNames(huntId);
 
