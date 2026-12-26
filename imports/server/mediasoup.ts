@@ -1,9 +1,7 @@
-import crypto from "node:crypto";
 import { promises as dns } from "node:dns";
 import EventEmitter from "node:events";
 import { networkInterfaces } from "node:os";
 import { Meteor } from "meteor/meteor";
-import { Random } from "meteor/random";
 import { Address6 } from "ip-address";
 import { createWorker, type types } from "mediasoup";
 import Flags from "../Flags";
@@ -40,6 +38,7 @@ import {
   cleanupDeadServer,
   registerPeriodicCleanupHook,
 } from "./garbage-collection";
+import generateTurnConfig from "./generateTurnConfig";
 import CallActivities from "./models/CallActivities";
 import onExit from "./onExit";
 import recordCallPresence from "./recordCallPresence";
@@ -114,34 +113,6 @@ type RouterAppData = {
   call: string;
   createdBy: string;
 };
-
-function generateTurnConfig() {
-  const turnServer = process.env.TURN_SERVER;
-  const turnSecret = process.env.TURN_SECRET;
-  if (!turnServer || !turnSecret) {
-    return undefined;
-  }
-
-  // Generate a username/credential that the TURN server will accept.
-
-  // 3 days in seconds should be more than enough to get through hunt.
-  // I sincerely doubt that any browser tab will be on a single call for that
-  // long.
-  const validityWindow = 3 * 24 * 60 * 60;
-  const validUntil = Math.floor(Date.now() / 1000) + validityWindow;
-  const nonce = Random.id();
-  const username = `${validUntil}:${nonce}`;
-
-  const hmac = crypto.createHmac("sha1", turnSecret);
-  hmac.update(username);
-  const credential = hmac.digest("base64");
-
-  return {
-    urls: turnServer,
-    username,
-    credential,
-  };
-}
 
 class Watchdog extends EventEmitter {
   public timeout: number;
