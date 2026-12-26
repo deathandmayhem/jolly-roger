@@ -1688,6 +1688,14 @@ registerPeriodicCleanupHook(async (deadServer) => {
 // created records when the daemon is eventually initialized. (And if the
 // behavior of Meteor.startup changes in the future, that should be OK too)
 Meteor.startup(async () => {
+  // Without TURN, calls only fail for people on restrictive networks, so make
+  // the misconfiguration easy to spot.
+  if (process.env.TURN_SERVER && !generateTurnConfig()) {
+    Logger.warn(
+      "TURN_SERVER is set without credentials, so calls won't use it. Set TURN_SECRET, or both TURN_USERNAME and TURN_CREDENTIAL.",
+    );
+  }
+
   const ips = Meteor.isDevelopment
     ? getLocalIPAddresses()
     : await getPublicIPAddresses();
