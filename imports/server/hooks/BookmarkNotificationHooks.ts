@@ -1,3 +1,4 @@
+import Logger from "../../Logger";
 import BookmarkNotifications from "../../lib/models/BookmarkNotifications";
 import Bookmarks from "../../lib/models/Bookmarks";
 import Puzzles from "../../lib/models/Puzzles";
@@ -8,7 +9,14 @@ const BookmarkNotificationHooks: Hookset = {
   name: "BookmarkNotificationHooks",
 
   async onPuzzleSolved(puzzleId, answer) {
-    const puzzle = (await Puzzles.findOneAsync(puzzleId))!;
+    const puzzle = await Puzzles.findOneAsync(puzzleId);
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping bookmark notifications", {
+        hook: "onPuzzleSolved",
+        puzzle: puzzleId,
+      });
+      return;
+    }
     const solvedness = computeSolvedness(puzzle);
     const bookmarked = await Bookmarks.find({ puzzle: puzzleId }).fetchAsync();
 

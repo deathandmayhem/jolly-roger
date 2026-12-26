@@ -257,28 +257,23 @@ const Tag = (props: TagProps) => {
     ? props.allPuzzles
     : undefined;
   const getRelatedPuzzles = useCallback(() => {
-    if (!props.popoverRelated) {
+    if (!allTagsIfPresent || !allPuzzlesIfPresent) {
       return [];
     }
     const sharedTagName = getRelatedPuzzlesSharedTagName(props.tag.name);
-    const sharedTag = allTagsIfPresent!.find((t) => t.name === sharedTagName);
+    const sharedTag = allTagsIfPresent.find((t) => t.name === sharedTagName);
     return sharedTag
-      ? allPuzzlesIfPresent!.filter((p) => p.tags.includes(sharedTag._id))
+      ? allPuzzlesIfPresent.filter((p) => p.tags.includes(sharedTag._id))
       : [];
-  }, [
-    props.popoverRelated,
-    props.tag.name,
-    allTagsIfPresent,
-    allPuzzlesIfPresent,
-  ]);
+  }, [props.tag.name, allTagsIfPresent, allPuzzlesIfPresent]);
 
   const relatedPuzzlesForClipboard = useCallback(() => {
-    if (!props.popoverRelated) {
+    if (!allTagsIfPresent) {
       return "";
     }
-    const tagIndex = indexedById(allTagsIfPresent!);
+    const tagIndex = indexedById(allTagsIfPresent);
     const sharedTagName = getRelatedPuzzlesSharedTagName(props.tag.name);
-    const sharedTag = allTagsIfPresent!.find((t) => t.name === sharedTagName);
+    const sharedTag = allTagsIfPresent.find((t) => t.name === sharedTagName);
     const relatedPuzzles = sortPuzzlesByRelevanceWithinPuzzleGroup(
       getRelatedPuzzles(),
       sharedTag ? [sharedTag] : [],
@@ -306,13 +301,7 @@ const Tag = (props: TagProps) => {
       })
       .join("\n");
     return clipboardData;
-  }, [
-    props.popoverRelated,
-    props.tag.name,
-    allTagsIfPresent,
-    getRelatedPuzzles,
-    segmentAnswers,
-  ]);
+  }, [props.tag.name, allTagsIfPresent, getRelatedPuzzles, segmentAnswers]);
 
   const name = props.tag.name;
   const isAdministrivia = name === "administrivia";
