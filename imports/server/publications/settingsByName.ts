@@ -11,6 +11,6 @@ definePublication(settingsByName, {
       return [];
     }
 
-    return Settings.find({ name: name as any });
+    return Settings.find({ name });
   },
 });

@@ -22,8 +22,10 @@ function notification(
     content: { type: "message", children },
     timestamp: new Date(time),
     createdAt: new Date(time),
+    createdBy: SELF,
+    updatedAt: new Date(time),
     deleted: false,
-  } as ChatNotificationType;
+  };
 }
 
 describe("partitionChatNotifications", () => {

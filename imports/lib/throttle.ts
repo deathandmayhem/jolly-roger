@@ -8,7 +8,7 @@ export default function throttle<T>(
   func: AnyVoidFunc<T>,
   waitMsec: number,
 ): ThrottledFunctionHandle<T> {
-  let timeoutHandle: number | undefined;
+  let timeoutHandle: undefined | ReturnType<typeof setTimeout>;
   let lastCalled = 0; // The last time we actually called `func`
   let savedThis: any; // the value of `this` as passed to func
   let savedArgs: any;
@@ -40,7 +40,7 @@ export default function throttle<T>(
     } else if (timeoutHandle === undefined) {
       savedThis = this; // oxlint-disable-line unicorn/no-this-assignment -- needed to replay the throttled call with correct context
       savedArgs = args;
-      timeoutHandle = setTimeout(onTimeout, remaining) as any as number;
+      timeoutHandle = setTimeout(onTimeout, remaining);
     }
   };
 

@@ -49,11 +49,9 @@ function requestDiscordCredential(credentialRequestCompleteCallback: any) {
     redirect_uri: OAuth._redirectUri("discord", config),
     state: OAuth._stateParam(loginStyle, credentialToken, undefined),
   };
-  const loginUrlParamString = Object.keys(loginUrlParameters)
-    .map((param) => {
-      return `${encodeURIComponent(param)}=${encodeURIComponent(
-        (<any>loginUrlParameters)[param],
-      )}`;
+  const loginUrlParamString = Object.entries(loginUrlParameters)
+    .map(([param, value]) => {
+      return `${encodeURIComponent(param)}=${encodeURIComponent(value ?? "")}`;
     })
     .join("&");
   const loginUrl = `${API_BASE}/oauth2/authorize?${loginUrlParamString}`;
