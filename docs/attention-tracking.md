@@ -13,7 +13,7 @@ files:
   - imports/server/models/AttentionReducerCheckpoints.ts
   - imports/server/models/AttentionStates.ts
   - imports/server/models/AttentionTransitions.ts
-updated: 2026-12-26T20:41:36-08:00
+updated: 2026-12-27T16:47:06-08:00
 ---
 
 # Attention Tracking
@@ -215,6 +215,10 @@ Unlike `ts`, `changedAt` doesn't follow the log's order. For example, say a tab
 has been visible for ten minutes and moved to its current puzzle two minutes
 ago. If it reconnects, the server writes the new session's context event first,
 but the `tabVisible` event after it has the earlier `changedAt`.
+
+When a page loads, the client records the arrival time after the initial signals'
+times. That way, a signal whose `changedAt` is later than the session's
+`arrivedAt` must have changed since the tab arrived at its current page.
 
 ## Reducer
 
