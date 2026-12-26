@@ -92,7 +92,7 @@ const PuzzleDeleteModal = ({
     () =>
       loading
         ? []
-        : Peers.find({ hunt: puzzle.hunt, puzzle: puzzle._id }).fetch(),
+        : Peers.find({ hunt: puzzle.hunt, call: puzzle._id }).fetch(),
     [loading, puzzle.hunt, puzzle._id],
   );
   const documents = useTracker(
