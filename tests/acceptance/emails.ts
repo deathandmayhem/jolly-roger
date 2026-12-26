@@ -4,6 +4,7 @@ import { assert } from "chai";
 import z from "zod";
 import Hunts from "../../imports/lib/models/Hunts";
 import MeteorUsers from "../../imports/lib/models/MeteorUsers";
+import allProfiles from "../../imports/lib/publications/allProfiles";
 import addUserAccountEmail from "../../imports/methods/addUserAccountEmail";
 import makeUserEmailPrimary from "../../imports/methods/makeUserEmailPrimary";
 import removeUserAccountEmail from "../../imports/methods/removeUserAccountEmail";
@@ -11,7 +12,6 @@ import sendUserVerificationEmail from "../../imports/methods/sendUserVerificatio
 import TypedMethod from "../../imports/methods/TypedMethod";
 import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
-import { subscribeAsync } from "./lib";
 
 // Test-only helper methods
 const createHunt = new TypedMethod(
@@ -79,6 +79,9 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
+  const typedSubscribe = require("../../imports/client/typedSubscribe")
+    .default as typeof import("../../imports/client/typedSubscribe").default;
+
   describe("email management methods", function () {
     it("can add an email", async function () {
       await resetDatabase("email management add email");
@@ -256,7 +259,7 @@ if (Meteor.isClient) {
         "password",
       );
 
-      const sub = await subscribeAsync("allProfiles");
+      const sub = await typedSubscribe.async(allProfiles);
 
       const userA = await MeteorUsers.findOneAsync(userAId);
       assert.isDefined(userA, "User A should be visible to User B");
