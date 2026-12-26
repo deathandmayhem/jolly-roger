@@ -7,7 +7,6 @@ import GdriveMimeTypes from "../lib/GdriveMimeTypes";
 import Documents from "../lib/models/Documents";
 import FolderPermissions from "../lib/models/FolderPermissions";
 import Hunts from "../lib/models/Hunts";
-import type { SettingType } from "../lib/models/Settings";
 import Settings from "../lib/models/Settings";
 import getTeamName from "./getTeamName";
 import GoogleClient from "./googleClientRefresher";
@@ -56,15 +55,9 @@ async function createDocument(
   if (!GoogleClient.drive || !GoogleClient.sheets)
     throw new Meteor.Error(500, "Google integration is disabled");
 
-  const template = (await Settings.findOneAsync({
-    name: `gdrive.template.${type}` as any,
-  })) as
-    | undefined
-    | (SettingType &
-        (
-          | { name: "gdrive.template.document" }
-          | { name: "gdrive.template.spreadsheet" }
-        ));
+  const template = await Settings.findOneAsync({
+    name: `gdrive.template.${type}` as const,
+  });
   const mimeType = GdriveMimeTypes[type];
   const parents = parentId ? [parentId] : undefined;
 

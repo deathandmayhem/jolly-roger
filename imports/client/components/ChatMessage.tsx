@@ -1,5 +1,5 @@
 import { decodeHTML } from "entities";
-import type { Token, Tokens } from "marked";
+import type { MarkedToken, Token, Tokens } from "marked";
 import { marked } from "marked";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BSImage from "react-bootstrap/Image";
@@ -106,6 +106,13 @@ const ResponsiveImage = ({ src }: { src: string }) => {
   );
 };
 
+const isMarkedToken = <const T extends MarkedToken["type"]>(
+  token: Token,
+  type: T,
+): token is MarkedToken & { type: T } => {
+  return token.type === type;
+};
+
 // Renders a markdown token to React components.
 const MarkdownToken = ({
   token,
@@ -126,10 +133,10 @@ const MarkdownToken = ({
     return <PreWrapSpan>{text}</PreWrapSpan>;
   } else if (token.type === "space") {
     return <PreWrapSpan>{token.raw}</PreWrapSpan>;
-  } else if (token.type === "paragraph") {
+  } else if (isMarkedToken(token, "paragraph")) {
     // If the raw text includes a newline but the consumed text does not,
     // insert the additional space at the end.
-    const children = (token as Tokens.Paragraph).tokens.map((t, i) => (
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} />
     ));
     const decodedText = decodeHTML(token.text);
@@ -146,12 +153,10 @@ const MarkdownToken = ({
       }
     }
     return <PreWrapParagraph>{children}</PreWrapParagraph>;
-  } else if (token.type === "link") {
-    const linkToken = token as Tokens.Link;
+  } else if (isMarkedToken(token, "link")) {
     // If the link text and the href are identical, this is probably an auto-link, so truncate it
-    const truncate =
-      linkToken.tokens.length === 1 && linkToken.text === linkToken.href;
-    const children = linkToken.tokens.map((t, i) => (
+    const truncate = token.tokens.length === 1 && token.text === token.href;
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} truncate={truncate} />
     ));
     return (
@@ -159,13 +164,13 @@ const MarkdownToken = ({
         {children}
       </a>
     );
-  } else if (token.type === "blockquote") {
-    const children = (token as Tokens.Blockquote).tokens.map((t, i) => (
+  } else if (isMarkedToken(token, "blockquote")) {
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} />
     ));
     return <StyledBlockquote>{children}</StyledBlockquote>;
-  } else if (token.type === "strong") {
-    const children = (token as Tokens.Strong).tokens.map((t, i) => (
+  } else if (isMarkedToken(token, "strong")) {
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} />
     ));
     if (token.raw.startsWith("__")) {
@@ -173,13 +178,13 @@ const MarkdownToken = ({
     } else {
       return <strong>{children}</strong>;
     }
-  } else if (token.type === "em") {
-    const children = (token as Tokens.Em).tokens.map((t, i) => (
+  } else if (isMarkedToken(token, "em")) {
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} />
     ));
     return <em>{children}</em>;
-  } else if (token.type === "del") {
-    const children = (token as Tokens.Del).tokens.map((t, i) => (
+  } else if (isMarkedToken(token, "del")) {
+    const children = token.tokens.map((t, i) => (
       <MarkdownToken key={i} token={t} />
     ));
     return <del>{children}</del>;

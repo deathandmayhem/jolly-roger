@@ -1255,9 +1255,6 @@ const useCallState = ({
           return;
         }
 
-        const AudioContext =
-          window.AudioContext ||
-          (window as { webkitAudioContext?: AudioContext }).webkitAudioContext;
         const audioContext = new AudioContext();
 
         dispatch({

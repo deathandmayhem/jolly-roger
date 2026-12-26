@@ -146,10 +146,6 @@ const AudioConfig = () => {
             return;
           }
 
-          const AudioContext =
-            window.AudioContext ||
-            (window as { webkitAudioContext?: AudioContext })
-              .webkitAudioContext;
           const newAudioContext = new AudioContext();
           // Be sure to set audioContext *before* setting status to STREAMING, lest we try
           // to pass an undefined audioContext to a child component

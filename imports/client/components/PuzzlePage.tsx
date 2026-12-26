@@ -456,26 +456,26 @@ const AnswerFormControl = styled(FormControl)`
 `;
 
 function hasNonTrivialContent(content: Descendant[]): boolean {
-  return (
-    content.length > 0 &&
-    (content[0]! as MessageElement).children.some((child) => {
-      return (
-        nodeIsImage(child) ||
-        nodeIsMention(child) ||
-        nodeIsRoleMention(child) ||
-        (nodeIsText(child) && child.text.trim().length > 0)
-      );
-    })
-  );
+  const [first] = content;
+  if (!first) return false;
+  if (!("children" in first)) return false;
+  return first.children.some((child) => {
+    return (
+      nodeIsImage(child) ||
+      nodeIsMention(child) ||
+      nodeIsRoleMention(child) ||
+      (nodeIsText(child) && child.text.trim().length > 0)
+    );
+  });
 }
 
 function hasLoadingImage(content: Descendant[]): boolean {
-  return (
-    content.length > 0 &&
-    (content[0]! as MessageElement).children.some((child) => {
-      return nodeIsImage(child) && child.status === "loading";
-    })
-  );
+  const [first] = content;
+  if (!first) return false;
+  if (!("children" in first)) return false;
+  return first.children.some((child) => {
+    return nodeIsImage(child) && child.status === "loading";
+  });
 }
 
 function slateToMessageContent(content: Descendant[]): ChatMessageContentType {

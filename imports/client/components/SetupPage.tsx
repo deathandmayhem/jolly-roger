@@ -932,7 +932,7 @@ const GoogleIntegrationSection = () => {
   const oauthSettings = useTracker(() => {
     return ServiceConfiguration.configurations.findOne({
       service: "google",
-    }) as unknown as undefined | { clientId: string };
+    });
   }, []);
   const {
     gdriveCredential,

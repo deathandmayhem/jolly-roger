@@ -98,7 +98,7 @@ class GoogleClientRefresher {
 
     // Construct a new OAuth2 client with the app id and secret and redirect uri
     this.oauthClient = new auth.OAuth2(
-      (<any>this.oauthConfig).clientId,
+      this.oauthConfig.clientId,
       this.oauthConfig.secret,
       OAuth._redirectUri("google", this.oauthConfig),
     );
