@@ -3,9 +3,20 @@ import { Random } from "meteor/random";
 
 function generateTurnConfig() {
   const turnServer = process.env.TURN_SERVER;
-  const turnSecret = process.env.TURN_SECRET;
-  if (!turnServer || !turnSecret) {
+  if (!turnServer) {
     return undefined;
+  }
+
+  const turnSecret = process.env.TURN_SECRET;
+  if (!turnSecret) {
+    // Fixed credentials never expire and are visible to everyone who joins a
+    // call, so only use them if we can't generate short-lived ones.
+    const username = process.env.TURN_USERNAME;
+    const credential = process.env.TURN_CREDENTIAL;
+    if (!username || !credential) {
+      return undefined;
+    }
+    return { urls: turnServer, username, credential };
   }
 
   // Generate a username/credential that the TURN server will accept.
