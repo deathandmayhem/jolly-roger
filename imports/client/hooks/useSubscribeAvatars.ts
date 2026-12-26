@@ -1,5 +1,6 @@
-import { useSubscribe } from "meteor/react-meteor-data";
+import avatars from "../../lib/publications/avatars";
+import useTypedSubscribe from "./useTypedSubscribe";
 
 export default function useSubscribeAvatars(huntId: string) {
-  return useSubscribe("avatars", huntId);
+  return useTypedSubscribe(avatars, { huntId });
 }

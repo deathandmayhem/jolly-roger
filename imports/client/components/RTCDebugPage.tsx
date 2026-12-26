@@ -654,7 +654,7 @@ const Peer = ({ peer }: { peer: PeerType }) => {
             <p>
               <FontAwesomeIcon icon={faExclamationTriangle} /> This peer has
               multiple transport requests. It shouldn&apos;t be possible for one
-              peer to subscribe to <code>mediasoup:transports</code> more than
+              peer to subscribe to <code>mediasoupTransports</code> more than
               once, so this is a likely bug or leak. We&apos;re only showing the
               RTP capabilities for the first one.
             </p>

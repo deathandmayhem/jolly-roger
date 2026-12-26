@@ -1,8 +1,9 @@
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { Navigate, useParams } from "react-router";
 import APIKeys from "../../lib/models/APIKeys";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import apiKeysForSelf from "../../lib/publications/apiKeysForSelf";
+import profile from "../../lib/publications/profile";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useMeteorUserId } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
@@ -18,7 +19,7 @@ const ResolvedProfilePage = ({
 }) => {
   const huntId = useParams<"huntId">().huntId;
 
-  const profileLoading = useSubscribe("profile", userId);
+  const profileLoading = useTypedSubscribe(profile, { userId });
   const apiKeysLoading = useTypedSubscribe(apiKeysForSelf);
   const loading = profileLoading() || apiKeysLoading();
 

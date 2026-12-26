@@ -1,5 +1,4 @@
 import { Accounts } from "meteor/accounts-base";
-import { check, Match } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Mustache from "mustache";
 import { z } from "zod";
@@ -80,22 +79,32 @@ const retrieveGoogleIdentity = async ({
   return identity;
 };
 
-Accounts.registerLoginHandler(async (options: LoginOptions) => {
+const JrLoginOptions = z.strictObject({
+  isJrLogin: z.literal(true),
+  googleCredentials: z
+    .strictObject({
+      key: z.string(),
+      secret: z.string(),
+    })
+    .optional(),
+  allowAutoProvision: z
+    .strictObject({
+      huntInvitationCode: z.string(),
+    })
+    .optional(),
+});
+
+Accounts.registerLoginHandler(async (rawOptions: LoginOptions) => {
   // Only handle requests that include our hook's custom flag.
-  if (!options.isJrLogin) {
+  if (!rawOptions.isJrLogin) {
     return undefined;
   }
 
-  check(options, {
-    isJrLogin: true,
-    googleCredentials: Match.Optional({
-      key: String,
-      secret: String,
-    }),
-    allowAutoProvision: Match.Optional({
-      huntInvitationCode: String,
-    }),
-  });
+  const parsed = JrLoginOptions.safeParse(rawOptions);
+  if (!parsed.success) {
+    throw new Meteor.Error(400, "Invalid login options");
+  }
+  const options = parsed.data;
 
   // If an invitation code is provided, create a new user if needed.
   // We don't actually add the user to the hunt here - that should be handled once the user is

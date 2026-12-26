@@ -1,5 +1,5 @@
 import { Meteor } from "meteor/meteor";
-import { useSubscribe, useTracker } from "meteor/react-meteor-data";
+import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -16,6 +16,7 @@ import type { DiscordAccountType } from "../../lib/models/DiscordAccount";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import CallHistories from "../../lib/models/mediasoup/CallHistories";
 import Peers from "../../lib/models/mediasoup/Peers";
+import mediasoupMetadata from "../../lib/publications/mediasoupMetadata";
 import subscribersFetch from "../../lib/publications/subscribersFetch";
 import relativeTimeFormat from "../../lib/relativeTimeFormat";
 import type { Action, CallState } from "../hooks/useCallState";
@@ -129,11 +130,10 @@ const ChatPeople = ({
 
   const subscriberTopic = `puzzle:${puzzleId}`;
   const subscribersLoading = useTypedSubscribe(subscribersFetch, { puzzleId });
-  const callMembersLoading = useSubscribe(
-    "mediasoup:metadata",
+  const callMembersLoading = useTypedSubscribe(mediasoupMetadata, {
     huntId,
-    puzzleId,
-  );
+    callId: puzzleId,
+  });
   const avatarsLoading = useSubscribeAvatars(huntId);
 
   const loading =
@@ -141,7 +141,7 @@ const ChatPeople = ({
 
   // A note on this feature flag: we still do the subs for call *metadata* for
   // simplicity even when webrtc is flagged off; we simply avoid rendering
-  // anything in the UI (which prevents clients from subbing to 'mediasoup:join'
+  // anything in the UI (which prevents clients from subbing to mediasoupJoin
   // or doing signalling).
   const rtcDisabled = useTracker(() => Flags.active("disable.webrtc"), []);
 

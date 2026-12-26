@@ -1,5 +1,6 @@
-import { useSubscribe } from "meteor/react-meteor-data";
+import displayNames from "../../lib/publications/displayNames";
+import useTypedSubscribe from "./useTypedSubscribe";
 
 export default function useSubscribeDisplayNames(huntId: string) {
-  return useSubscribe("displayNames", huntId);
+  return useTypedSubscribe(displayNames, { huntId });
 }

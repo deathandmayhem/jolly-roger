@@ -1,10 +1,9 @@
-import { check, Match } from "meteor/check";
+import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import Flags from "../Flags";
 import Logger from "../Logger";
 import type { GdriveMimeTypesType } from "../lib/GdriveMimeTypes";
-import GdriveMimeTypes from "../lib/GdriveMimeTypes";
 import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import Puzzles from "../lib/models/Puzzles";
@@ -87,19 +86,9 @@ export default async function addPuzzle({
   const userId = Meteor.userId();
 
   check(userId, String);
-  check(huntId, String);
-  check(url, Match.Optional(String));
   if (url !== undefined && !Url.test(url)) {
     throw new Meteor.Error(400, "Invalid puzzle URL");
   }
-  check(tags, [String]);
-  check(expectedAnswerCount, Number);
-  check(
-    docType,
-    Match.OneOf(...(Object.keys(GdriveMimeTypes) as GdriveMimeTypesType[])),
-  );
-  check(allowDuplicateUrls, Match.Optional(Boolean));
-  check(completedWithNoAnswer, Match.Optional(Boolean));
 
   const hunt = await Hunts.findOneAsync(huntId);
   if (!hunt) {
