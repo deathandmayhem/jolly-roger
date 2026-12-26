@@ -122,7 +122,7 @@ const ChatPeople = ({
 }) => {
   const chatterRef = useRef<HTMLDivElement>(null);
 
-  const { audioControls, audioState } = callState;
+  const { audioControls } = callState;
 
   const [callersExpanded, setCallersExpanded] = useState(true);
   const [viewersExpanded, setViewersExpanded] = useState(true);
@@ -305,8 +305,8 @@ const ChatPeople = ({
           <CallSection
             muted={muted || deafened}
             deafened={deafened}
-            audioContext={audioState!.audioContext!}
-            localStream={audioState!.mediaSource!}
+            audioContext={callState.audioState.audioContext}
+            localStream={callState.audioState.mediaSource}
             callersExpanded={callersExpanded}
             onToggleCallersExpanded={toggleCallersExpanded}
             callState={callState}
