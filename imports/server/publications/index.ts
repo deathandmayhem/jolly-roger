@@ -6,6 +6,7 @@ import "./blobMappingsAll";
 import "./bookmarkNotificationsForSelf";
 import "./chatMessagesForFirehose";
 import "./chatMessagesForPuzzle";
+import "./chatNotificationsForSelf";
 import "./discordChannelsForConfiguredGuild";
 import "./discordGuildsAll";
 import "./discordRolesForConfiguredGuild";

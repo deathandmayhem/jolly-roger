@@ -39,6 +39,7 @@ import {
   userHasPermissionForAction,
 } from "../../lib/permission_stubs";
 import bookmarkNotificationsForSelf from "../../lib/publications/bookmarkNotificationsForSelf";
+import chatNotificationsForSelf from "../../lib/publications/chatNotificationsForSelf";
 import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncementsForSelf";
 import pendingGuessesForSelf from "../../lib/publications/pendingGuessesForSelf";
 import configureEnsureGoogleScript from "../../methods/configureEnsureGoogleScript";
@@ -956,8 +957,8 @@ const NotificationCenter = () => {
   );
 
   const disableDingwords = useTracker(() => Flags.active("disable.dingwords"));
-  const chatNotificationsLoading = useSubscribe(
-    disableDingwords ? undefined : "chatNotifications",
+  const chatNotificationsLoading = useTypedSubscribe(
+    disableDingwords ? undefined : chatNotificationsForSelf,
   );
 
   const loading =

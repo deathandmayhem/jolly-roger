@@ -36,7 +36,6 @@ import "../imports/server/jobs/index";
 // Other stuff in the server folder
 import "../imports/server/accounts";
 import "../imports/server/api-init";
-import "../imports/server/chat-notifications";
 import "../imports/server/discord";
 import "../imports/server/gdriveActivityFetcher";
 import "../imports/server/assets";
