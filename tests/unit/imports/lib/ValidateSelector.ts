@@ -1,11 +1,13 @@
 import type { Mongo } from "meteor/mongo";
 import { Random } from "meteor/random";
+import type { DocumentType } from "../../../../imports/lib/models/Documents";
 import Documents from "../../../../imports/lib/models/Documents";
 import type { PeerType } from "../../../../imports/lib/models/mediasoup/Peers";
 import Peers from "../../../../imports/lib/models/mediasoup/Peers";
 import Settings from "../../../../imports/lib/models/Settings";
 import type { User } from "../../../../imports/lib/models/User";
 import type Model from "../../../../imports/lib/typedModel/Model";
+import type { StrictSelector } from "../../../../imports/lib/typedModel/ValidateSelector";
 import typecheckOnly from "../../../lib/typecheckOnly";
 
 // MeteorUsers isn't a Model, but its schema has a good variety of fields
@@ -101,6 +103,32 @@ describe("ValidateSelector", function () {
     typecheckOnly(() => {
       const selector: Mongo.Selector<PeerType> = { puzzle: "puzzle" };
       void Peers.find(selector);
+    });
+  });
+
+  it("can check a selector with a declared type", function () {
+    typecheckOnly(() => {
+      const valid: StrictSelector<DocumentType> = {
+        hunt: "hunt",
+        "value.id": { $in: ["id"] },
+        $or: [{ provider: "google" }, { "value.type": "document" }],
+      };
+      void Documents.find(valid);
+      void Documents.find({ ...valid, puzzle: "puzzle" });
+      // @ts-expect-error unknown field alongside a valid selector
+      void Documents.find({ ...valid, call: "call" });
+
+      // @ts-expect-error unknown subfield
+      const badPath: StrictSelector<DocumentType> = { "value.idd": "id" };
+      typecheckOnly(badPath);
+      const badOperand: StrictSelector<DocumentType> = {
+        // @ts-expect-error unknown field inside a logical operator
+        $or: [{ call: "call" }],
+      };
+      typecheckOnly(badOperand);
+      // @ts-expect-error wrong type at a dotted path
+      const wrongType: StrictSelector<DocumentType> = { "value.id": 1 };
+      typecheckOnly(wrongType);
     });
   });
 });

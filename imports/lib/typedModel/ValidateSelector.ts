@@ -87,4 +87,33 @@ type ValidateSelector<T, S> = S extends string
       }
     : never;
 
+// Every path that FieldAtPath accepts
+type PathOf<T> = 0 extends 1 & T
+  ? string
+  : T extends readonly (infer Element)[]
+    ? PathOf<Element> | `${number}` | `${number}.${PathOf<Element>}`
+    : T extends Date
+      ? never
+      : T extends object
+        ? {
+            [K in keyof T & string]-?: K | `${K}.${PathOf<NonNullable<T[K]>>}`;
+          }[keyof T & string]
+        : never;
+
+// A version of Mongo.Selector that only allows fields in the schema, for code
+// that declares a selector's type rather than letting it be inferred. There's no
+// inferred type to validate there, so this lists every path that's allowed, and
+// leaves out the index signature that makes Mongo.Selector accept the rest.
+//
+// This relies on TypeScript's check for excess properties, which only applies to
+// an object literal where its type is declared. If a callback (e.g. to map)
+// returns part of the selector, declare the callback's return type too.
+export type StrictSelector<T> = {
+  [Path in PathOf<T>]?: NpmModuleMongodb.Condition<FieldAtPath<T, Path>>;
+} & {
+  $and?: StrictSelector<T>[];
+  $or?: StrictSelector<T>[];
+  $nor?: StrictSelector<T>[];
+};
+
 export default ValidateSelector;
