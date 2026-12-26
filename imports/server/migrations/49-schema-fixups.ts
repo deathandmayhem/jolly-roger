@@ -1,4 +1,6 @@
+import type { Mongo } from "meteor/mongo";
 import MeteorUsers from "../../lib/models/MeteorUsers";
+import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
 import Migrations from "./Migrations";
 
@@ -7,8 +9,10 @@ Migrations.add({
   name: "Fix up database errors discovered by schema validation",
   async up() {
     // In 20-puzzle-multiple-answers.ts, we added the answers field but never
-    // unset the old "answer" field
-    for await (const puzzle of Puzzles.find({ answer: { $exists: true } })) {
+    // unset the old "answer" field. (It's no longer in the schema, so opt out
+    // of having the selector checked)
+    const selector: Mongo.Selector<PuzzleType> = { answer: { $exists: true } };
+    for await (const puzzle of Puzzles.find(selector)) {
       await Puzzles.updateAsync(puzzle._id, { $unset: { answer: 1 } });
     }
 

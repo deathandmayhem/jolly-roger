@@ -23,6 +23,7 @@ import {
   normalizeIndexOptions,
   normalizeIndexSpecification,
 } from "./indexes";
+import type ValidateSelector from "./ValidateSelector";
 import validateSchema from "./validateSchema";
 
 export type SchemaWithId<
@@ -290,8 +291,10 @@ class Model<
     return finalMod;
   }
 
-  async updateAsync(
-    selector: Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  async updateAsync<
+    const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  >(
+    selector: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
     mod: Mongo.Modifier<output<SchemaWithId<Schema, IdSchema>>>,
     options: {
       multi?: boolean | undefined;
@@ -311,8 +314,10 @@ class Model<
     }
   }
 
-  async upsertAsync(
-    selector: Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  async upsertAsync<
+    const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  >(
+    selector: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
     mod: Mongo.Modifier<output<SchemaWithId<Schema, IdSchema>>>,
     options: {
       multi?: boolean | undefined;
@@ -331,8 +336,10 @@ class Model<
     }
   }
 
-  async removeAsync(
-    selector: Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  async removeAsync<
+    const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>,
+  >(
+    selector: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
   ): Promise<number> {
     const result = await this.collection.removeAsync(selector);
     return result;
@@ -351,7 +358,7 @@ class Model<
   }
 
   find<const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>>(
-    selector?: S,
+    selector?: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<
     SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
@@ -366,7 +373,7 @@ class Model<
 
   /** @deprecated Use findOneAsync on the server */
   findOne<const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>>(
-    selector?: S,
+    selector?: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ):
     | SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S>
@@ -383,7 +390,7 @@ class Model<
   findOneAsync<
     const S extends Selector<output<SchemaWithId<Schema, IdSchema>>>,
   >(
-    selector?: S,
+    selector?: S & ValidateSelector<output<SchemaWithId<Schema, IdSchema>>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<
     SelectorToResultType<output<SchemaWithId<Schema, IdSchema>>, S> | undefined

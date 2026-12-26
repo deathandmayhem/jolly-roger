@@ -15,6 +15,7 @@ import "./unit/imports/lib/permissions";
 import "./unit/imports/lib/puzzle-sort-and-group";
 import "./unit/imports/lib/relativeTimeFormat";
 import "./unit/imports/lib/TypedPublication";
+import "./unit/imports/lib/ValidateSelector";
 import "./unit/imports/lib/ValidateShape";
 import "./unit/imports/methods/TypedMethod";
 

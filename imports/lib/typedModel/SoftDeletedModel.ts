@@ -4,6 +4,7 @@ import type { $ZodObjectConfig, $ZodShape, output, util } from "zod/v4/core";
 import { deleted } from "./customTypes";
 import type { Selector, SelectorToResultType } from "./Model";
 import Model, { type SchemaWithId } from "./Model";
+import type ValidateSelector from "./ValidateSelector";
 
 const injectQuery = <S extends Mongo.Selector<any>>(
   selector: S | string | undefined,
@@ -70,16 +71,28 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     );
   }
 
-  destroyAsync(selector: Selector<SDModelType<Schema>>): Promise<number> {
-    return this.updateAsync(selector, { $set: { deleted: true } } as any, {
-      multi: true,
-    });
+  destroyAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector: S & ValidateSelector<SDModelType<Schema>, S>,
+  ): Promise<number> {
+    return this.updateAsync(
+      selector as any,
+      { $set: { deleted: true } } as any,
+      {
+        multi: true,
+      },
+    );
   }
 
-  undestroyAsync(selector: Selector<SDModelType<Schema>>): Promise<number> {
-    return this.updateAsync(selector, { $set: { deleted: false } } as any, {
-      multi: true,
-    });
+  undestroyAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector: S & ValidateSelector<SDModelType<Schema>, S>,
+  ): Promise<number> {
+    return this.updateAsync(
+      selector as any,
+      { $set: { deleted: false } } as any,
+      {
+        multi: true,
+      },
+    );
   }
 
   protected override scopeSelector(
@@ -94,16 +107,16 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     return injectOptions(options);
   }
 
-  findAllowingDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findAllowingDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
     return this.collection.find(selector ?? {}, injectOptions(options)) as any;
   }
 
   /** @deprecated Use findOneAllowingDeletedAsync on the server */
-  findOneAllowingDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneAllowingDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
@@ -113,8 +126,8 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     ) as any;
   }
 
-  findOneAllowingDeletedAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneAllowingDeletedAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
     return this.collection.findOneAsync(
@@ -123,8 +136,8 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     ) as any;
   }
 
-  findDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
     return this.collection.find(
@@ -134,8 +147,8 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
   }
 
   /** @deprecated Use findOneDeletedAsync on the server */
-  findOneDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
@@ -145,8 +158,8 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     ) as any;
   }
 
-  findOneDeletedAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneDeletedAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
     return this.collection.findOneAsync(
