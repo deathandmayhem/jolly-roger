@@ -47,7 +47,7 @@ import "../imports/server/setup";
 import "../imports/server/subscribers";
 import "../imports/server/users";
 import "../imports/server/mediasoup";
-import "../imports/server/mediasoup-api";
+import "../imports/server/mediasoupCleanup";
 import "../imports/server/i18n";
 
 // Imports are necessary to make sure the modules are in the bundle
