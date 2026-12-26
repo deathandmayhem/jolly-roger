@@ -32,11 +32,11 @@ files:
   - imports/server/methods/listDocumentSheets.ts
   - imports/server/methods/unlinkUserGoogleAccount.ts
   - imports/server/models/DriveActivityLatests.ts
+  - imports/server/publications/googleScriptInfo.ts
   - imports/server/retrieveOAuthCredential.ts
-  - imports/server/setup.ts
   - private/google-script/cookie-test.html
   - private/google-script/main.js
-updated: 2026-12-26T11:37:57-08:00
+updated: 2026-12-26T11:37:58-08:00
 ---
 
 # Google Drive Integration
@@ -255,11 +255,11 @@ using `configureGoogleScriptUrl`.
 
 Because client code should only show the image upload flow if all of this
 configuration is in place, the `googleScriptInfo` publication in
-`imports/server/setup.ts` announces whether or not the script is fully
-configured. (For admins, it also includes info about whether or not the script
-is currently up to date, driving a reminder to update). Assuming it is
-configured, the `InsertImage` React component drives inserting images on the
-client side using the `listDocumentSheets` and `insertDocumentImage` Meteor
+`imports/server/publications/googleScriptInfo.ts` announces whether or not the
+script is fully configured. (For admins, it also includes info about whether or
+not the script is currently up to date, driving a reminder to update). Assuming
+it is configured, the `InsertImage` React component drives inserting images on
+the client side using the `listDocumentSheets` and `insertDocumentImage` Meteor
 methods to front the API methods of our Google Apps Script project. Both methods
 are restricted to members of the hunt the document belongs to.
 

@@ -1,0 +1,114 @@
+import type { Meteor } from "meteor/meteor";
+import Logger from "../../Logger";
+import isAdmin from "../../lib/isAdmin";
+import MeteorUsers from "../../lib/models/MeteorUsers";
+import type { SettingType } from "../../lib/models/Settings";
+import Settings from "../../lib/models/Settings";
+import googleScriptInfo from "../../lib/publications/googleScriptInfo";
+import googleScriptContent from "../googleScriptContent";
+import definePublication from "./definePublication";
+
+/**
+ * Build the candidate URLs to try for browser-side third-party cookie
+ * detection.
+ *
+ * We extract the deployment ID from the configured URL and build two additional
+ * derived URLs for clients to try. The basic URL should match the configured
+ * URL (but we rebuild it just in case). The URL with "/a/~/" is a workaround
+ * for users who are logged in to a multi-login session (taken from
+ * https://groups.google.com/g/google-apps-script-community/c/1xrlqlkGEQ0). But
+ * we need both because the /a/~/ URL doesn't work with Google Workspace domain
+ * accounts (it redirects to /a/<domain>/a/~/ which 404s).
+ */
+function googleScriptCookieCheckUrls(
+  endpointUrl: string | undefined,
+): string[] | undefined {
+  if (!endpointUrl) return undefined;
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(endpointUrl);
+  } catch {
+    // Unparseable URL: hand it back as-is and let the client try to load it.
+    return [endpointUrl];
+  }
+  // Always try the configured URL itself, then additionally construct our two
+  // redirect-workaround variants.
+  const candidates = [parsedUrl.toString()];
+  const match = /\/s\/([^/]+)\/exec(?:\/|$)/.exec(parsedUrl.pathname);
+  if (parsedUrl.hostname === "script.google.com" && match) {
+    const deploymentId = match[1];
+    candidates.push(
+      `${parsedUrl.origin}/macros/s/${deploymentId}/exec`,
+      `${parsedUrl.origin}/a/~/macros/s/${deploymentId}/exec`,
+    );
+  }
+  return [...new Set(candidates)];
+}
+
+definePublication(googleScriptInfo, {
+  async run() {
+    if (!this.userId) {
+      return [];
+    }
+
+    const admin = isAdmin(await MeteorUsers.findOneAsync(this.userId));
+
+    const cursor = Settings.find({ name: "google.script" });
+    let tracked = false;
+    const formatDoc = async (doc: SettingType & { name: "google.script" }) => {
+      const configured = !!doc.value.scriptId && !!doc.value.endpointUrl;
+      const cookieCheckUrls = googleScriptCookieCheckUrls(
+        doc.value.endpointUrl,
+      );
+      if (admin) {
+        const { contentHash } = await googleScriptContent(
+          doc.value.sharedSecret,
+        );
+        return {
+          configured,
+          outOfDate: doc.value.contentHash !== contentHash,
+          cookieCheckUrls,
+        };
+      }
+      return { configured, cookieCheckUrls };
+    };
+    const handle: Meteor.LiveQueryHandle = await cursor.observeAsync({
+      added: (doc) => {
+        (async () => {
+          tracked = true;
+          this.added(
+            "googleScriptInfo",
+            "googleScriptInfo",
+            await formatDoc(doc),
+          );
+        })().catch((error) => {
+          Logger.error("googleScriptInfo added() failed", { error });
+          this.error(error);
+        });
+      },
+      changed: (newDoc) => {
+        (async () => {
+          this.changed(
+            "googleScriptInfo",
+            "googleScriptInfo",
+            await formatDoc(newDoc),
+          );
+        })().catch((error) => {
+          Logger.error("googleScriptInfo changed() failed", { error });
+          this.error(error);
+        });
+      },
+      removed: () => {
+        if (tracked) {
+          this.removed("googleScriptInfo", "googleScriptInfo");
+        }
+      },
+    });
+    this.onStop(() => {
+      handle.stop();
+    });
+
+    this.ready();
+    return undefined;
+  },
+});

@@ -8,7 +8,8 @@ const GoogleScriptInfo = new Mongo.Collection<{
   outOfDate?: boolean;
 
   // Candidate URLs for the third-party cookie check; the client races them and
-  // accepts whichever resolves. See googleScriptCookieCheckUrls in setup.ts.
+  // accepts whichever resolves. See googleScriptCookieCheckUrls in
+  // imports/server/publications/googleScriptInfo.ts.
   cookieCheckUrls?: string[];
 }>("googleScriptInfo");
 
