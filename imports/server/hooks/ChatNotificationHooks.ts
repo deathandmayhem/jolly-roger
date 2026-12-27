@@ -1,4 +1,5 @@
 import Flags from "../../Flags";
+import Logger from "../../Logger";
 import {
   matchingDingwords,
   normalizedForDingwordSearch,
@@ -23,7 +24,14 @@ const ChatNotificationHooks: Hookset = {
     // but @-mentions cannot (they're cheap, doing big-O(message components) work).
 
     const chatMessage = await ChatMessages.findOneAsync(chatMessageId);
-    if (!chatMessage?.content) {
+    if (!chatMessage) {
+      Logger.warn("Chat message not found, skipping chat notifications", {
+        hook: "onChatMessageCreated",
+        chatMessage: chatMessageId,
+      });
+      return;
+    }
+    if (!chatMessage.content) {
       return;
     }
     const { sender, content } = chatMessage;

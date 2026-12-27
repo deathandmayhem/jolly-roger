@@ -1,3 +1,4 @@
+import Logger from "../../Logger";
 import Puzzles from "../../lib/models/Puzzles";
 import Tags from "../../lib/models/Tags";
 import { computeSolvedness } from "../../lib/solvedness";
@@ -8,7 +9,13 @@ const TagCleanupHooks: Hookset = {
 
   async onPuzzleSolved(puzzleId: string) {
     const puzzle = await Puzzles.findOneAsync(puzzleId);
-    if (!puzzle) return;
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping tag cleanup", {
+        hook: "onPuzzleSolved",
+        puzzle: puzzleId,
+      });
+      return;
+    }
 
     // If a puzzle is now fully solved, remove any `needs:*` tags from it.
     const solvedness = computeSolvedness(puzzle);
