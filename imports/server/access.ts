@@ -7,6 +7,7 @@ import {
   checkAdmin,
   checkUserHasPermissionForAction,
   userIsInHunt,
+  userMayUpdateHunt,
 } from "../lib/permission_stubs";
 import type { ConfigurableAction } from "../lib/permissions";
 
@@ -101,4 +102,22 @@ export function huntAction(action: ConfigurableAction) {
     checkUserHasPermissionForAction(user, hunt, action);
     return { user, hunt };
   };
+}
+
+export async function huntOwner(
+  maybeUser: Meteor.User | undefined,
+  { huntId }: { huntId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const hunt = await Hunts.findOneAsync(huntId);
+  if (!hunt) {
+    throw new Meteor.Error(404, "Unknown hunt");
+  }
+  if (!userMayUpdateHunt(user, hunt)) {
+    throw new Meteor.Error(
+      401,
+      `User ${user._id} may not modify hunt ${huntId}`,
+    );
+  }
+  return { user, hunt };
 }

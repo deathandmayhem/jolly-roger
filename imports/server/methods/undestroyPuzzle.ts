@@ -1,29 +1,23 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Flags from "../../Flags";
 import Documents from "../../lib/models/Documents";
-import Hunts from "../../lib/models/Hunts";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import undestroyPuzzle from "../../methods/undestroyPuzzle";
+import { huntAction, loggedIn } from "../access";
 import { makeReadWrite } from "../gdrive";
 import defineMethod from "./defineMethod";
 
 defineMethod(undestroyPuzzle, {
-  async run({ puzzleId }) {
-    check(this.userId, String);
-
+  async access(maybeUser, { puzzleId }) {
+    const { user } = loggedIn(maybeUser);
     const puzzle = await Puzzles.findOneDeletedAsync(puzzleId);
     if (!puzzle) {
       throw new Meteor.Error(404, "Unknown puzzle id");
     }
-    checkUserHasPermissionForAction(
-      await MeteorUsers.findOneAsync(this.userId),
-      await Hunts.findOneAsync(puzzle.hunt),
-      "deletePuzzles",
-    );
-
+    await huntAction("deletePuzzles")(user, { huntId: puzzle.hunt });
+    return { user, puzzle };
+  },
+  async run({ puzzleId }) {
     await Puzzles.updateAsync(puzzleId, {
       $set: {
         deleted: false,

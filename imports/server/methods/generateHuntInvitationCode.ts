@@ -1,27 +1,14 @@
-import { check } from "meteor/check";
-import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
-import Hunts from "../../lib/models/Hunts";
 import InvitationCodes from "../../lib/models/InvitationCodes";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import generateHuntInvitationCode from "../../methods/generateHuntInvitationCode";
+import { huntAction } from "../access";
 import withLock from "../withLock";
 import defineMethod from "./defineMethod";
 
 // Generate (or regenerate) an invitation code for the given hunt.
 defineMethod(generateHuntInvitationCode, {
+  access: huntAction("manageInvitationLink"),
   async run({ huntId }) {
-    check(this.userId, String);
-
-    const hunt = await Hunts.findOneAsync(huntId);
-    if (!hunt) {
-      throw new Meteor.Error(404, "Unknown hunt");
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-
-    checkUserHasPermissionForAction(user, hunt, "manageInvitationLink");
     const newInvitationCode = Random.id();
 
     await withLock(`invitation_code:${huntId}`, async () => {
