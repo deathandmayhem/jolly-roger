@@ -5,16 +5,18 @@ import Peers from "../../lib/models/mediasoup/Peers";
 import Rooms from "../../lib/models/mediasoup/Rooms";
 import Routers from "../../lib/models/mediasoup/Routers";
 import mediasoupJoin from "../../lib/publications/mediasoupJoin";
-import { huntMember } from "../access";
+import { puzzleMember } from "../access";
 import recordCallPresence from "../recordCallPresence";
 import serverId from "../serverId";
 import withLock from "../withLock";
 import definePublication from "./definePublication";
 
 definePublication(mediasoupJoin, {
-  access: huntMember,
+  access: (user, { callId }) => puzzleMember(user, { puzzleId: callId }),
   hasSideEffects: true,
-  async run({ huntId: hunt, callId: call, tabId: tab }, { user }) {
+  async run({ callId: call, tabId: tab }, { user, puzzle }) {
+    const { hunt } = puzzle;
+
     if (await Flags.activeAsync("disable.webrtc")) {
       throw new Meteor.Error(403, "WebRTC disabled");
     }

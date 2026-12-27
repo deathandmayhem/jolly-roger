@@ -2,6 +2,7 @@ import { promisify } from "node:util";
 import { DDP } from "meteor/ddp";
 import { Meteor } from "meteor/meteor";
 import { Mongo } from "meteor/mongo";
+import { Random } from "meteor/random";
 import { assert } from "chai";
 import z from "zod";
 import type { SubscriberType } from "../../imports/client/subscribers";
@@ -9,6 +10,7 @@ import Documents from "../../imports/lib/models/Documents";
 import Hunts from "../../imports/lib/models/Hunts";
 import MeteorUsers from "../../imports/lib/models/MeteorUsers";
 import Puzzles from "../../imports/lib/models/Puzzles";
+import mediasoupJoin from "../../imports/lib/publications/mediasoupJoin";
 import subscribersFetch from "../../imports/lib/publications/subscribersFetch";
 import subscribersInc from "../../imports/lib/publications/subscribersInc";
 import insertDocumentImage from "../../imports/methods/insertDocumentImage";
@@ -149,6 +151,20 @@ if (Meteor.isClient) {
       } finally {
         memberConnection.disconnect();
       }
+    });
+
+    it("only lets hunt members join calls", async function () {
+      const args = { callId: puzzleId, tabId: Random.id() };
+
+      await login("outsider@example.com");
+      await assert.isRejected(
+        typedSubscribe.async(mediasoupJoin, args),
+        /not a member of hunt/,
+      );
+
+      await login("member@example.com");
+      const handle = await typedSubscribe.async(mediasoupJoin, args);
+      handle.stop();
     });
 
     it("only lets hunt members list document sheets", async function () {

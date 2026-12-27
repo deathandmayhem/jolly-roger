@@ -600,9 +600,8 @@ const useCallState = ({
   const joinSubRef = useRef<Meteor.SubscriptionHandle | undefined>(undefined);
   useEffect(() => {
     if (state.callState === CallJoinState.IN_CALL && !joinSubRef.current) {
-      // Subscribe to mediasoupJoin for huntId, puzzleId, tabId
+      // Subscribe to mediasoupJoin for puzzleId, tabId
       joinSubRef.current = typedSubscribe(mediasoupJoin, {
-        huntId,
         callId: puzzleId,
         tabId,
       });
@@ -614,7 +613,7 @@ const useCallState = ({
         joinSubRef.current = undefined;
       }
     };
-  }, [state.callState, huntId, puzzleId, tabId]);
+  }, [state.callState, puzzleId, tabId]);
 
   const userId = useMeteorUserId();
   const peers = useObservedFind(
