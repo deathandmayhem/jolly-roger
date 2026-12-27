@@ -28,6 +28,10 @@ export async function findRequestUser(
   return user;
 }
 
+export function anyone(user: Meteor.User | undefined) {
+  return { user };
+}
+
 export function loggedIn(user: Meteor.User | undefined) {
   if (!user) {
     throw new Meteor.Error(401, "Not logged in");

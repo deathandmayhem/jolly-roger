@@ -5,6 +5,7 @@ import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
 import pendingGuessesForSelf from "../../lib/publications/pendingGuessesForSelf";
+import { loggedIn } from "../access";
 import type { SubSubscription } from "../PublicationMerger";
 import PublicationMerger from "../PublicationMerger";
 import type { PublishSpec } from "../publishJoinedQuery";
@@ -18,11 +19,8 @@ const LINGER_TIME = 5000;
 // following it. The client decides which of these to show.
 
 definePublication(pendingGuessesForSelf, {
-  async run() {
-    if (!this.userId) {
-      return [];
-    }
-
+  access: loggedIn,
+  async run({ user }) {
     const huntGuessWatchers: Map<string, SubSubscription> = new Map();
 
     const merger = new PublicationMerger(this);
@@ -79,7 +77,7 @@ definePublication(pendingGuessesForSelf, {
       }
     };
 
-    const userWatch = await MeteorUsers.find(this.userId, {
+    const userWatch = await MeteorUsers.find(user._id, {
       projection: { hunts: 1 },
     }).observeChangesAsync({
       added: (_id, fields) => {

@@ -1,10 +1,10 @@
 import type { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import isAdmin from "../../lib/isAdmin";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import type { SettingType } from "../../lib/models/Settings";
 import Settings from "../../lib/models/Settings";
 import googleScriptInfo from "../../lib/publications/googleScriptInfo";
+import { loggedIn } from "../access";
 import googleScriptContent from "../googleScriptContent";
 import definePublication from "./definePublication";
 
@@ -46,12 +46,9 @@ function googleScriptCookieCheckUrls(
 }
 
 definePublication(googleScriptInfo, {
-  async run() {
-    if (!this.userId) {
-      return [];
-    }
-
-    const admin = isAdmin(await MeteorUsers.findOneAsync(this.userId));
+  access: loggedIn,
+  async run({ user }) {
+    const admin = isAdmin(user);
 
     const cursor = Settings.find({ name: "google.script" });
     let tracked = false;

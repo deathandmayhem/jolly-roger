@@ -1,9 +1,11 @@
 import type { Meteor } from "meteor/meteor";
 import Settings from "../../lib/models/Settings";
 import enabledChatImage from "../../lib/publications/enabledChatImage";
+import { anyone } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(enabledChatImage, {
+  access: anyone,
   async run() {
     const cursor = Settings.find({ name: "s3.image_bucket" });
     let tracked = false;
