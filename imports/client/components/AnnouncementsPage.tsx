@@ -30,9 +30,7 @@ enum AnnouncementFormSubmitState {
 // Rather than have the input box be much wider than the rest of the page
 // content, set the input form width to match.
 const BoundedForm = styled(Form)`
-  width: ${window
-    .getComputedStyle(document.body)
-    .getPropertyValue("--bs-toast-max-width")};
+  width: var(--bs-toast-max-width);
 `;
 
 const AnnouncementFormInput = ({
