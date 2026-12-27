@@ -10,10 +10,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import ButtonGroup from "react-bootstrap/ButtonGroup";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -29,6 +25,10 @@ import createFixtureHunt from "../../methods/createFixtureHunt";
 import destroyHunt from "../../methods/destroyHunt";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import ButtonGroup from "../rigging/ButtonGroup";
+import Modal from "../rigging/Modal";
 import HuntPurgeModal from "./HuntPurgeModal";
 import type { ModalFormHandle } from "./ModalForm";
 import ModalForm from "./ModalForm";

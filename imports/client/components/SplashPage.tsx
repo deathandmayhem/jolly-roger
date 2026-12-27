@@ -1,11 +1,11 @@
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
-import Col from "react-bootstrap/Col";
-import Container from "react-bootstrap/Container";
-import BSImage from "react-bootstrap/Image";
-import Row from "react-bootstrap/Row";
 import styled from "styled-components";
 import lookupUrl from "../lookupUrl";
+import Col from "../rigging/Col";
+import Container from "../rigging/Container";
+import BSImage from "../rigging/Image";
+import Row from "../rigging/Row";
 
 const Jumbotron = styled.div`
   padding-top: 2rem;

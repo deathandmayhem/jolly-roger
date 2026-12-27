@@ -1,15 +1,15 @@
 import type React from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import FormCheck from "react-bootstrap/FormCheck";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import getAudioStream from "../getAudioStream";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import FormCheck from "../rigging/FormCheck";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
 import Spectrum from "./Spectrum";
 
 enum AudioConfigStatus {

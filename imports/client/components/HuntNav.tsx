@@ -6,11 +6,11 @@ import { faReceipt } from "@fortawesome/free-solid-svg-icons/faReceipt";
 import { faTags } from "@fortawesome/free-solid-svg-icons/faTags";
 import { faUsers } from "@fortawesome/free-solid-svg-icons/faUsers";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Nav from "react-bootstrap/Nav";
 import { useTranslation } from "react-i18next";
 import { NavLink, useParams } from "react-router";
 import styled, { css } from "styled-components";
 import Hunts from "../../lib/models/Hunts";
+import Nav from "../rigging/Nav";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const JRLinkList = styled(Nav)`

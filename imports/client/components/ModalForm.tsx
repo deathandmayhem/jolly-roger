@@ -6,12 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
-import Button from "react-bootstrap/Button";
-import type { ModalProps } from "react-bootstrap/Modal";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
+import Button from "../rigging/Button";
+import type { ModalProps } from "../rigging/Modal";
+import Modal from "../rigging/Modal";
 
 const StyledModalTitle = styled(Modal.Title)`
   overflow: hidden;

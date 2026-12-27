@@ -12,16 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormSelect from "react-bootstrap/FormSelect";
-import Modal from "react-bootstrap/Modal";
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import googleScriptInfo from "../../lib/publications/googleScriptInfo";
@@ -32,6 +22,16 @@ import type { Sheet } from "../../methods/listDocumentSheets";
 import listDocumentSheets from "../../methods/listDocumentSheets";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Form from "../rigging/Form";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormSelect from "../rigging/FormSelect";
+import Modal from "../rigging/Modal";
+import Tab from "../rigging/Tab";
+import Tabs from "../rigging/Tabs";
 
 type ImageInsertModalHandle = {
   show: () => void;

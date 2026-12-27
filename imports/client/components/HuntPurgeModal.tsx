@@ -1,11 +1,11 @@
 import { useCallback, useId, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
 import { Trans, useTranslation } from "react-i18next";
 import type { HuntType } from "../../lib/models/Hunts";
 import purgeHunt from "../../methods/purgeHunt";
+import Alert from "../rigging/Alert";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
 import ModalForm, { type ModalFormHandle } from "./ModalForm";
 
 const HuntPurgeModal = ({

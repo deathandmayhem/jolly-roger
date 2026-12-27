@@ -45,18 +45,14 @@
       {
         "paths": [
           {
-            "name": "react-bootstrap",
-            "message": "Import from 'react-bootstrap/Component' instead to reduce bundle size."
-          },
-          {
             "name": "@fortawesome/free-solid-svg-icons",
             "message": "Import from '@fortawesome/free-solid-svg-icons/IconName' instead to reduce bundle size."
           }
         ],
         "patterns": [
           {
-            "group": ["react-bootstrap/esm/*"],
-            "message": "Import from 'react-bootstrap/Component' instead of 'react-bootstrap/esm/Component'."
+            "group": ["react-bootstrap", "react-bootstrap/**"],
+            "message": "Import from 'imports/client/rigging/Component' instead."
           }
         ]
       }
@@ -316,6 +312,28 @@
     "oxc/uninvoked-array-callback": "error"
   },
   "overrides": [
+    {
+      "files": ["imports/client/rigging/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "paths": [
+              {
+                "name": "react-bootstrap",
+                "message": "Import from 'react-bootstrap/Component' instead to reduce bundle size."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["react-bootstrap/esm/*"],
+                "message": "Import from 'react-bootstrap/Component' instead of 'react-bootstrap/esm/Component'."
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["tests/**"],
       "rules": {

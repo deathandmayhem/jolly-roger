@@ -1,14 +1,5 @@
 import { Meteor } from "meteor/meteor";
 import React, { useCallback, useId, useMemo, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import FormCheck from "react-bootstrap/FormCheck";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import Row from "react-bootstrap/Row";
 import { useTranslation } from "react-i18next";
 import type { ActionMeta } from "react-select";
 import { useTheme } from "styled-components";
@@ -17,6 +8,15 @@ import type { PuzzleType } from "../../lib/models/Puzzles";
 import type { TagType } from "../../lib/models/Tags";
 import { Url } from "../../lib/typedModel/regexes";
 import { useAddPuzzleHuntRecentTags } from "../hooks/persisted-state";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Col from "../rigging/Col";
+import FormCheck from "../rigging/FormCheck";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import Row from "../rigging/Row";
 import LabelledRadioGroup from "./LabelledRadioGroup";
 
 // Casting away the React.lazy because otherwise we lose access to the generic parameter

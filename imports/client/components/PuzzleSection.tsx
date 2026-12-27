@@ -3,7 +3,6 @@ import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ComponentPropsWithRef, FC, MouseEvent } from "react";
-import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
@@ -11,6 +10,7 @@ import { indexedById } from "../../lib/listUtils";
 import type { TagType } from "../../lib/models/Tags";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
+import Button from "../rigging/Button";
 import PuzzleList from "./PuzzleList";
 import Tag from "./Tag";
 

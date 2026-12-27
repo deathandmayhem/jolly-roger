@@ -2,10 +2,6 @@ import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useState } from "react";
-import Badge from "react-bootstrap/Badge";
-import Button from "react-bootstrap/Button";
-import CloseButton from "react-bootstrap/CloseButton";
-import Toast from "react-bootstrap/Toast";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled from "styled-components";
@@ -16,6 +12,10 @@ import { computeSolvedness } from "../../lib/solvedness";
 import dismissChatNotifications from "../../methods/dismissChatNotifications";
 import type { DingwordGroup } from "../chatNotificationGroups";
 import flattenChatContent from "../flattenChatContent";
+import Badge from "../rigging/Badge";
+import Button from "../rigging/Button";
+import CloseButton from "../rigging/CloseButton";
+import Toast from "../rigging/Toast";
 import CalendarTime from "./CalendarTime";
 
 const StyledDigest = styled(Toast)`

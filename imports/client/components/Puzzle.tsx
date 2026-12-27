@@ -10,8 +10,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Button from "react-bootstrap/Button";
-import ButtonGroup from "react-bootstrap/ButtonGroup";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled, { css, useTheme } from "styled-components";
@@ -22,6 +20,8 @@ import type { Solvedness } from "../../lib/solvedness";
 import { computeSolvedness } from "../../lib/solvedness";
 import updatePuzzle from "../../methods/updatePuzzle";
 import { useOperatorActionsHiddenForHunt } from "../hooks/persisted-state";
+import Button from "../rigging/Button";
+import ButtonGroup from "../rigging/ButtonGroup";
 import BookmarkButton from "./BookmarkButton";
 import PuzzleActivity from "./PuzzleActivity";
 import PuzzleAnswer from "./PuzzleAnswer";

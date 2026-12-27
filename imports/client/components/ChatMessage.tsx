@@ -2,13 +2,13 @@ import { decodeHTML } from "entities";
 import type { MarkedToken, Token, Tokens } from "marked";
 import { marked } from "marked";
 import { useCallback, useEffect, useRef, useState } from "react";
-import BSImage from "react-bootstrap/Image";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { ChatMessageContentType } from "../../lib/models/ChatMessages";
 import nodeIsImage from "../../lib/nodeIsImage";
 import nodeIsMention from "../../lib/nodeIsMention";
 import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
+import BSImage from "../rigging/Image";
 import { MentionSpan } from "./FancyEditor";
 
 // This file implements standalone rendering for the MessageElement format

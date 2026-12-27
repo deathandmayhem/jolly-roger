@@ -1,8 +1,8 @@
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { GuessType } from "../../lib/models/Guesses";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import Tooltip from "../rigging/Tooltip";
 
 const GuessDetail = styled.div`
   display: flex;

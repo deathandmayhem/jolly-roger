@@ -8,19 +8,19 @@ import {
   useId,
   useRef,
 } from "react";
-import Button from "react-bootstrap/Button";
-import ButtonToolbar from "react-bootstrap/ButtonToolbar";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import InputGroup from "react-bootstrap/InputGroup";
-import ToggleButton from "react-bootstrap/ToggleButton";
-import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 import type { PuzzleListState } from "../hooks/persisted-state";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import Button from "../rigging/Button";
+import ButtonToolbar from "../rigging/ButtonToolbar";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import InputGroup from "../rigging/InputGroup";
+import ToggleButton from "../rigging/ToggleButton";
+import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const ViewControls = styled.div<{ $canUpdate?: boolean }>`

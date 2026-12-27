@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { ChatMessageContentType } from "../../lib/models/ChatMessages";
+import Button from "../rigging/Button";
+import Modal from "../rigging/Modal";
 import ChatMessage from "./ChatMessage";
 
 const MessagePreviewContainer = styled.div`

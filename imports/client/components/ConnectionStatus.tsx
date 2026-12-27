@@ -2,10 +2,10 @@ import type { DDP } from "meteor/ddp";
 import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { useEffect, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
 import styled from "styled-components";
 import Logger from "../../Logger";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
 
 const WaitingAlert = ({
   retryTime,

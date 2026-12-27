@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, FC } from "react";
-import Button from "react-bootstrap/Button";
 import styled, { css } from "styled-components";
+import Button from "../../rigging/Button";
 import { PuzzlePagePadding } from "./constants";
 
 export const ChatterSubsection = styled.div`

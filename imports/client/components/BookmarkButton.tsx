@@ -3,9 +3,9 @@ import { faStar as faStarSolid } from "@fortawesome/free-solid-svg-icons/faStar"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
 import { useCallback, useState } from "react";
-import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import bookmarkPuzzle from "../../methods/bookmarkPuzzle";
+import Button from "../rigging/Button";
 
 interface BookmarkButtonProps<As extends React.ElementType = React.ElementType>
   extends React.HTMLAttributes<HTMLElement> {

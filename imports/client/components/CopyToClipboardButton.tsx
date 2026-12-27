@@ -1,10 +1,10 @@
 import { useCallback, useId, useRef, useState } from "react";
-import Button, { type ButtonProps } from "react-bootstrap/Button";
+import { useTranslation } from "react-i18next";
+import Button, { type ButtonProps } from "../rigging/Button";
 import OverlayTrigger, {
   type OverlayTriggerProps,
-} from "react-bootstrap/OverlayTrigger";
-import Tooltip from "react-bootstrap/Tooltip";
-import { useTranslation } from "react-i18next";
+} from "../rigging/OverlayTrigger";
+import Tooltip from "../rigging/Tooltip";
 
 interface CopyToClipboardProps extends ButtonProps {
   tooltipPlacement?: OverlayTriggerProps["placement"];

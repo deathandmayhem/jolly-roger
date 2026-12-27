@@ -1,9 +1,6 @@
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useCallback, useId, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import ReactTextareaAutosize from "react-textarea-autosize";
@@ -17,6 +14,9 @@ import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Form from "../rigging/Form";
 import ActionButtonRow from "./ActionButtonRow";
 import AnnouncementToast from "./AnnouncementToast";
 

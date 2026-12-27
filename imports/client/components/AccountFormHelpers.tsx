@@ -10,12 +10,12 @@ import type {
   SubmitEvent,
 } from "react";
 import { useCallback, useId, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
 import { styled } from "styled-components";
 import Flags from "../../Flags";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Form from "../rigging/Form";
 
 export type GoogleSignInCredentials = {
   token: string;

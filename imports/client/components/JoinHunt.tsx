@@ -3,10 +3,6 @@ import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import Form from "react-bootstrap/Form";
-import Row from "react-bootstrap/Row";
 import { Link, useNavigate, useParams } from "react-router";
 import type { LoginOptions } from "../../lib/loginOptions";
 import Hunts from "../../lib/models/Hunts";
@@ -17,6 +13,10 @@ import userLoginOptions from "../../methods/userLoginOptions";
 import useAuthenticated from "../hooks/useAuthenticated";
 import useTeamName from "../hooks/useTeamName";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Button from "../rigging/Button";
+import Col from "../rigging/Col";
+import Form from "../rigging/Form";
+import Row from "../rigging/Row";
 import {
   AccountFormFrame,
   AccountFormSubmitState,

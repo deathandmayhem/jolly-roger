@@ -13,19 +13,6 @@ import {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Badge from "react-bootstrap/Badge";
-import Button from "react-bootstrap/Button";
-import Dropdown from "react-bootstrap/Dropdown";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormText from "react-bootstrap/FormText";
-import InputGroup from "react-bootstrap/InputGroup";
-import ListGroup from "react-bootstrap/ListGroup";
-import ListGroupItem from "react-bootstrap/ListGroupItem";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -45,6 +32,19 @@ import setHuntRole from "../../methods/setHuntRole";
 import syncHuntDiscordRole from "../../methods/syncHuntDiscordRole";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
+import Alert from "../rigging/Alert";
+import Badge from "../rigging/Badge";
+import Button from "../rigging/Button";
+import Dropdown from "../rigging/Dropdown";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormText from "../rigging/FormText";
+import InputGroup from "../rigging/InputGroup";
+import ListGroup from "../rigging/ListGroup";
+import ListGroupItem from "../rigging/ListGroupItem";
+import Modal from "../rigging/Modal";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 

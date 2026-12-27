@@ -14,12 +14,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
-import Overlay from "react-bootstrap/Overlay";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Tooltip from "react-bootstrap/Tooltip";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
@@ -29,6 +23,12 @@ import type { PeerType } from "../../lib/models/mediasoup/Peers";
 import mediasoupRemoteMutePeer from "../../methods/mediasoupRemoteMutePeer";
 import type { Action, CallState } from "../hooks/useCallState";
 import { useMeteorUser } from "../hooks/useMeteorUser";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Modal from "../rigging/Modal";
+import Overlay from "../rigging/Overlay";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import Tooltip from "../rigging/Tooltip";
 import Avatar from "./Avatar";
 import Loading from "./Loading";
 import Spectrum from "./Spectrum";

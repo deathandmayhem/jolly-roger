@@ -2,10 +2,10 @@ import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import type { SubmitEvent } from "react";
 import { useCallback, useState } from "react";
-import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { styled } from "styled-components";
+import Button from "../rigging/Button";
 import {
   AccountFormFrame,
   AccountFormSubmitState,

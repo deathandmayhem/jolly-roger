@@ -1,6 +1,6 @@
-import Toast from "react-bootstrap/Toast";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
+import Toast from "../rigging/Toast";
 import CalendarTime from "./CalendarTime";
 import Markdown from "./Markdown";
 
