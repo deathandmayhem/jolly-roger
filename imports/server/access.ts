@@ -1,0 +1,71 @@
+import { Meteor } from "meteor/meteor";
+import Hunts from "../lib/models/Hunts";
+import MeteorUsers from "../lib/models/MeteorUsers";
+import Puzzles from "../lib/models/Puzzles";
+import {
+  checkUserHasPermissionForAction,
+  userIsInHunt,
+} from "../lib/permission_stubs";
+import type { ConfigurableAction } from "../lib/permissions";
+
+// Decides whether a user may make a request. Throws a Meteor.Error to refuse,
+// and otherwise returns whatever it loaded along the way for `run` to use.
+export type Access<Args extends unknown[], Context> = (
+  user: Meteor.User | undefined,
+  ...args: Args
+) => Context | Promise<Context>;
+
+export async function findRequestUser(
+  userId: string | null | undefined,
+): Promise<Meteor.User | undefined> {
+  const user = userId ? await MeteorUsers.findOneAsync(userId) : undefined;
+  return user;
+}
+
+export function loggedIn(user: Meteor.User | undefined) {
+  if (!user) {
+    throw new Meteor.Error(401, "Not logged in");
+  }
+  return { user };
+}
+
+export function huntMember(
+  maybeUser: Meteor.User | undefined,
+  { huntId }: { huntId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  if (!userIsInHunt(user, huntId)) {
+    throw new Meteor.Error(403, `You are not a member of hunt ${huntId}`);
+  }
+  return { user };
+}
+
+export async function puzzleMember(
+  maybeUser: Meteor.User | undefined,
+  { puzzleId }: { puzzleId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const puzzle = await Puzzles.findOneAsync(puzzleId);
+  if (!puzzle) {
+    throw new Meteor.Error(404, `Puzzle ${puzzleId} not found`);
+  }
+  if (!userIsInHunt(user, puzzle.hunt)) {
+    throw new Meteor.Error(403, `You are not a member of hunt ${puzzle.hunt}`);
+  }
+  return { user, puzzle };
+}
+
+export function huntAction(action: ConfigurableAction) {
+  return async (
+    maybeUser: Meteor.User | undefined,
+    { huntId }: { huntId: string },
+  ) => {
+    const { user } = loggedIn(maybeUser);
+    const hunt = await Hunts.findOneAsync(huntId);
+    if (!hunt) {
+      throw new Meteor.Error(404, "Unknown hunt");
+    }
+    checkUserHasPermissionForAction(user, hunt, action);
+    return { user, hunt };
+  };
+}
