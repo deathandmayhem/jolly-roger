@@ -2441,7 +2441,12 @@ const PuzzlePage = React.memo(() => {
     state: callState,
     dispatch,
     joinCall,
-  } = useCallState({ huntId, puzzleId, tabId });
+  } = useCallState({
+    huntId,
+    puzzleId,
+    tabId,
+    disabled: activePuzzle?.deleted ?? false,
+  });
 
   const onResize = useCallback(() => {
     setIsDesktop(window.innerWidth >= MinimumDesktopWidth);
@@ -2645,6 +2650,7 @@ const PuzzlePage = React.memo(() => {
     <MinimizedChatInfo
       huntId={huntId}
       puzzleId={puzzleId}
+      disabled={activePuzzle.deleted}
       callState={callState}
       callDispatch={dispatch}
       joinCall={joinCall}

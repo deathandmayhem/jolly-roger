@@ -51,6 +51,7 @@ import "./acceptance/attentionReporting";
 import "./acceptance/authentication";
 import "./acceptance/chatActions";
 import "./acceptance/chatHooks";
+import "./acceptance/deletedPuzzleCall";
 import "./acceptance/emails";
 import "./acceptance/firehose";
 import "./acceptance/huntMembershipChecks";

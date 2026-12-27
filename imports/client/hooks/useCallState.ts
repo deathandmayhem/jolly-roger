@@ -520,10 +520,12 @@ const useCallState = ({
   huntId,
   puzzleId,
   tabId,
+  disabled,
 }: {
   huntId: string;
   puzzleId: string;
   tabId: string;
+  disabled: boolean;
 }): {
   state: CallState;
   dispatch: React.Dispatch<Action>;
@@ -550,6 +552,14 @@ const useCallState = ({
     // puzzle
     [huntId, puzzleId, tabId],
   );
+
+  const inOrJoiningCall = state.callState !== CallJoinState.CHAT_ONLY;
+  useEffect(() => {
+    // the call controls are hidden when disabled, so there'd be no way to mute
+    if (disabled && inOrJoiningCall) {
+      dispatch({ type: "leave-call" });
+    }
+  }, [disabled, inOrJoiningCall]);
 
   useEffect(() => {
     // When mediaSource (the mic capture stream) changes, stop all the tracks.
