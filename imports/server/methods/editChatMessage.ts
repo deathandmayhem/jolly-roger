@@ -1,19 +1,17 @@
-import { check } from "meteor/check";
 import { checkChatMessageContent } from "../../lib/models/ChatMessages";
 import editChatMessage from "../../methods/editChatMessage";
+import { ownChatMessage } from "../access";
 import mutateChatMessageInternal from "../mutateChatMessageInternal";
 import defineMethod from "./defineMethod";
 
 defineMethod(editChatMessage, {
-  async run({ chatMessageId, content }) {
-    check(this.userId, String);
-
+  access: ownChatMessage,
+  async run({ content }, { chatMessage }) {
     const contentObj = JSON.parse(content);
     checkChatMessageContent(contentObj);
 
     await mutateChatMessageInternal({
-      chatMessageId,
-      userId: this.userId,
+      chatMessage,
       content: contentObj,
     });
   },

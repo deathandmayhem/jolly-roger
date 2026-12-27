@@ -1,4 +1,5 @@
 import { Meteor } from "meteor/meteor";
+import ChatMessages from "../lib/models/ChatMessages";
 import Documents from "../lib/models/Documents";
 import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
@@ -152,4 +153,19 @@ export async function ownTransport(
     throw new Meteor.Error(403, "Not allowed");
   }
   return { user, transport };
+}
+
+export async function ownChatMessage(
+  maybeUser: Meteor.User | undefined,
+  { chatMessageId }: { chatMessageId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const chatMessage = await ChatMessages.findOneAsync(chatMessageId);
+  if (!chatMessage) {
+    throw new Meteor.Error(404, "Chat message not found");
+  }
+  if (chatMessage.sender !== user._id) {
+    throw new Meteor.Error(403, "You can only edit your own messages");
+  }
+  return { user, chatMessage };
 }

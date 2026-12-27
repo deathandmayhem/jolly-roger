@@ -1,17 +1,16 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import { primaryEmail } from "../../lib/models/User";
 import removeUserAccountEmail from "../../methods/removeUserAccountEmail";
+import { loggedIn } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(removeUserAccountEmail, {
-  async run({ email }) {
-    check(this.userId, String);
-
+  access: loggedIn,
+  async run({ email }, { user }) {
     Logger.info("Removing email from user account", {
-      user: this.userId,
+      user: user._id,
       email,
     });
 
@@ -22,7 +21,7 @@ defineMethod(removeUserAccountEmail, {
     //   - there are at least 2 emails
     const result = await MeteorUsers.updateAsync(
       {
-        _id: this.userId,
+        _id: user._id,
         "emails.address": email,
         "emails.0.address": { $ne: email },
         "emails.1": { $exists: true },
@@ -32,11 +31,11 @@ defineMethod(removeUserAccountEmail, {
 
     if (result === 0) {
       // Re-read to provide a specific error message
-      const user = await MeteorUsers.findOneAsync(this.userId);
-      if (!user?.emails?.some((e) => e.address === email)) {
+      const currentUser = await MeteorUsers.findOneAsync(user._id);
+      if (!currentUser?.emails?.some((e) => e.address === email)) {
         throw new Meteor.Error(400, "Email not found on this account");
       }
-      if (primaryEmail(user) === email) {
+      if (primaryEmail(currentUser) === email) {
         throw new Meteor.Error(400, "Cannot remove primary email");
       }
       throw new Meteor.Error(400, "Cannot remove last email");
