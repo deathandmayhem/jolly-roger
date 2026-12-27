@@ -1,21 +1,19 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import makeUserEmailPrimary from "../../methods/makeUserEmailPrimary";
+import { loggedIn } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(makeUserEmailPrimary, {
-  async run({ email }) {
-    check(this.userId, String);
-
+  access: loggedIn,
+  async run({ email }, { user }) {
     Logger.info("Making email primary for user account", {
-      user: this.userId,
+      user: user._id,
       email,
     });
 
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user?.emails) {
+    if (!user.emails) {
       throw new Meteor.Error(400, "No emails on account");
     }
 
@@ -35,7 +33,7 @@ defineMethod(makeUserEmailPrimary, {
 
     // Match on the current emails array to detect concurrent modifications
     const result = await MeteorUsers.updateAsync(
-      { _id: this.userId, emails: user.emails },
+      { _id: user._id, emails: user.emails },
       { $set: { emails: reordered } },
     );
 

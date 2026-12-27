@@ -1,17 +1,16 @@
 import { Accounts } from "meteor/accounts-base";
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import addUserAccountEmail from "../../methods/addUserAccountEmail";
+import { loggedIn } from "../access";
 import checkVerificationEmailCooldown from "../checkVerificationEmailCooldown";
 import defineMethod from "./defineMethod";
 
 defineMethod(addUserAccountEmail, {
-  async run({ email }) {
-    check(this.userId, String);
-
-    await checkVerificationEmailCooldown(this.userId);
+  access: loggedIn,
+  async run({ email }, { user }) {
+    await checkVerificationEmailCooldown(user._id);
 
     // There's a TOCTOU failure here if the email gets added to another account
     // between this check and the Accounts.addEmailAsync call, but that just
@@ -20,7 +19,7 @@ defineMethod(addUserAccountEmail, {
       { "emails.address": email },
       { projection: { _id: 1 } },
     );
-    if (existingUser && existingUser._id !== this.userId) {
+    if (existingUser && existingUser._id !== user._id) {
       throw new Meteor.Error(
         409,
         "That email address is already associated with another account. If you'd like to merge the accounts, contact an admin.",
@@ -28,10 +27,10 @@ defineMethod(addUserAccountEmail, {
     }
 
     Logger.info("Adding email to user account", {
-      user: this.userId,
+      user: user._id,
       email,
     });
-    await Accounts.addEmailAsync(this.userId, email);
-    await Accounts.sendVerificationEmail(this.userId, email);
+    await Accounts.addEmailAsync(user._id, email);
+    await Accounts.sendVerificationEmail(user._id, email);
   },
 });

@@ -63,7 +63,6 @@ const PuzzleDeleteModal = ({
     puzzleId: puzzle._id,
   });
   const callersLoading = useTypedSubscribe(mediasoupMetadata, {
-    huntId: puzzle.hunt,
     callId: puzzle._id,
   });
   const displayNamesLoading = useSubscribeDisplayNames(puzzle.hunt);

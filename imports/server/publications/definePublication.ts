@@ -8,6 +8,9 @@ import { ZodError } from "zod";
 import Logger from "../../Logger";
 import type TypedPublication from "../../lib/publications/TypedPublication";
 import type { PublicationName } from "../../lib/publications/TypedPublication";
+import { severityFor } from "../../methods/TypedMethod";
+import type { Access } from "../access";
+import { findRequestUser } from "../access";
 import assertStrictSchema from "../assertStrictSchema";
 
 type TypedPublicationReturn =
@@ -19,14 +22,21 @@ type TypedPublicationReturn =
 export default function definePublication<
   Args extends z.ZodTuple,
   Name extends PublicationName<Args>,
+  Context,
 >(
   publication: TypedPublication<Args, Name>,
   {
+    access,
+    hasSideEffects = false,
     run,
   }: {
+    access: Access<z.output<Args>, Context>;
+    // Set this if subscribing does something on the server, like joining a call,
+    // so that clients get an error if `access` refuses
+    hasSideEffects?: boolean;
     run: (
       this: Subscription,
-      ...args: z.output<Args>
+      ...args: [...z.output<Args>, Context]
     ) => TypedPublicationReturn | Promise<TypedPublicationReturn>;
   },
 ): void {
@@ -57,7 +67,20 @@ export default function definePublication<
           }
           throw error;
         });
-      return await run.apply(this, validatedArgs);
+
+      const user = await findRequestUser(this.userId);
+      let context: Context;
+      try {
+        context = await access(user, ...validatedArgs);
+      } catch (error) {
+        // Clients see a refused query as an empty one
+        if (error instanceof Meteor.Error && !hasSideEffects) {
+          return [];
+        }
+        throw error;
+      }
+
+      return await run.call(this, ...validatedArgs, context);
     } catch (error) {
       Logger.info("Error in publication", {
         name: publication.name,
@@ -65,7 +88,13 @@ export default function definePublication<
         arguments: args,
         error: error instanceof Error ? error.message : error,
       });
-      if (error instanceof Error && Bugsnag.isStarted()) {
+      // Logging out reruns subscriptions before the client can stop them, so we
+      // expect some refusals
+      if (
+        error instanceof Error &&
+        severityFor(error) === "error" &&
+        Bugsnag.isStarted()
+      ) {
         Bugsnag.notify(error, (event) => {
           event.context = publication.name ?? "default publication";
         });

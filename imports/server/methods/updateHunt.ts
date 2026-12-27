@@ -1,31 +1,17 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import type { HuntType } from "../../lib/models/Hunts";
 import Hunts, { EditableHunt } from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
-import { userMayUpdateHunt } from "../../lib/permission_stubs";
 import updateHunt from "../../methods/updateHunt";
+import { huntOwner } from "../access";
 import addUsersToDiscordRole from "../addUsersToDiscordRole";
 import { ensureHuntFolder, huntFolderName, renameDocument } from "../gdrive";
 import defineMethod from "./defineMethod";
 
 defineMethod(updateHunt, {
-  async run({ huntId, value }) {
-    check(this.userId, String);
-    const caller = await MeteorUsers.findOneAsync(this.userId);
-    const oldHunt = await Hunts.findOneAsync(huntId);
-    if (!oldHunt) {
-      throw new Meteor.Error(404, "Unknown hunt");
-    }
-
-    if (!userMayUpdateHunt(caller, oldHunt)) {
-      throw new Meteor.Error(
-        401,
-        `User ${this.userId} may not modify hunt ${huntId}`,
-      );
-    }
-
+  access: huntOwner,
+  async run({ huntId, value }, { hunt: oldHunt }) {
     Logger.info("Updating hunt settings", { hunt: huntId, ...value });
 
     // $set will not remove keys from a document.  For that, we must specify
@@ -58,7 +44,7 @@ defineMethod(updateHunt, {
         ).map((u) => u._id);
         await addUsersToDiscordRole(userIds, huntId, { force: false });
 
-        if (oldHunt?.name !== value.name) {
+        if (oldHunt.name !== value.name) {
           const folderId = await ensureHuntFolder({
             _id: huntId,
             name: value.name,

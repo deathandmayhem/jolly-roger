@@ -2,15 +2,13 @@ import BookmarkNotifications from "../../lib/models/BookmarkNotifications";
 import Hunts from "../../lib/models/Hunts";
 import Puzzles from "../../lib/models/Puzzles";
 import bookmarkNotificationsForSelf from "../../lib/publications/bookmarkNotificationsForSelf";
+import { loggedIn } from "../access";
 import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 definePublication(bookmarkNotificationsForSelf, {
-  async run() {
-    if (!this.userId) {
-      return [];
-    }
-
+  access: loggedIn,
+  async run({ user }) {
     await publishJoinedQuery(
       this,
       {
@@ -26,7 +24,7 @@ definePublication(bookmarkNotificationsForSelf, {
           },
         ],
       },
-      { user: this.userId },
+      { user: user._id },
     );
     this.ready();
 

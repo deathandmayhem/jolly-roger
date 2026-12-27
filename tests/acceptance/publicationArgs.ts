@@ -1,7 +1,35 @@
 import { Meteor } from "meteor/meteor";
 import { assert } from "chai";
+import z from "zod";
 import mediasoupProducer from "../../imports/lib/publications/mediasoupProducer";
+import TypedPublication from "../../imports/lib/publications/TypedPublication";
 import resetDatabase from "../lib/resetDatabase";
+
+const refusedQuery = new TypedPublication(
+  "test.publications.publicationArgs.refusedQuery",
+  z.tuple([]),
+);
+const refusedAction = new TypedPublication(
+  "test.publications.publicationArgs.refusedAction",
+  z.tuple([]),
+);
+
+if (Meteor.isServer) {
+  const { loggedIn }: typeof import("../../imports/server/access") =
+    require("../../imports/server/access");
+  const definePublication: typeof import("../../imports/server/publications/definePublication").default =
+    require("../../imports/server/publications/definePublication").default;
+
+  const run = () => {
+    throw new Meteor.Error(500, "This should have been refused");
+  };
+  definePublication(refusedQuery, { access: loggedIn, run });
+  definePublication(refusedAction, {
+    access: loggedIn,
+    hasSideEffects: true,
+    run,
+  });
+}
 
 if (Meteor.isClient) {
   const typedSubscribe = require("../../imports/client/typedSubscribe")
@@ -27,6 +55,14 @@ if (Meteor.isClient) {
       );
       await assert.isRejected(
         typedSubscribe.async(mediasoupProducer, args),
+        /Not logged in/,
+      );
+    });
+
+    it("only reports a refusal if subscribing has side effects", async function () {
+      await typedSubscribe.async(refusedQuery);
+      await assert.isRejected(
+        typedSubscribe.async(refusedAction),
         /Not logged in/,
       );
     });

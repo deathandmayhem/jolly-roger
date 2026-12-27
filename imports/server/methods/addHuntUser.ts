@@ -1,27 +1,11 @@
-import { check } from "meteor/check";
-import { Meteor } from "meteor/meteor";
-import Hunts from "../../lib/models/Hunts";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import addHuntUser from "../../methods/addHuntUser";
+import { huntAction } from "../access";
 import addUserToHunt from "../addUserToHunt";
 import defineMethod from "./defineMethod";
 
 defineMethod(addHuntUser, {
-  async run({ huntId, email }) {
-    check(this.userId, String);
-
-    const hunt = await Hunts.findOneAsync(huntId);
-    if (!hunt) {
-      throw new Meteor.Error(404, "Unknown hunt");
-    }
-
-    checkUserHasPermissionForAction(
-      await MeteorUsers.findOneAsync(this.userId),
-      hunt,
-      "inviteUsers",
-    );
-
-    await addUserToHunt({ hunt, email, invitedBy: this.userId });
+  access: huntAction("inviteUsers"),
+  async run({ email }, { user, hunt }) {
+    await addUserToHunt({ hunt, email, invitedBy: user._id });
   },
 });

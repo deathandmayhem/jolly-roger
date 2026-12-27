@@ -1,10 +1,10 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { z } from "zod";
 import Logger from "../../Logger";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
 import linkUserDiscordAccount from "../../methods/linkUserDiscordAccount";
+import { loggedIn } from "../access";
 import addUsersToDiscordRole from "../addUsersToDiscordRole";
 import { DiscordAPIClient, DiscordBot } from "../discord";
 import retrieveOAuthCredential from "../retrieveOAuthCredential";
@@ -16,9 +16,8 @@ const DiscordServiceData = z.looseObject({
 });
 
 defineMethod(linkUserDiscordAccount, {
-  async run({ key, secret }) {
-    check(this.userId, String);
-
+  access: loggedIn,
+  async run({ key, secret }, { user }) {
     // Retrieve the OAuth token from the OAuth subsystem.
     const serviceData = await retrieveOAuthCredential(
       "discord",
@@ -35,7 +34,7 @@ defineMethod(linkUserDiscordAccount, {
     Logger.info("Linking user to Discord account");
 
     // Save the user's credentials to their User object, under services.discord.
-    await MeteorUsers.updateAsync(this.userId, {
+    await MeteorUsers.updateAsync(user._id, {
       $set: {
         "services.discord": serviceData,
       },
@@ -47,7 +46,7 @@ defineMethod(linkUserDiscordAccount, {
     const userInfo = await apiClient.retrieveUserInfo();
 
     // Save user's id, identifier, and avatar to their profile.
-    await MeteorUsers.updateAsync(this.userId, {
+    await MeteorUsers.updateAsync(user._id, {
       $set: { discordAccount: userInfo },
     });
 
@@ -82,7 +81,7 @@ defineMethod(linkUserDiscordAccount, {
     }
 
     for (const h of (await Meteor.userAsync())!.hunts ?? []) {
-      await addUsersToDiscordRole([this.userId], h);
+      await addUsersToDiscordRole([user._id], h);
     }
   },
 });

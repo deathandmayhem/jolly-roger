@@ -1,13 +1,9 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import Flags from "../Flags";
 import Logger from "../Logger";
 import type { GdriveMimeTypesType } from "../lib/GdriveMimeTypes";
-import Hunts from "../lib/models/Hunts";
-import MeteorUsers from "../lib/models/MeteorUsers";
 import Puzzles from "../lib/models/Puzzles";
-import { checkUserHasPermissionForAction } from "../lib/permission_stubs";
 import { Url } from "../lib/typedModel/regexes";
 import GlobalHooks from "./GlobalHooks";
 import { ensureDocument } from "./gdrive";
@@ -83,23 +79,9 @@ export default async function addPuzzle({
   allowDuplicateUrls?: boolean;
   completedWithNoAnswer?: boolean;
 }) {
-  const userId = Meteor.userId();
-
-  check(userId, String);
   if (url !== undefined && !Url.test(url)) {
     throw new Meteor.Error(400, "Invalid puzzle URL");
   }
-
-  const hunt = await Hunts.findOneAsync(huntId);
-  if (!hunt) {
-    throw new Meteor.Error(404, "Unknown hunt id");
-  }
-
-  checkUserHasPermissionForAction(
-    await MeteorUsers.findOneAsync(userId),
-    hunt,
-    "editPuzzles",
-  );
 
   // Before we do any writes, try an opportunistic check for duplicates. If a
   // puzzle with this URL already exists, we can short-circuit without

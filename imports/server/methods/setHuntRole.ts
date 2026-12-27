@@ -1,4 +1,3 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import Hunts from "../../lib/models/Hunts";
@@ -11,11 +10,12 @@ import {
 } from "../../lib/permission_stubs";
 import type { DefinedRole } from "../../lib/permissions";
 import setHuntRole from "../../methods/setHuntRole";
+import { loggedIn } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(setHuntRole, {
-  async run({ targetUserId, huntId, role }) {
-    check(this.userId, String);
+  async access(maybeUser, { targetUserId, huntId, role }) {
+    const { user } = loggedIn(maybeUser);
 
     const hunt = await Hunts.findOneAsync(huntId);
     if (!hunt) {
@@ -25,18 +25,18 @@ defineMethod(setHuntRole, {
     if (!targetUser) {
       throw new Meteor.Error(404, "User not found");
     }
-    if (this.userId === targetUserId) {
+    if (user._id === targetUserId) {
       throw new Meteor.Error(400, "Cannot change your own role");
     }
 
-    const actor = await MeteorUsers.findOneAsync(this.userId);
-    if (!huntRolesUserMayAssign(actor, hunt, targetUser).includes(role)) {
+    if (!huntRolesUserMayAssign(user, hunt, targetUser).includes(role)) {
       throw new Meteor.Error(
         401,
         `You may not give this user the ${role} role in this hunt`,
       );
     }
-
+  },
+  async run({ targetUserId, huntId, role }) {
     Logger.info("Setting hunt role", {
       user: targetUserId,
       setter: this.userId,

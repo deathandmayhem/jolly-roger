@@ -1,5 +1,6 @@
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import profile from "../../lib/publications/profile";
+import { loggedIn } from "../access";
 import profileFields from "../profileFields";
 import definePublication from "./definePublication";
 import {
@@ -9,11 +10,8 @@ import {
 import republishOnUserChange from "./republishOnUserChange";
 
 definePublication(profile, {
+  access: loggedIn,
   async run({ userId }) {
-    if (!this.userId) {
-      return [];
-    }
-
     await republishOnUserChange(
       this,
       ["hunts"],

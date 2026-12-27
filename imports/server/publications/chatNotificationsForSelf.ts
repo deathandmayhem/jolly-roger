@@ -4,15 +4,13 @@ import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
 import chatNotificationsForSelf from "../../lib/publications/chatNotificationsForSelf";
+import { loggedIn } from "../access";
 import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 definePublication(chatNotificationsForSelf, {
-  async run() {
-    if (!this.userId) {
-      return [];
-    }
-
+  access: loggedIn,
+  async run({ user }) {
     if (await Flags.activeAsync("disable.dingwords")) {
       return [];
     }
@@ -39,7 +37,7 @@ definePublication(chatNotificationsForSelf, {
           },
         ],
       },
-      { user: this.userId },
+      { user: user._id },
     );
     this.ready();
 

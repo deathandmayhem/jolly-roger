@@ -2,10 +2,14 @@ import { GLOBAL_SCOPE } from "../../lib/isAdmin";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import { userHasEffectiveRoleForHunt } from "../../lib/permission_stubs";
 import huntRoles from "../../lib/publications/huntRoles";
+import { loggedIn } from "../access";
 import definePublication from "./definePublication";
 import republishOnUserChange from "./republishOnUserChange";
 
 definePublication(huntRoles, {
+  // run checks hunt membership itself, because users can join the hunt while
+  // they're subscribed
+  access: loggedIn,
   async run({ huntId }) {
     await republishOnUserChange(this, ["hunts", "roles"], (u) => {
       // Publish roles to all hunt members, so everyone can see who the

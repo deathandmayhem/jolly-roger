@@ -18,10 +18,13 @@ const createUserForTestMethod = new TypedMethod(
 );
 
 if (Meteor.isServer) {
+  const { anyone }: typeof import("../../imports/server/access") =
+    require("../../imports/server/access");
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
 
   defineMethod(createUserForTestMethod, {
+    access: anyone,
     async run({ email, password, displayName, hunts }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");

@@ -1,26 +1,13 @@
-import { check } from "meteor/check";
-import { Meteor } from "meteor/meteor";
-import Hunts from "../../lib/models/Hunts";
 import InvitationCodes from "../../lib/models/InvitationCodes";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import clearHuntInvitationCode from "../../methods/clearHuntInvitationCode";
+import { huntAction } from "../access";
 import withLock from "../withLock";
 import defineMethod from "./defineMethod";
 
 // Clear the invitation code for the given hunt.
 defineMethod(clearHuntInvitationCode, {
+  access: huntAction("manageInvitationLink"),
   async run({ huntId }) {
-    check(this.userId, String);
-
-    const hunt = await Hunts.findOneAsync(huntId);
-    if (!hunt) {
-      throw new Meteor.Error(404, "Unknown hunt");
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    checkUserHasPermissionForAction(user, hunt, "manageInvitationLink");
-
     await withLock(`invitation_code:${huntId}`, async () => {
       for await (const code of InvitationCodes.find({ hunt: huntId })) {
         await InvitationCodes.destroyAsync(code._id);

@@ -1,8 +1,6 @@
 import { Accounts } from "meteor/accounts-base";
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import FixtureHunt from "../../FixtureHunt";
-import isAdmin from "../../lib/isAdmin";
 import Documents from "../../lib/models/Documents";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import bookmarkPuzzle from "../../methods/bookmarkPuzzle";
@@ -18,6 +16,7 @@ import {
   GUESS_PUZZLE_TITLE,
   SECONDARY_USER,
 } from "../../ScreenshotFixture";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 function findFixturePuzzle(title: string): string {
@@ -27,18 +26,13 @@ function findFixturePuzzle(title: string): string {
 }
 
 defineMethod(provisionScreenshotData, {
+  access: admin,
   async run() {
-    check(this.userId, String);
-
     if (!Meteor.isDevelopment) {
       throw new Meteor.Error(
         403,
         "This method is only available in development mode",
       );
-    }
-
-    if (!isAdmin(await MeteorUsers.findOneAsync(this.userId))) {
-      throw new Meteor.Error(401, "Must be admin to provision screenshot data");
     }
 
     // Create secondary user and add them to the fixture hunt

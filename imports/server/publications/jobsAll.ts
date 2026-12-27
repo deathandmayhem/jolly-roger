@@ -1,15 +1,11 @@
-import isAdmin from "../../lib/isAdmin";
 import Jobs from "../../lib/models/Jobs";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import jobsAll from "../../lib/publications/jobsAll";
+import { admin } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(jobsAll, {
-  async run() {
-    if (!this.userId || !isAdmin(await MeteorUsers.findOneAsync(this.userId))) {
-      return [];
-    }
-
+  access: admin,
+  run() {
     return Jobs.find({});
   },
 });

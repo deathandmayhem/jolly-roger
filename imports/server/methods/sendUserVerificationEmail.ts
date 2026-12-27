@@ -1,20 +1,19 @@
 import { Accounts } from "meteor/accounts-base";
-import { check } from "meteor/check";
 import Logger from "../../Logger";
 import sendUserVerificationEmail from "../../methods/sendUserVerificationEmail";
+import { loggedIn } from "../access";
 import checkVerificationEmailCooldown from "../checkVerificationEmailCooldown";
 import defineMethod from "./defineMethod";
 
 defineMethod(sendUserVerificationEmail, {
-  async run({ email }) {
-    check(this.userId, String);
-
-    await checkVerificationEmailCooldown(this.userId);
+  access: loggedIn,
+  async run({ email }, { user }) {
+    await checkVerificationEmailCooldown(user._id);
 
     Logger.info("Sending verification email", {
-      user: this.userId,
+      user: user._id,
       email,
     });
-    await Accounts.sendVerificationEmail(this.userId, email);
+    await Accounts.sendVerificationEmail(user._id, email);
   },
 });

@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import {
   DeleteObjectCommand,
@@ -11,14 +10,14 @@ import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
 import { userAvatarKey } from "../../lib/s3";
 import uploadCustomAvatar from "../../methods/uploadCustomAvatar";
+import { loggedIn } from "../access";
 import defineMethod from "./defineMethod";
 
 const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2MB
 
 defineMethod(uploadCustomAvatar, {
-  async run({ data, mimeType }) {
-    check(this.userId, String);
-
+  access: loggedIn,
+  async run({ data, mimeType }, { user }) {
     const s3BucketSettings = await Settings.findOneAsync({
       name: "s3.image_bucket",
     });
@@ -33,17 +32,12 @@ defineMethod(uploadCustomAvatar, {
       );
     }
 
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user) {
-      throw new Meteor.Error(404, "User not found");
-    }
-
     const hash = crypto
       .createHash("sha256")
       .update(Buffer.from(data))
       .digest("hex");
     const filename = `${hash}.jpeg`;
-    const key = userAvatarKey(this.userId, filename);
+    const key = userAvatarKey(user._id, filename);
 
     const s3 = new S3Client({ region: s3BucketSettings.value.bucketRegion });
 
@@ -58,7 +52,7 @@ defineMethod(uploadCustomAvatar, {
     );
 
     const oldAvatar = user.customAvatar;
-    await MeteorUsers.updateAsync(this.userId, {
+    await MeteorUsers.updateAsync(user._id, {
       $set: { customAvatar: filename },
     });
 
@@ -67,13 +61,13 @@ defineMethod(uploadCustomAvatar, {
         await s3.send(
           new DeleteObjectCommand({
             Bucket: s3BucketSettings.value.bucketName,
-            Key: userAvatarKey(this.userId, oldAvatar),
+            Key: userAvatarKey(user._id, oldAvatar),
           }),
         );
       } catch (err) {
         Logger.warn("Failed to delete previous avatar from S3", {
           error: err,
-          userId: this.userId,
+          userId: user._id,
           oldAvatar,
         });
       }

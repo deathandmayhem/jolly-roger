@@ -1,21 +1,13 @@
 import Logger from "../../Logger";
 import DiscordCache from "../../lib/models/DiscordCache";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { userMayUseDiscordBotAPIs } from "../../lib/permission_stubs";
 import discordRolesForConfiguredGuild from "../../lib/publications/discordRolesForConfiguredGuild";
+import { admin } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(discordRolesForConfiguredGuild, {
+  access: admin,
   async run() {
-    if (
-      !this.userId ||
-      !userMayUseDiscordBotAPIs(await MeteorUsers.findOneAsync(this.userId))
-    ) {
-      Logger.info("Sub to discord.cache not logged in as operator");
-      return [];
-    }
-
     const guildSetting = await Settings.findOneAsync({ name: "discord.guild" });
     if (!guildSetting) {
       Logger.info("No discord guild configured; will not expose the cache");

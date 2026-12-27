@@ -1,17 +1,14 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
 import MeteorUsers from "../../lib/models/MeteorUsers";
-import { checkAdmin } from "../../lib/permission_stubs";
 import configureCollectGoogleAccountIds from "../../methods/configureCollectGoogleAccountIds";
+import { admin } from "../access";
 import GoogleClient from "../googleClientRefresher";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureCollectGoogleAccountIds, {
+  access: admin,
   async run() {
-    check(this.userId, String);
-    checkAdmin(await MeteorUsers.findOneAsync(this.userId));
-
     const { people } = GoogleClient;
     if (!people) {
       throw new Meteor.Error(500, "Google integration is disabled");

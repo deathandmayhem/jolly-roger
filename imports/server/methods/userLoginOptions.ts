@@ -6,7 +6,7 @@ import userLoginOptions from "../../methods/userLoginOptions";
 import defineMethod from "./defineMethod";
 
 defineMethod(userLoginOptions, {
-  async run({ email, invitationCode }): Promise<UserLoginOptionsResult> {
+  async access(_user, { invitationCode }) {
     // We *do not* require a logged-in user to make this query, as it is intended to assist users who are not logged in figure out how to best do so.
     // We *do* require a valid invitation code that we intend to redeem.
     const invitation = await InvitationCodes.findOneAsync({
@@ -15,7 +15,9 @@ defineMethod(userLoginOptions, {
     if (!invitation) {
       throw new Meteor.Error(404, "Invalid invitation code");
     }
-
+    return { invitation };
+  },
+  async run({ email }): Promise<UserLoginOptionsResult> {
     const userWithEmail = await Accounts.findUserByEmail(email);
     if (userWithEmail) {
       const loginMethods = [];

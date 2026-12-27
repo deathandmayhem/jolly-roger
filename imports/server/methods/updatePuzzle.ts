@@ -1,12 +1,9 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
-import Hunts from "../../lib/models/Hunts";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles, { EditablePuzzle } from "../../lib/models/Puzzles";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import updatePuzzle from "../../methods/updatePuzzle";
+import { huntAction, loggedIn } from "../access";
 import GlobalHooks from "../GlobalHooks";
 import { ensureDocument, renameDocument } from "../gdrive";
 import getOrCreateTagByName from "../getOrCreateTagByName";
@@ -14,20 +11,17 @@ import getTeamName from "../getTeamName";
 import defineMethod from "./defineMethod";
 
 defineMethod(updatePuzzle, {
-  async run({ puzzleId, tags, ...value }) {
-    const { title, expectedAnswerCount, completedWithNoAnswer } = value;
-    check(this.userId, String);
-
-    const oldPuzzle = await Puzzles.findOneAllowingDeletedAsync(puzzleId);
-    if (!oldPuzzle) {
+  async access(maybeUser, { puzzleId }) {
+    const { user } = loggedIn(maybeUser);
+    const puzzle = await Puzzles.findOneAllowingDeletedAsync(puzzleId);
+    if (!puzzle) {
       throw new Meteor.Error(404, "Unknown puzzle id");
     }
-    const hunt = await Hunts.findOneAsync(oldPuzzle.hunt);
-    checkUserHasPermissionForAction(
-      await MeteorUsers.findOneAsync(this.userId),
-      hunt,
-      "editPuzzles",
-    );
+    await huntAction("editPuzzles")(user, { huntId: puzzle.hunt });
+    return { user, puzzle };
+  },
+  async run({ puzzleId, tags, ...value }, { puzzle: oldPuzzle }) {
+    const { title, expectedAnswerCount, completedWithNoAnswer } = value;
 
     // Look up each tag by name and map them to tag IDs.
     const tagIds = await Promise.all(

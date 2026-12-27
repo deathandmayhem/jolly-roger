@@ -1,9 +1,11 @@
 import type { Meteor } from "meteor/meteor";
 import Settings from "../../lib/models/Settings";
 import teamName from "../../lib/publications/teamName";
+import { anyone } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(teamName, {
+  access: anyone,
   async run() {
     const cursor = Settings.find({ name: "teamname" });
     let tracked = false;

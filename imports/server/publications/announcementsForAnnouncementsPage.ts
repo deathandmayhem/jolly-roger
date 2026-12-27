@@ -1,20 +1,13 @@
 import Announcements from "../../lib/models/Announcements";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import announcementsForAnnouncementsPage from "../../lib/publications/announcementsForAnnouncementsPage";
+import { huntMember } from "../access";
 import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 definePublication(announcementsForAnnouncementsPage, {
+  access: huntMember,
   async run({ huntId }) {
-    if (!this.userId) {
-      return [];
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user?.hunts?.includes(huntId)) {
-      return [];
-    }
-
     await publishJoinedQuery(
       this,
       {

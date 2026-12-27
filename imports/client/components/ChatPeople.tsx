@@ -131,7 +131,6 @@ const ChatPeople = ({
   const subscriberTopic = `puzzle:${puzzleId}`;
   const subscribersLoading = useTypedSubscribe(subscribersFetch, { puzzleId });
   const callMembersLoading = useTypedSubscribe(mediasoupMetadata, {
-    huntId,
     callId: puzzleId,
   });
   const avatarsLoading = useSubscribeAvatars(huntId);

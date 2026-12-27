@@ -43,10 +43,13 @@ const setUserCustomAvatar = new TypedMethod(
 );
 
 if (Meteor.isServer) {
+  const { anyone }: typeof import("../../imports/server/access") =
+    require("../../imports/server/access");
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
 
   defineMethod(addUserToRole, {
+    access: anyone,
     async run({ userId, scope, role }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");
@@ -57,6 +60,7 @@ if (Meteor.isServer) {
   });
 
   defineMethod(createHunt, {
+    access: anyone,
     async run({ name }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");
@@ -73,6 +77,7 @@ if (Meteor.isServer) {
   });
 
   defineMethod(joinHunt, {
+    access: anyone,
     async run({ huntId, userId }) {
       await MeteorUsers.updateAsync(userId, {
         $addToSet: { hunts: { $each: [huntId] } },
@@ -81,6 +86,7 @@ if (Meteor.isServer) {
   });
 
   defineMethod(setUserCustomAvatar, {
+    access: anyone,
     async run({ userId, customAvatar }) {
       if (!Meteor.isAppTest) {
         throw new Meteor.Error(500, "This code must not run in production");

@@ -81,6 +81,14 @@ describe("API", function () {
     assert.deepEqual(await tags.json(), { tags: puzzle.tags });
   });
 
+  it("only lets users who can edit puzzles create them", async function () {
+    await MeteorUsers.updateAsync({}, { $unset: { roles: 1 } });
+
+    const response = await postPuzzle(puzzle);
+    assert.equal(response.status, 401);
+    assert.equal(await Puzzles.find().countAsync(), 0);
+  });
+
   it("rejects a puzzle with a duplicate URL", async function () {
     const body = { ...puzzle, url: "https://example.com/puzzle" };
     assert.equal((await postPuzzle(body)).status, 200);

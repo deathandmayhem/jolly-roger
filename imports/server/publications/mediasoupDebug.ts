@@ -1,4 +1,3 @@
-import { Meteor } from "meteor/meteor";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import CallHistories from "../../lib/models/mediasoup/CallHistories";
 import ConnectAcks from "../../lib/models/mediasoup/ConnectAcks";
@@ -16,18 +15,13 @@ import TransportStates from "../../lib/models/mediasoup/TransportStates";
 import Transports from "../../lib/models/mediasoup/Transports";
 import Puzzles from "../../lib/models/Puzzles";
 import Servers from "../../lib/models/Servers";
-import { checkAdmin } from "../../lib/permission_stubs";
 import mediasoupDebug from "../../lib/publications/mediasoupDebug";
+import { admin } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(mediasoupDebug, {
-  async run() {
-    if (!this.userId) {
-      throw new Meteor.Error(401, "Not logged in");
-    }
-
-    checkAdmin(await MeteorUsers.findOneAsync(this.userId));
-
+  access: admin,
+  run() {
     return [
       MeteorUsers.find(
         {},

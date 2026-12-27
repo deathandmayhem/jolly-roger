@@ -1,22 +1,12 @@
-import { check } from "meteor/check";
-import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { userMayConfigureDiscordBot } from "../../lib/permission_stubs";
 import configureDiscordBotGuild from "../../methods/configureDiscordBotGuild";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureDiscordBotGuild, {
+  access: admin,
   async run({ guild }) {
-    check(this.userId, String);
-
-    if (
-      !userMayConfigureDiscordBot(await MeteorUsers.findOneAsync(this.userId))
-    ) {
-      throw new Meteor.Error(401, "Must be admin to configure Discord Bot");
-    }
-
     if (guild) {
       Logger.info("Configuring discord bot guild", guild);
       await Settings.upsertAsync(

@@ -1,45 +1,37 @@
 import { Meteor } from "meteor/meteor";
 import ChatMessageRevisions from "../lib/models/ChatMessageRevisions";
-import type { ChatMessageContentType } from "../lib/models/ChatMessages";
+import type {
+  ChatMessageContentType,
+  ChatMessageType,
+} from "../lib/models/ChatMessages";
 import ChatMessages from "../lib/models/ChatMessages";
 
 export default async function mutateChatMessageInternal({
-  chatMessageId,
-  userId,
+  chatMessage,
   content,
 }: {
-  chatMessageId: string;
-  userId: string;
+  chatMessage: ChatMessageType;
   content?: ChatMessageContentType;
 }) {
-  const message = await ChatMessages.findOneAsync(chatMessageId);
-  if (!message) {
-    throw new Meteor.Error(404, "Chat message not found");
-  }
-
-  if (message.sender !== userId) {
-    throw new Meteor.Error(403, "You can only edit your own messages");
-  }
-
-  if (!message.content) {
+  if (!chatMessage.content) {
     throw new Meteor.Error(400, "Cannot edit a deleted message");
   }
 
   await ChatMessageRevisions.insertAsync({
-    chatMessage: message._id,
-    hunt: message.hunt,
-    content: message.content,
+    chatMessage: chatMessage._id,
+    hunt: chatMessage.hunt,
+    content: chatMessage.content,
   });
 
   if (content) {
-    await ChatMessages.updateAsync(chatMessageId, {
+    await ChatMessages.updateAsync(chatMessage._id, {
       $set: {
         content,
         edited: true,
       },
     });
   } else {
-    await ChatMessages.updateAsync(chatMessageId, {
+    await ChatMessages.updateAsync(chatMessage._id, {
       $unset: {
         content: 1,
       },

@@ -1,32 +1,16 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
-import Hunts from "../../lib/models/Hunts";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { checkUserHasPermissionForAction } from "../../lib/permission_stubs";
 import bulkAddHuntUsers from "../../methods/bulkAddHuntUsers";
+import { huntAction } from "../access";
 import addUserToHunt from "../addUserToHunt";
 import defineMethod from "./defineMethod";
 
 defineMethod(bulkAddHuntUsers, {
-  async run({ huntId, emails }) {
-    const { userId } = this;
-    check(userId, String);
-
-    const hunt = await Hunts.findOneAsync(huntId);
-    if (!hunt) {
-      throw new Meteor.Error(404, "Unknown hunt");
-    }
-
-    checkUserHasPermissionForAction(
-      await MeteorUsers.findOneAsync(userId),
-      hunt,
-      "bulkInviteUsers",
-    );
-
+  access: huntAction("bulkInviteUsers"),
+  async run({ emails }, { user, hunt }) {
     const errors: { email: string; error: any }[] = [];
     for (const email of emails) {
       try {
-        await addUserToHunt({ hunt, email, invitedBy: userId });
+        await addUserToHunt({ hunt, email, invitedBy: user._id });
       } catch (error) {
         errors.push({ email, error });
       }

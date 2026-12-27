@@ -2,15 +2,13 @@ import Announcements from "../../lib/models/Announcements";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import PendingAnnouncements from "../../lib/models/PendingAnnouncements";
 import pendingAnnouncementsForSelf from "../../lib/publications/pendingAnnouncementsForSelf";
+import { loggedIn } from "../access";
 import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 definePublication(pendingAnnouncementsForSelf, {
-  async run() {
-    if (!this.userId) {
-      return [];
-    }
-
+  access: loggedIn,
+  async run({ user }) {
     await publishJoinedQuery(
       this,
       {
@@ -33,7 +31,7 @@ definePublication(pendingAnnouncementsForSelf, {
           },
         ],
       },
-      { user: this.userId },
+      { user: user._id },
     );
     this.ready();
 

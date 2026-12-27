@@ -2,15 +2,12 @@ import type { Meteor } from "meteor/meteor";
 import Settings from "../../lib/models/Settings";
 import s3ImageBucketConfigured from "../../lib/publications/s3ImageBucketConfigured";
 import { s3BucketUrl } from "../../lib/s3";
+import { loggedIn } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(s3ImageBucketConfigured, {
+  access: loggedIn,
   async run() {
-    if (!this.userId) {
-      this.ready();
-      return;
-    }
-
     const cursor = Settings.find({ name: "s3.image_bucket" });
     let tracked = false;
     const handle: Meteor.LiveQueryHandle = await cursor.observeAsync({
