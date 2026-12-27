@@ -799,8 +799,8 @@ const FeatureToggle = ({
 }) => {
   const firstButtonLabel = enabled ? "Enabled" : "Enable";
   const secondButtonLabel = enabled ? "Disable" : "Disabled";
-  const firstButtonVariant = enabled ? "secondary-outline" : "secondary";
-  const secondButtonVariant = enabled ? "secondary" : "secondary-outline";
+  const firstButtonVariant = enabled ? "outline-secondary" : "secondary";
+  const secondButtonVariant = enabled ? "secondary" : "outline-secondary";
   return (
     <>
       <Button
