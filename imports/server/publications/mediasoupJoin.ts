@@ -1,33 +1,20 @@
 import { Meteor } from "meteor/meteor";
 import Flags from "../../Flags";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Peers from "../../lib/models/mediasoup/Peers";
 import Rooms from "../../lib/models/mediasoup/Rooms";
 import Routers from "../../lib/models/mediasoup/Routers";
-import { userMayJoinCallsForHunt } from "../../lib/permission_stubs";
 import mediasoupJoin from "../../lib/publications/mediasoupJoin";
+import { huntMember } from "../access";
 import recordCallPresence from "../recordCallPresence";
 import serverId from "../serverId";
 import withLock from "../withLock";
 import definePublication from "./definePublication";
 
 definePublication(mediasoupJoin, {
-  async run({ huntId: hunt, callId: call, tabId: tab }) {
-    if (!this.userId) {
-      throw new Meteor.Error(401, "Not logged in");
-    }
-    const userId = this.userId;
-
-    if (
-      !userMayJoinCallsForHunt(
-        await MeteorUsers.findOneAsync(this.userId),
-        hunt,
-      )
-    ) {
-      throw new Meteor.Error(403, "Not a member of this hunt");
-    }
-
+  access: huntMember,
+  hasSideEffects: true,
+  async run({ huntId: hunt, callId: call, tabId: tab }, { user }) {
     if (await Flags.activeAsync("disable.webrtc")) {
       throw new Meteor.Error(403, "WebRTC disabled");
     }
@@ -105,7 +92,7 @@ definePublication(mediasoupJoin, {
       Logger.info("Peer joined call", {
         peer: peerId,
         call,
-        createdBy: this.userId,
+        createdBy: user._id,
         state: initialPeerState,
       });
     });
@@ -129,7 +116,7 @@ definePublication(mediasoupJoin, {
     // Record presence immediately so that tracking updates before the periodic
     // sweep (mediasoup.ts) next runs
     try {
-      await recordCallPresence({ hunt, call, user: userId });
+      await recordCallPresence({ hunt, call, user: user._id });
     } catch (error) {
       Logger.error("mediasoup recordCallPresence failed", { error, call });
     }

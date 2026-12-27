@@ -2,6 +2,8 @@ import { Meteor } from "meteor/meteor";
 import Documents from "../lib/models/Documents";
 import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
+import Peers from "../lib/models/mediasoup/Peers";
+import Transports from "../lib/models/mediasoup/Transports";
 import Puzzles from "../lib/models/Puzzles";
 import {
   checkAdmin,
@@ -120,4 +122,34 @@ export async function huntOwner(
     );
   }
   return { user, hunt };
+}
+
+export async function ownPeer(
+  maybeUser: Meteor.User | undefined,
+  { peerId }: { peerId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const peer = await Peers.findOneAsync(peerId);
+  if (!peer) {
+    throw new Meteor.Error(404, "Peer not found");
+  }
+  if (peer.createdBy !== user._id) {
+    throw new Meteor.Error(403, "Not allowed");
+  }
+  return { user, peer };
+}
+
+export async function ownTransport(
+  maybeUser: Meteor.User | undefined,
+  { transportId }: { transportId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const transport = await Transports.findOneAsync(transportId);
+  if (!transport) {
+    throw new Meteor.Error(404, "Transport not found");
+  }
+  if (transport.createdBy !== user._id) {
+    throw new Meteor.Error(403, "Not allowed");
+  }
+  return { user, transport };
 }

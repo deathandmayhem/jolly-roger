@@ -1,28 +1,16 @@
 import { Meteor } from "meteor/meteor";
 import Flags from "../../Flags";
 import ConnectRequests from "../../lib/models/mediasoup/ConnectRequests";
-import Transports from "../../lib/models/mediasoup/Transports";
 import mediasoupConnectTransport from "../../methods/mediasoupConnectTransport";
+import { ownTransport } from "../access";
 import serverId from "../serverId";
 import defineMethod from "./defineMethod";
 
 defineMethod(mediasoupConnectTransport, {
-  async run({ transportId, dtlsParameters }) {
-    if (!this.userId) {
-      throw new Meteor.Error(401, "Not logged in");
-    }
-
+  access: ownTransport,
+  async run({ dtlsParameters }, { transport }) {
     if (await Flags.activeAsync("disable.webrtc")) {
       throw new Meteor.Error(403, "WebRTC disabled");
-    }
-
-    const transport = await Transports.findOneAsync(transportId);
-    if (!transport) {
-      throw new Meteor.Error(404, "Transport not found");
-    }
-
-    if (transport.createdBy !== this.userId) {
-      throw new Meteor.Error(403, "Not allowed");
     }
 
     await ConnectRequests.insertAsync({

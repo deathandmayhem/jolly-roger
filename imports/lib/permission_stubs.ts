@@ -282,17 +282,6 @@ export function huntRolesUserMayAssign(
   return [];
 }
 
-export function userMayJoinCallsForHunt(
-  user: Pick<Meteor.User, "roles" | "hunts"> | null | undefined,
-  huntId: string,
-): boolean {
-  if (!user) {
-    return false;
-  }
-
-  return isAdmin(user) || userIsInHunt(user, huntId);
-}
-
 export async function addUserToRole(
   userId: string,
   scope: string,

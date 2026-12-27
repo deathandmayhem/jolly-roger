@@ -2,25 +2,14 @@ import { Meteor } from "meteor/meteor";
 import Flags from "../../Flags";
 import Peers from "../../lib/models/mediasoup/Peers";
 import mediasoupSetPeerState from "../../methods/mediasoupSetPeerState";
+import { ownPeer } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(mediasoupSetPeerState, {
+  access: ownPeer,
   async run({ peerId, state }) {
-    if (!this.userId) {
-      throw new Meteor.Error(401, "Not logged in");
-    }
-
     if (await Flags.activeAsync("disable.webrtc")) {
       throw new Meteor.Error(403, "WebRTC disabled");
-    }
-
-    const peer = await Peers.findOneAsync(peerId);
-    if (!peer) {
-      throw new Meteor.Error(404, "Peer not found");
-    }
-
-    if (peer.createdBy !== this.userId) {
-      throw new Meteor.Error(403, "Not allowed");
     }
 
     await Peers.updateAsync(

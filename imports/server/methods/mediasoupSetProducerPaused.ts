@@ -4,18 +4,12 @@ import Peers from "../../lib/models/mediasoup/Peers";
 import ProducerClients from "../../lib/models/mediasoup/ProducerClients";
 import ProducerServers from "../../lib/models/mediasoup/ProducerServers";
 import mediasoupSetProducerPaused from "../../methods/mediasoupSetProducerPaused";
+import { loggedIn } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(mediasoupSetProducerPaused, {
-  async run({ mediasoupProducerId, paused }) {
-    if (!this.userId) {
-      throw new Meteor.Error(401, "Not logged in");
-    }
-
-    if (await Flags.activeAsync("disable.webrtc")) {
-      throw new Meteor.Error(403, "WebRTC disabled");
-    }
-
+  async access(maybeUser, { mediasoupProducerId }) {
+    const { user } = loggedIn(maybeUser);
     const producerServer = await ProducerServers.findOneAsync({
       producerId: mediasoupProducerId,
     });
@@ -31,8 +25,14 @@ defineMethod(mediasoupSetProducerPaused, {
       throw new Meteor.Error(500, "Producer not found");
     }
 
-    if (producerClient.createdBy !== this.userId) {
+    if (producerClient.createdBy !== user._id) {
       throw new Meteor.Error(403, "Not allowed");
+    }
+    return { user, producerClient };
+  },
+  async run({ paused }, { producerClient }) {
+    if (await Flags.activeAsync("disable.webrtc")) {
+      throw new Meteor.Error(403, "WebRTC disabled");
     }
 
     const peer = await Peers.findOneAsync(producerClient.peer);
