@@ -11,8 +11,12 @@ import addHuntUser from "../../imports/methods/addHuntUser";
 import createFixtureHunt from "../../imports/methods/createFixtureHunt";
 import generateHuntInvitationCode from "../../imports/methods/generateHuntInvitationCode";
 import provisionFirstUser from "../../imports/methods/provisionFirstUser";
+import updateHunt from "../../imports/methods/updateHunt";
+import createUserForTest from "../lib/createUserForTest";
 import resetDatabase from "../lib/resetDatabase";
 import { USER_EMAIL, USER_PASSWORD } from "./lib";
+
+const MEMBER_EMAIL = "member@example.com";
 
 function enumeratePaths(
   routes: RouteObject[],
@@ -101,6 +105,21 @@ if (Meteor.isClient) {
       await promisify(Meteor.loginWithPassword)(USER_EMAIL, USER_PASSWORD);
       await createFixtureHunt.callPromise();
       await addHuntUser.callPromise({ huntId: fixtureHunt, email: USER_EMAIL });
+      await createUserForTest({
+        email: MEMBER_EMAIL,
+        password: USER_PASSWORD,
+        hunts: [fixtureHunt],
+      });
+      // go back to the default permissions, since the fixture hunt lets every
+      // member send invitations
+      await updateHunt.callPromise({
+        huntId: fixtureHunt,
+        value: {
+          name: FixtureHunt.name,
+          mailingLists: [],
+          hasGuessQueue: true,
+        },
+      });
       invitationCode = await generateHuntInvitationCode.callPromise({
         huntId: fixtureHunt,
       });
@@ -135,22 +154,31 @@ if (Meteor.isClient) {
       return url;
     };
 
-    describe("which are authenticated", function () {
-      before(async function () {
-        await promisify(Meteor.loginWithPassword)(USER_EMAIL, USER_PASSWORD);
-      });
+    for (const [role, email] of [
+      ["an admin", USER_EMAIL],
+      ["an ordinary hunt member", MEMBER_EMAIL],
+    ] as const) {
+      describe(`which are authenticated, as ${role}`, function () {
+        before(async function () {
+          await promisify(Meteor.loginWithPassword)(email, USER_PASSWORD);
+        });
 
-      authenticatedPaths.forEach((p) => {
-        it(`works for path ${p}`, async function () {
-          const url = substituteUrl(p);
-          if (!url) {
-            this.skip();
-          }
+        authenticatedPaths.forEach((p) => {
+          it(`works for path ${p}`, async function () {
+            const url = substituteUrl(p);
+            if (!url) {
+              this.skip();
+            }
 
-          await assertRenders(url);
+            await assertRenders(url);
+          });
+        });
+
+        it("works for a puzzle that doesn't exist", async function () {
+          await assertRenders(`/hunts/${fixtureHunt}/puzzles/nonexistent`);
         });
       });
-    });
+    }
 
     describe("which are unauthenticated", function () {
       before(async function () {
