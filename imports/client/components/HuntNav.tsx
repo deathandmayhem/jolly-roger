@@ -137,7 +137,7 @@ const MenuIcon = styled(FontAwesomeIcon)`
 
 const HuntNav = () => {
   const huntId = useParams<"huntId">().huntId!;
-  const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
+  const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
   const { t } = useTranslation();
 
   if (huntId && hunt) {
