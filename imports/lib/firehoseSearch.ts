@@ -1,8 +1,8 @@
-import type { Mongo } from "meteor/mongo";
 import z from "zod";
 import type { ChatMessageType } from "./models/ChatMessages";
 import { MentionableRoles } from "./models/ChatMessages";
 import type { PuzzleType } from "./models/Puzzles";
+import type { StrictSelector } from "./typedModel/ValidateSelector";
 
 // One word of a search, and the IDs of everything whose name contains it
 export const FirehoseSearchTerm = z.strictObject({
@@ -48,35 +48,42 @@ export function firehoseSearchTerms(
 // the sender's name, or the puzzle's title
 export function firehoseSearchSelector(
   terms: FirehoseSearchTermType[],
-): Mongo.Selector<ChatMessageType> {
+): StrictSelector<ChatMessageType> {
   if (terms.length === 0) {
     return {};
   }
 
   return {
-    $and: terms.map(({ text, senders, mentions, puzzles }) => ({
-      $or: [
-        {
-          "content.children.text": {
-            // we're using a regex to match substrings, so escape the text. We
-            // do that by hand, because MongoDB doesn't support all of the
-            // escapes that RegExp.escape uses
-            $regex: text.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&"),
-            $options: "i",
+    $and: terms.map(
+      ({
+        text,
+        senders,
+        mentions,
+        puzzles,
+      }): StrictSelector<ChatMessageType> => ({
+        $or: [
+          {
+            "content.children.text": {
+              // we're using a regex to match substrings, so escape the text. We
+              // do that by hand, because MongoDB doesn't support all of the
+              // escapes that RegExp.escape uses
+              $regex: text.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&"),
+              $options: "i",
+            },
           },
-        },
-        { "content.children.userId": { $in: mentions } },
-        {
-          "content.children.roleId": {
-            $in: MentionableRoles.filter((role) => `@${role}`.includes(text)),
+          { "content.children.userId": { $in: mentions } },
+          {
+            "content.children.roleId": {
+              $in: MentionableRoles.filter((role) => `@${role}`.includes(text)),
+            },
           },
-        },
-        { sender: { $in: senders } },
-        { puzzle: { $in: puzzles } },
-        ...("jolly-roger".includes(text)
-          ? [{ sender: { $exists: false } }]
-          : []),
-      ],
-    })),
+          { sender: { $in: senders } },
+          { puzzle: { $in: puzzles } },
+          ...("jolly-roger".includes(text)
+            ? [{ sender: { $exists: false } }]
+            : []),
+        ],
+      }),
+    ),
   };
 }

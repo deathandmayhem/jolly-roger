@@ -3,6 +3,7 @@ import type { Subscription } from "meteor/meteor";
 import { Meteor } from "meteor/meteor";
 import { Mongo } from "meteor/mongo";
 import Logger from "../Logger";
+import type { StrictSelector } from "../lib/typedModel/ValidateSelector";
 
 type Projection<T> = Partial<Record<keyof T, 0 | 1>>;
 
@@ -376,7 +377,7 @@ const addObservers = (
 export default async function publishJoinedQuery<T extends { _id: string }>(
   sub: Subscription,
   spec: PublishSpec<T>,
-  query: Mongo.Selector<T>,
+  query: StrictSelector<T>,
 ): Promise<void> {
   validateSpec(spec);
 

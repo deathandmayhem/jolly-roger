@@ -4,6 +4,7 @@ import type { $ZodObjectConfig, $ZodShape, output, util } from "zod/v4/core";
 import { deleted } from "./customTypes";
 import type { Selector, SelectorToResultType } from "./Model";
 import Model, { type SchemaWithId } from "./Model";
+import type ValidateSelector from "./ValidateSelector";
 
 const injectQuery = <S extends Mongo.Selector<any>>(
   selector: S | string | undefined,
@@ -70,100 +71,98 @@ class SoftDeletedModel<Schema extends z.ZodType> extends Model<
     );
   }
 
-  destroyAsync(selector: Selector<SDModelType<Schema>>): Promise<number> {
-    return this.updateAsync(selector, { $set: { deleted: true } } as any, {
-      multi: true,
-    });
+  destroyAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector: S & ValidateSelector<SDModelType<Schema>, S>,
+  ): Promise<number> {
+    return this.updateAsync(
+      selector as any,
+      { $set: { deleted: true } } as any,
+      {
+        multi: true,
+      },
+    );
   }
 
-  undestroyAsync(selector: Selector<SDModelType<Schema>>): Promise<number> {
-    return this.updateAsync(selector, { $set: { deleted: false } } as any, {
-      multi: true,
-    });
+  undestroyAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector: S & ValidateSelector<SDModelType<Schema>, S>,
+  ): Promise<number> {
+    return this.updateAsync(
+      selector as any,
+      { $set: { deleted: false } } as any,
+      {
+        multi: true,
+      },
+    );
   }
 
-  find<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  protected override scopeSelector(
+    selector: Selector<any> | undefined,
+  ): Selector<any> {
+    return injectQuery(selector, { deleted: false });
+  }
+
+  protected override scopeOptions(
+    options: Mongo.Options<any> | undefined,
+  ): Mongo.Options<any> | undefined {
+    return injectOptions(options);
+  }
+
+  findAllowingDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
-  }
-
-  /** @deprecated Use findOneAsync on the server */
-  findOne<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
-    // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
-  }
-
-  findOneAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(
-      injectQuery(selector, { deleted: false }) as any,
-      injectOptions(options),
-    ) as any;
-  }
-
-  findAllowingDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
-    options?: Omit<Mongo.Options<any>, "transform">,
-  ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(selector as any, injectOptions(options)) as any;
+    return this.collection.find(selector ?? {}, injectOptions(options)) as any;
   }
 
   /** @deprecated Use findOneAllowingDeletedAsync on the server */
-  findOneAllowingDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneAllowingDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(selector as any, injectOptions(options)) as any;
+    return this.collection.findOne(
+      selector ?? {},
+      injectOptions(options),
+    ) as any;
   }
 
-  findOneAllowingDeletedAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneAllowingDeletedAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(selector as any, injectOptions(options)) as any;
+    return this.collection.findOneAsync(
+      selector ?? {},
+      injectOptions(options),
+    ) as any;
   }
 
-  findDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Mongo.Cursor<SelectorToResultType<SDModelType<Schema>, S>> {
-    return super.find(
+    return this.collection.find(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;
   }
 
   /** @deprecated Use findOneDeletedAsync on the server */
-  findOneDeleted<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneDeleted<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): SelectorToResultType<SDModelType<Schema>, S> | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- the sync variant is for client code
-    return super.findOne(
+    return this.collection.findOne(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;
   }
 
-  findOneDeletedAsync<S extends Selector<SDModelType<Schema>>>(
-    selector?: S,
+  findOneDeletedAsync<const S extends Selector<SDModelType<Schema>>>(
+    selector?: S & ValidateSelector<SDModelType<Schema>, S>,
     options?: Omit<Mongo.Options<any>, "transform">,
   ): Promise<SelectorToResultType<SDModelType<Schema>, S> | undefined> {
-    return super.findOneAsync(
+    return this.collection.findOneAsync(
       injectQuery(selector, { deleted: true }) as any,
       injectOptions(options),
     ) as any;

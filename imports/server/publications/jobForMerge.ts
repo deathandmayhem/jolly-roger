@@ -11,10 +11,9 @@ definePublication(jobForMerge, {
     }
 
     const caller = await MeteorUsers.findOneAsync(this.userId);
-    const filter = isAdmin(caller)
-      ? { _id: jobId }
-      : { _id: jobId, createdBy: this.userId };
-
-    return Jobs.find(filter);
+    return Jobs.find({
+      _id: jobId,
+      ...(isAdmin(caller) ? {} : { createdBy: this.userId }),
+    });
   },
 });
