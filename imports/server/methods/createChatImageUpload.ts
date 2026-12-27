@@ -1,32 +1,18 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import Puzzles from "../../lib/models/Puzzles";
 import createChatImageUpload from "../../methods/createChatImageUpload";
+import { puzzleMember } from "../access";
 import getS3UploadParams from "../getS3UploadParams";
 import defineMethod from "./defineMethod";
 
 defineMethod(createChatImageUpload, {
-  async run({ puzzleId, mimeType }) {
-    check(this.userId, String);
-
+  access: puzzleMember,
+  run({ mimeType }, { puzzle }) {
     if (!mimeType.startsWith("image/")) {
       throw new Meteor.Error(403, "Only image files can be uploaded in chat.");
     }
 
-    const user = (await MeteorUsers.findOneAsync(this.userId))!;
-
-    const puzzle = await Puzzles.findOneAsync(puzzleId);
-    if (!puzzle) {
-      throw new Meteor.Error(404, "Puzzle not found");
-    }
-
-    if (!user.hunts?.includes(puzzle.hunt)) {
-      throw new Meteor.Error(403, "User is not a member of this hunt");
-    }
-
-    const key = `${puzzle.hunt}/${puzzleId}/${Random.id()}`;
+    const key = `${puzzle.hunt}/${puzzle._id}/${Random.id()}`;
 
     return getS3UploadParams(key, mimeType);
   },

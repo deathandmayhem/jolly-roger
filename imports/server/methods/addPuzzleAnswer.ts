@@ -1,14 +1,12 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import i18n from "i18next";
 import Logger from "../../Logger";
 import { contentFromMessage } from "../../lib/models/ChatMessages";
 import Hunts from "../../lib/models/Hunts";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
-import { userIsInHunt } from "../../lib/permission_stubs";
 import addPuzzleAnswer from "../../methods/addPuzzleAnswer";
 import { answerify } from "../../model-helpers";
+import { puzzleMember } from "../access";
 import createGuessInternal from "../createGuessInternal";
 import GlobalHooks from "../GlobalHooks";
 import { serverLanguage } from "../lang";
@@ -16,34 +14,16 @@ import sendChatMessageInternal from "../sendChatMessageInternal";
 import defineMethod from "./defineMethod";
 
 defineMethod(addPuzzleAnswer, {
-  async run({ puzzleId, answer: rawAnswer }) {
-    check(this.userId, String);
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user) {
-      throw new Meteor.Error(500, "Logged-in user not found");
-    }
-
+  access: puzzleMember,
+  async run({ answer: rawAnswer }, { user, puzzle }) {
     // Normalize up front so the $ne filter, $addToSet, chat message, and
     // hooks all use the same canonical form.
     const answer = answerify(rawAnswer);
-
-    const puzzle = await Puzzles.findOneAsync(puzzleId);
-
-    if (!puzzle) {
-      throw new Meteor.Error(404, "No such puzzle");
-    }
 
     const hunt = await Hunts.findOneAsync(puzzle.hunt);
 
     if (!hunt) {
       throw new Meteor.Error(404, "No such hunt");
-    }
-
-    if (!userIsInHunt(user, hunt._id)) {
-      throw new Meteor.Error(
-        403,
-        `You are not a member of the hunt ${hunt._id} and thus cannot add answers to puzzles in that hunt`,
-      );
     }
 
     if (hunt.hasGuessQueue) {
@@ -57,7 +37,7 @@ defineMethod(addPuzzleAnswer, {
     // the same answer race on this update and exactly one wins.
     const updated = await Puzzles.updateAsync(
       {
-        _id: puzzleId,
+        _id: puzzle._id,
         answers: { $ne: answer },
       },
       {
@@ -73,13 +53,13 @@ defineMethod(addPuzzleAnswer, {
 
     Logger.info("New correct guess", {
       hunt: puzzle.hunt,
-      puzzle: puzzleId,
-      user: this.userId,
+      puzzle: puzzle._id,
+      user: user._id,
       guess: answer,
     });
     await createGuessInternal({
       hunt: puzzle.hunt,
-      puzzle: puzzleId,
+      puzzle: puzzle._id,
       guess: answer,
       state: "correct",
     });
@@ -91,10 +71,10 @@ defineMethod(addPuzzleAnswer, {
     );
     const content = contentFromMessage(message);
     await sendChatMessageInternal({
-      puzzleId,
+      puzzleId: puzzle._id,
       content,
       sender: undefined,
     });
-    await GlobalHooks.runPuzzleSolvedHooks(puzzleId, answer);
+    await GlobalHooks.runPuzzleSolvedHooks(puzzle._id, answer);
   },
 });

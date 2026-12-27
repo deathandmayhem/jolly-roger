@@ -9,9 +9,9 @@ import {
 } from "../../lib/config/activityTracking";
 import ChatMessages from "../../lib/models/ChatMessages";
 import DocumentActivities from "../../lib/models/DocumentActivities";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import puzzleActivityForHunt from "../../lib/publications/puzzleActivityForHunt";
 import roundedTime from "../../lib/roundedTime";
+import { huntMember } from "../access";
 import CallActivities from "../models/CallActivities";
 import definePublication from "./definePublication";
 
@@ -307,16 +307,8 @@ class HuntActivityAggregator {
 }
 
 definePublication(puzzleActivityForHunt, {
+  access: huntMember,
   async run({ huntId }) {
-    if (!this.userId) {
-      return [];
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user?.hunts?.includes(huntId)) {
-      return [];
-    }
-
     let aggregator = await HuntActivityAggregator.get(huntId);
     // Its last subscriber may close it while we wait for it to be ready
     while (aggregator.closed) {

@@ -1,4 +1,5 @@
 import { Meteor } from "meteor/meteor";
+import Documents from "../lib/models/Documents";
 import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import Puzzles from "../lib/models/Puzzles";
@@ -56,10 +57,35 @@ export async function puzzleMember(
   if (!puzzle) {
     throw new Meteor.Error(404, `Puzzle ${puzzleId} not found`);
   }
-  if (!userIsInHunt(user, puzzle.hunt)) {
-    throw new Meteor.Error(403, `You are not a member of hunt ${puzzle.hunt}`);
-  }
+  huntMember(user, { huntId: puzzle.hunt });
   return { user, puzzle };
+}
+
+// Hunt members can still open the pages of deleted puzzles
+export async function puzzleMemberAllowingDeleted(
+  maybeUser: Meteor.User | undefined,
+  { puzzleId }: { puzzleId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const puzzle = await Puzzles.findOneAllowingDeletedAsync(puzzleId);
+  if (!puzzle) {
+    throw new Meteor.Error(404, `Puzzle ${puzzleId} not found`);
+  }
+  huntMember(user, { huntId: puzzle.hunt });
+  return { user, puzzle };
+}
+
+export async function documentMember(
+  maybeUser: Meteor.User | undefined,
+  { documentId }: { documentId: string },
+) {
+  const { user } = loggedIn(maybeUser);
+  const document = await Documents.findOneAsync(documentId);
+  if (!document) {
+    throw new Meteor.Error(404, `Document ${documentId} not found`);
+  }
+  huntMember(user, { huntId: document.hunt });
+  return { user, document };
 }
 
 export function huntAction(action: ConfigurableAction) {

@@ -98,7 +98,7 @@ if (Meteor.isClient) {
       await login("outsider@example.com");
       await assert.isRejected(
         sendChatMessage.callPromise({ puzzleId, content: chatContent }),
-        /not a member of the hunt/,
+        /not a member of hunt/,
       );
 
       await login("member@example.com");
@@ -134,7 +134,10 @@ if (Meteor.isClient) {
         await memberSubscribe(subscribersInc.name);
 
         await login("outsider@example.com");
-        await typedSubscribe.async(subscribersInc, { puzzleId });
+        await assert.isRejected(
+          typedSubscribe.async(subscribersInc, { puzzleId }),
+          /not a member of hunt/,
+        );
         await typedSubscribe.async(subscribersFetch, { puzzleId });
         assert.deepEqual(await Subscribers.find().fetchAsync(), []);
 
@@ -152,7 +155,7 @@ if (Meteor.isClient) {
       await login("outsider@example.com");
       await assert.isRejected(
         listDocumentSheets.callPromise({ documentId }),
-        /not a member of the hunt/,
+        /not a member of hunt/,
       );
 
       // Members get past the membership check to the (unconfigured) script.
@@ -172,7 +175,7 @@ if (Meteor.isClient) {
       await login("outsider@example.com");
       await assert.isRejected(
         insertDocumentImage.callPromise({ documentId, sheetId: 0, image }),
-        /not a member of the hunt/,
+        /not a member of hunt/,
       );
 
       await login("member@example.com");

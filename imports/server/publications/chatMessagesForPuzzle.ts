@@ -1,19 +1,11 @@
 import ChatMessages from "../../lib/models/ChatMessages";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import chatMessagesForPuzzle from "../../lib/publications/chatMessagesForPuzzle";
+import { huntMember } from "../access";
 import definePublication from "./definePublication";
 
 definePublication(chatMessagesForPuzzle, {
-  async run({ puzzleId, huntId }) {
-    if (!this.userId) {
-      return [];
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user?.hunts?.includes(huntId)) {
-      return [];
-    }
-
+  access: huntMember,
+  run({ puzzleId, huntId }) {
     return ChatMessages.find({
       puzzle: puzzleId,
       hunt: huntId,

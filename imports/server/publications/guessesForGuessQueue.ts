@@ -3,20 +3,13 @@ import Hunts from "../../lib/models/Hunts";
 import MeteorUsers from "../../lib/models/MeteorUsers";
 import Puzzles from "../../lib/models/Puzzles";
 import guessesForGuessQueue from "../../lib/publications/guessesForGuessQueue";
+import { huntMember } from "../access";
 import publishJoinedQuery from "../publishJoinedQuery";
 import definePublication from "./definePublication";
 
 definePublication(guessesForGuessQueue, {
+  access: huntMember,
   async run({ huntId }) {
-    if (!this.userId) {
-      return [];
-    }
-
-    const user = await MeteorUsers.findOneAsync(this.userId);
-    if (!user?.hunts?.includes(huntId)) {
-      return [];
-    }
-
     await publishJoinedQuery(
       this,
       {
