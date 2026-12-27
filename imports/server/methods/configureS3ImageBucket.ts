@@ -1,4 +1,3 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import {
@@ -7,21 +6,15 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { userMayConfigureAWS } from "../../lib/permission_stubs";
 import { s3ObjectUrl } from "../../lib/s3";
 import configureS3ImageBucket from "../../methods/configureS3ImageBucket";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureS3ImageBucket, {
+  access: admin,
   async run({ bucketName }) {
-    check(this.userId, String);
-
-    if (!userMayConfigureAWS(await MeteorUsers.findOneAsync(this.userId))) {
-      throw new Meteor.Error(401, "Must be admin to configure S3 settings");
-    }
-
     if (!bucketName) {
       Logger.info("Clearing configured S3 image bucket");
       await Settings.removeAsync({ name: "s3.image_bucket" });

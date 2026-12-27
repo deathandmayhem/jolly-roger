@@ -1,11 +1,9 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { z } from "zod";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { userMayConfigureGdrive } from "../../lib/permission_stubs";
 import configureGdriveCreds from "../../methods/configureGdriveCreds";
+import { admin } from "../access";
 import retrieveOAuthCredential from "../retrieveOAuthCredential";
 import defineMethod from "./defineMethod";
 
@@ -18,13 +16,8 @@ const GdriveIdentity = z.object({
 });
 
 defineMethod(configureGdriveCreds, {
+  access: admin,
   async run({ key, secret }) {
-    check(this.userId, String);
-
-    if (!userMayConfigureGdrive(await MeteorUsers.findOneAsync(this.userId))) {
-      throw new Meteor.Error(401, "Must be admin to configure gdrive");
-    }
-
     const credential = await retrieveOAuthCredential(
       "google",
       key,

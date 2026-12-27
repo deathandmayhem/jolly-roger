@@ -199,60 +199,6 @@ export function userMayUseDiscordBotAPIs(
   return isAdmin(user);
 }
 
-export function userMayConfigureGdrive(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureGoogleOAuth(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureAWS(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureDiscordOAuth(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureDiscordBot(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureEmailBranding(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureServerLanguage(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureTeamName(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
-export function userMayConfigureAssets(
-  user: Pick<Meteor.User, "roles"> | null | undefined,
-): boolean {
-  return isAdmin(user);
-}
-
 export function userMayWritePuzzlesForAnyHunt(
   user: Pick<Meteor.User, "hunts" | "roles"> | null | undefined,
   allHunts: Pick<HuntType, "_id" | "customPermissions">[],

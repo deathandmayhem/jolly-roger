@@ -1,23 +1,14 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import Logger from "../../Logger";
 import { API_BASE } from "../../lib/discord";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { userMayConfigureDiscordOAuth } from "../../lib/permission_stubs";
 import configureDiscordOAuthClient from "../../methods/configureDiscordOAuthClient";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureDiscordOAuthClient, {
+  access: admin,
   async run({ clientId, clientSecret }) {
-    check(this.userId, String);
-
-    if (
-      !userMayConfigureDiscordOAuth(await MeteorUsers.findOneAsync(this.userId))
-    ) {
-      throw new Meteor.Error(401, "Must be admin to configure Discord OAuth");
-    }
-
     if (!clientId && !clientSecret) {
       Logger.info("Disabling discord oauth client");
       await ServiceConfiguration.configurations.removeAsync({

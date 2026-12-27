@@ -1,20 +1,14 @@
-import { check } from "meteor/check";
-import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { userMayConfigureGdrive } from "../../lib/permission_stubs";
 import configureClearGdriveCreds from "../../methods/configureClearGdriveCreds";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureClearGdriveCreds, {
-  async run() {
-    check(this.userId, String);
-    if (!userMayConfigureGdrive(await MeteorUsers.findOneAsync(this.userId))) {
-      throw new Meteor.Error(401, "Must be admin to configure gdrive");
-    }
+  access: admin,
+  async run({ user }) {
     Logger.info("Clearing Gdrive creds", {
-      user: this.userId,
+      user: user._id,
     });
     await Settings.removeAsync({ name: "gdrive.credential" });
   },

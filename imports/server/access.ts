@@ -3,6 +3,7 @@ import Hunts from "../lib/models/Hunts";
 import MeteorUsers from "../lib/models/MeteorUsers";
 import Puzzles from "../lib/models/Puzzles";
 import {
+  checkAdmin,
   checkUserHasPermissionForAction,
   userIsInHunt,
 } from "../lib/permission_stubs";
@@ -26,6 +27,12 @@ export function loggedIn(user: Meteor.User | undefined) {
   if (!user) {
     throw new Meteor.Error(401, "Not logged in");
   }
+  return { user };
+}
+
+export function admin(maybeUser: Meteor.User | undefined) {
+  const { user } = loggedIn(maybeUser);
+  checkAdmin(user);
   return { user };
 }
 

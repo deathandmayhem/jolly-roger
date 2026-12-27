@@ -1,27 +1,18 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
-import { userMayConfigureGoogleOAuth } from "../../lib/permission_stubs";
 import configureGoogleOAuthClient from "../../methods/configureGoogleOAuthClient";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureGoogleOAuthClient, {
+  access: admin,
   async run({ clientId, secret }) {
-    check(this.userId, String);
-
     if (!!clientId !== !!secret) {
       throw new Meteor.Error(
         400,
         "Must provide either both client ID and secret or neither",
       );
-    }
-
-    if (
-      !userMayConfigureGoogleOAuth(await MeteorUsers.findOneAsync(this.userId))
-    ) {
-      throw new Meteor.Error(401, "Must be admin to configure Google OAuth");
     }
 
     Logger.info("Configuring google oauth client", { clientId });

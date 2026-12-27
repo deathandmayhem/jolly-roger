@@ -1,17 +1,13 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import Logger from "../../Logger";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { checkAdmin } from "../../lib/permission_stubs";
 import configureGoogleScriptUrl from "../../methods/configureGoogleScriptUrl";
+import { admin } from "../access";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureGoogleScriptUrl, {
+  access: admin,
   async run({ url }) {
-    check(this.userId, String);
-    checkAdmin(await MeteorUsers.findOneAsync(this.userId));
-
     const app = await Settings.findOneAsync({ name: "google.script" });
     if (!app) {
       throw new Meteor.Error(404, "No image app configured");

@@ -1,20 +1,16 @@
-import { check } from "meteor/check";
 import { Meteor } from "meteor/meteor";
 import { Random } from "meteor/random";
 import type { script_v1 } from "@googleapis/script";
-import MeteorUsers from "../../lib/models/MeteorUsers";
 import Settings from "../../lib/models/Settings";
-import { checkAdmin } from "../../lib/permission_stubs";
 import configureEnsureGoogleScript from "../../methods/configureEnsureGoogleScript";
+import { admin } from "../access";
 import GoogleClient from "../googleClientRefresher";
 import googleScriptContent from "../googleScriptContent";
 import defineMethod from "./defineMethod";
 
 defineMethod(configureEnsureGoogleScript, {
+  access: admin,
   async run() {
-    check(this.userId, String);
-    checkAdmin(await MeteorUsers.findOneAsync(this.userId));
-
     const { script } = GoogleClient;
     if (!script) {
       throw new Meteor.Error("Google client not ready");
