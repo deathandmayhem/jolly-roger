@@ -30,7 +30,7 @@ export default function definePublication<
     hasSideEffects = false,
     run,
   }: {
-    access?: Access<z.output<Args>, Context>;
+    access: Access<z.output<Args>, Context>;
     // Set this if subscribing does something on the server, like joining a call,
     // so that clients get an error if `access` refuses
     hasSideEffects?: boolean;
@@ -68,18 +68,16 @@ export default function definePublication<
           throw error;
         });
 
-      let context = undefined as Context;
-      if (access) {
-        const user = await findRequestUser(this.userId);
-        try {
-          context = await access(user, ...validatedArgs);
-        } catch (error) {
-          // Clients see a refused query as an empty one
-          if (error instanceof Meteor.Error && !hasSideEffects) {
-            return [];
-          }
-          throw error;
+      const user = await findRequestUser(this.userId);
+      let context: Context;
+      try {
+        context = await access(user, ...validatedArgs);
+      } catch (error) {
+        // Clients see a refused query as an empty one
+        if (error instanceof Meteor.Error && !hasSideEffects) {
+          return [];
         }
+        throw error;
       }
 
       return await run.call(this, ...validatedArgs, context);

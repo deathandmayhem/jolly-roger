@@ -13,6 +13,8 @@ const resetDatabaseMethod = new TypedMethod(
 let resetDatabase: (testName: string) => Promise<void>;
 
 if (Meteor.isServer) {
+  const { anyone }: typeof import("../../imports/server/access") =
+    require("../../imports/server/access");
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
   const Migrations: typeof import("../../imports/server/migrations/Migrations").default =
@@ -69,6 +71,7 @@ if (Meteor.isServer) {
   };
 
   defineMethod(resetDatabaseMethod, {
+    access: anyone,
     run({ testName }) {
       return resetDatabase(testName);
     },

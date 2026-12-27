@@ -30,6 +30,8 @@ const getHuntRoles = new TypedMethod(
 );
 
 if (Meteor.isServer) {
+  const { anyone }: typeof import("../../imports/server/access") =
+    require("../../imports/server/access");
   const defineMethod: typeof import("../../imports/server/methods/defineMethod").default =
     require("../../imports/server/methods/defineMethod").default;
 
@@ -40,6 +42,7 @@ if (Meteor.isServer) {
   };
 
   defineMethod(createHuntWithMembers, {
+    access: anyone,
     async run({ memberIds }) {
       assertAppTest();
       const huntId = await Hunts.insertAsync({
@@ -57,6 +60,7 @@ if (Meteor.isServer) {
   });
 
   defineMethod(addUserToRole, {
+    access: anyone,
     async run({ userId, scope, role }) {
       assertAppTest();
       await serverAddUserToRole(userId, scope, role);
@@ -64,6 +68,7 @@ if (Meteor.isServer) {
   });
 
   defineMethod(getHuntRoles, {
+    access: anyone,
     async run({ userId, huntId }) {
       assertAppTest();
       const user = await MeteorUsers.findOneAsync(userId);

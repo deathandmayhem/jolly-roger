@@ -19,7 +19,7 @@ export default function defineMethod<
     access,
     run,
   }: {
-    access?: Access<z.output<Args>, Context>;
+    access: Access<z.output<Args>, Context>;
     run: (
       this: Meteor.MethodThisType,
       ...args: [...z.output<Args>, Context]
@@ -49,11 +49,10 @@ export default function defineMethod<
             }
             throw error;
           });
-        const context = (
-          access
-            ? await access(await findRequestUser(this.userId), ...validatedArgs)
-            : undefined
-        ) as Context;
+        const context = await access(
+          await findRequestUser(this.userId),
+          ...validatedArgs,
+        );
         const result = await run.call(this, ...validatedArgs, context);
         // (Don't sanitize - a badly formatted return value is a server bug)
         return await method.return.parseAsync(result);
