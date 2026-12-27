@@ -42,12 +42,6 @@ const ViewControls = styled.div<{ $canUpdate?: boolean }>`
     /* For very narrow viewports (like iPad Split View) */
     grid-template-columns: 100%;
   }
-
-  .btn {
-    /* Inputs and Button Toolbars are not quite the same height */
-    padding-top: 7px;
-    padding-bottom: 7px;
-  }
 `;
 
 const SearchFormGroup = styled(FormGroup)<{ $canUpdate?: boolean }>`

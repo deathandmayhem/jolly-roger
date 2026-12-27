@@ -187,7 +187,7 @@ export const lightTheme: Theme = {
     },
     spacing: {
       baseUnit: 4,
-      controlHeight: 38,
+      controlHeight: 40,
       menuGutter: 8,
     },
   },
@@ -296,7 +296,7 @@ export const darkTheme: Theme = {
     },
     spacing: {
       baseUnit: 4,
-      controlHeight: 38,
+      controlHeight: 40,
       menuGutter: 8,
     },
   },
