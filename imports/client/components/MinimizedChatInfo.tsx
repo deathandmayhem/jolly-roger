@@ -55,6 +55,7 @@ const SquareIconButton = styled(Button)`
 const MinimizedChatInfo = ({
   huntId,
   puzzleId,
+  disabled,
   callState,
   callDispatch,
   joinCall,
@@ -62,6 +63,7 @@ const MinimizedChatInfo = ({
 }: {
   huntId: string;
   puzzleId: string;
+  disabled: boolean;
   callState: CallState;
   callDispatch: React.Dispatch<Action>;
   joinCall: () => void;
@@ -69,6 +71,7 @@ const MinimizedChatInfo = ({
 }) => {
   const subscriberTopic = `puzzle:${puzzleId}`;
   const rtcDisabled = useTracker(() => Flags.active("disable.webrtc"), []);
+  const hideCall = rtcDisabled || disabled;
 
   const { t } = useTranslation();
 
@@ -115,10 +118,10 @@ const MinimizedChatInfo = ({
       count: callers,
     });
     const andString = t("common.and", " and ");
-    return rtcDisabled
+    return hideCall
       ? viewersString
       : `${viewersString}${andString}${callersString}`;
-  }, [rtcDisabled, callers, viewers, t]);
+  }, [hideCall, callers, viewers, t]);
 
   const idPrefix = useId();
 
@@ -204,7 +207,7 @@ const MinimizedChatInfo = ({
             <FontAwesomeIcon icon={faUsers} />
             {viewers}
           </InfoPill>
-          {!rtcDisabled && (
+          {!hideCall && (
             <InfoPill>
               <FontAwesomeIcon icon={faPhone} />
               {callers}
@@ -212,7 +215,7 @@ const MinimizedChatInfo = ({
           )}
         </div>
       </OverlayTrigger>
-      {rtcDisabled ? null : callButtons}
+      {hideCall ? null : callButtons}
     </MinimizedChatInfoContainer>
   );
 };
