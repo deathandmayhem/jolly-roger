@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import Logger from "../../Logger";
 import { contentFromMessage } from "../../lib/models/ChatMessages";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import Puzzles from "../../lib/models/Puzzles";
@@ -58,7 +59,13 @@ const ChatHooks: Hookset = {
 
   async onPuzzleSolved(puzzleId: string, answer: string) {
     const puzzle = await Puzzles.findOneAsync(puzzleId);
-    if (!puzzle) return;
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping chat announcements", {
+        hook: "onPuzzleSolved",
+        puzzle: puzzleId,
+      });
+      return;
+    }
 
     // If this puzzle has any associated metas, announce that it's solved.
     await sendMessageToPuzzles(
@@ -83,7 +90,13 @@ const ChatHooks: Hookset = {
 
   async onPuzzleNoLongerSolved(puzzleId: string, answer: string) {
     const puzzle = await Puzzles.findOneAsync(puzzleId);
-    if (!puzzle) return;
+    if (!puzzle) {
+      Logger.warn("Puzzle not found, skipping chat announcements", {
+        hook: "onPuzzleNoLongerSolved",
+        puzzle: puzzleId,
+      });
+      return;
+    }
 
     // If this puzzle has any associated metas, announce that it's no longer solved.
     await sendMessageToPuzzles(

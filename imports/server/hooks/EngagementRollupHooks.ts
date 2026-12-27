@@ -1,3 +1,4 @@
+import Logger from "../../Logger";
 import ChatMessages from "../../lib/models/ChatMessages";
 import Guesses from "../../lib/models/Guesses";
 import { recordEngagement } from "../engagementRollup";
@@ -8,7 +9,14 @@ const EngagementRollupHooks: Hookset = {
 
   async onChatMessageCreated(chatMessageId) {
     const message = await ChatMessages.findOneAsync(chatMessageId);
-    if (!message?.sender) {
+    if (!message) {
+      Logger.warn("Chat message not found, skipping engagement rollup", {
+        hook: "onChatMessageCreated",
+        chatMessage: chatMessageId,
+      });
+      return;
+    }
+    if (!message.sender) {
       return;
     }
 
@@ -25,6 +33,10 @@ const EngagementRollupHooks: Hookset = {
   async onGuessCreated(guessId) {
     const guess = await Guesses.findOneAsync(guessId);
     if (!guess) {
+      Logger.warn("Guess not found, skipping engagement rollup", {
+        hook: "onGuessCreated",
+        guess: guessId,
+      });
       return;
     }
 
