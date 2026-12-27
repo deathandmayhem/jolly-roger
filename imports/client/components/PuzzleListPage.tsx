@@ -270,16 +270,10 @@ const PuzzleListView = ({
 
 const PuzzleListPage = () => {
   const huntId = useParams<"huntId">().huntId!;
-
-  // Assertion is safe because hunt is already subscribed and checked by HuntApp
-  const hunt = useTracker(() => Hunts.findOne(huntId)!, [huntId]);
+  const hunt = useTracker(() => Hunts.findOne(huntId), [huntId]);
   const user = useMeteorUser();
   const canUpdate = userHasPermissionForAction(user, hunt, "editPuzzles");
   const canDestroy = userHasPermissionForAction(user, hunt, "deletePuzzles");
-  const requiredPermissionLevelToDestroy = requiredPermissionForAction(
-    hunt,
-    "deletePuzzles",
-  );
 
   const puzzlesLoading = useTypedSubscribe(puzzlesForPuzzleList, {
     huntId,
@@ -291,6 +285,17 @@ const PuzzleListPage = () => {
   useTypedSubscribe(puzzleActivityForHunt, { huntId });
 
   const { t } = useTranslation();
+
+  // HuntApp only renders us if the hunt exists, but it could be deleted while
+  // we're mounted.
+  if (!hunt) {
+    return null;
+  }
+
+  const requiredPermissionLevelToDestroy = requiredPermissionForAction(
+    hunt,
+    "deletePuzzles",
+  );
 
   return loading ? (
     <span>{t("common.loading", "loading")}...</span>
