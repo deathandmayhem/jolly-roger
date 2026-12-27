@@ -26,6 +26,13 @@ function key() {
   return { user: Random.id(), connection: Random.id(), tab: Random.id() };
 }
 
+function createUser() {
+  return Accounts.createUserAsync({
+    email: `${Random.id()}@example.com`,
+    password: "password",
+  });
+}
+
 function rowsFor(user: string) {
   return AttentionTransitions.find({ user }, { sort: { ts: 1 } }).fetchAsync();
 }
@@ -265,7 +272,7 @@ describe("attention log", function () {
   });
 
   it("writes nothing for a repeated report", async function () {
-    const user = Random.id();
+    const user = await createUser();
     const tab = Random.id();
     const connection = openConnection();
 
@@ -277,7 +284,7 @@ describe("attention log", function () {
   });
 
   it("dates each change by the age the client reported", async function () {
-    const user = Random.id();
+    const user = await createUser();
     const connection = openConnection();
 
     const before = Date.now();
@@ -303,10 +310,7 @@ describe("attention log", function () {
   });
 
   it("records the hunt once the user joins it", async function () {
-    const user = await Accounts.createUserAsync({
-      email: `${Random.id()}@example.com`,
-      password: "password",
-    });
+    const user = await createUser();
     const hunt = Random.id();
     const tab = Random.id();
     const connection = openConnection();
@@ -326,7 +330,7 @@ describe("attention log", function () {
   });
 
   it("drops reports from a connection that has already closed", async function () {
-    const user = Random.id();
+    const user = await createUser();
     const tab = Random.id();
     const connection = openConnection();
 
@@ -422,7 +426,7 @@ describe("attention log", function () {
     });
 
     it("closes every reported tab when turned on, and discards reports until turned off", async function () {
-      const user = Random.id();
+      const user = await createUser();
       const tab = Random.id();
       const connection = openConnection();
       const report = () => sendReport(user, connection, tab);

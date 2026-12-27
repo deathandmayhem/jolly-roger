@@ -13,7 +13,7 @@ files:
   - imports/server/models/AttentionReducerCheckpoints.ts
   - imports/server/models/AttentionStates.ts
   - imports/server/models/AttentionTransitions.ts
-updated: 2026-12-24
+updated: 2026-12-26T20:41:36-08:00
 ---
 
 # Attention Tracking
