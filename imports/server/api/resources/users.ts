@@ -4,6 +4,7 @@ import express from "express";
 import z from "zod";
 import MeteorUsers from "../../../lib/models/MeteorUsers";
 import { primaryEmail } from "../../../lib/models/User";
+import { loggedIn } from "../../access";
 import validatedHandler from "../validatedHandler";
 
 const users = express.Router();
@@ -40,7 +41,8 @@ users.get(
   "/:email",
   validatedHandler("GET /users/:email", {
     params: z.strictObject({ email: z.string() }),
-    async run({ params: { email } }, res) {
+    access: loggedIn,
+    async run({ params: { email } }, _, res) {
       const user = await findUserByEmail(email);
       if (!user) {
         res.sendStatus(404);
