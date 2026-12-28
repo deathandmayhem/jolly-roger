@@ -71,12 +71,12 @@ const TagDiv = styled.div<{
   ${({ $isAdministrivia }) =>
     $isAdministrivia &&
     css`
-      background-color: #ff7;
+      background-color: #d9b8ff;
     `}
   ${({ $isMeta }) =>
     $isMeta &&
     css`
-      background-color: #ffd57f;
+      background-color: #ffb870;
     `}
   ${({ $isGroup }) =>
     $isGroup &&
