@@ -110,7 +110,7 @@ const StyledRow = styled.div<{ $state: GuessType["state"] }>`
     grid-column: 1 / -1;
   }
 
-  :hover {
+  &:hover {
     background-color: ${({ theme, $state }) =>
       theme.colors.guess[$state].hoverBackground};
   }
@@ -171,7 +171,7 @@ const StyledPuzzleTimestamp = styled(StyledCell)`
   ${mediaBreakpointDown(
     compactViewBreakpoint,
     css`
-      ::after {
+      &::after {
         content: " submitted by ";
         white-space: pre;
       }

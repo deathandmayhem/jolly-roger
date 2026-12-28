@@ -11,6 +11,7 @@ import FormCheck from "react-bootstrap/FormCheck";
 import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "styled-components";
 import Documents from "../../lib/models/Documents";
 import Peers from "../../lib/models/mediasoup/Peers";
 import type { PuzzleType } from "../../lib/models/Puzzles";
@@ -166,6 +167,7 @@ const PuzzleDeleteModal = ({
   const idPrefix = useId();
 
   const { t } = useTranslation();
+  const { reactSelectTheme } = useTheme();
 
   const modal = (
     <Modal show={visible} onHide={hide}>
@@ -202,6 +204,7 @@ const PuzzleDeleteModal = ({
             options={replacementOptions}
             value={replacementId}
             onChange={setReplacementIdCallback}
+            theme={reactSelectTheme}
           />
           {replacementId && thisPuzzleHasSheets && replacementHasSheets && (
             <FormCheck
