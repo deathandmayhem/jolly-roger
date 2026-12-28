@@ -241,11 +241,12 @@ const PuzzleListView = ({
         <PuzzleListToolbar>
           <div>
             {t(
-              "puzzleList.filteredPuzzleCountMessage",
-              "Showing {{retainedCount}} of {{allPuzzlesCount}} items",
+              "puzzleList.solvedCountMessage",
+              "{{solvedCount}}/{{solvableCount}} solved • {{shownCount}} shown",
               {
-                retainedCount: list.shownCount,
-                allPuzzlesCount: list.totalCount,
+                solvedCount: list.solvedCount,
+                solvableCount: list.solvableCount,
+                shownCount: list.shownCount,
               },
             )}
           </div>

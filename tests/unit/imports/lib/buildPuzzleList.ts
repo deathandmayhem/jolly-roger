@@ -90,7 +90,8 @@ describe("buildPuzzleList", function () {
     assert.deepEqual(sectionKeys(list.sections), ["ungrouped"]);
     assert.deepEqual(puzzleIds(list.sections[0]), [unsolved._id, noAnswer._id]);
     assert.equal(list.shownCount, 2);
-    assert.equal(list.totalCount, 3);
+    assert.equal(list.solvedCount, 1);
+    assert.equal(list.solvableCount, 2);
   });
 
   it("falls back to solved puzzles when only solved puzzles match", function () {
@@ -306,6 +307,78 @@ describe("buildPuzzleList", function () {
       withUnloadedTag._id,
     ]);
     assert.deepEqual(list.sections[0]?.suppressedTagIds, []);
+  });
+
+  describe("group progress", function () {
+    const solved = { answers: ["ANSWER"] };
+
+    it("needs every meta to be solved when there are several", function () {
+      const plain = makePuzzle("Plain", ["group:p1"]);
+      const metaA = makePuzzle("A", ["group:p1", "meta-for:p1"], solved);
+      const metaB = makePuzzle("B", ["group:p1", "meta-for:p1"]);
+      const before = build({ puzzles: [plain, metaA, metaB] });
+      assert.deepEqual(before.sections[0]?.progress, {
+        solvedCount: 1,
+        solvableCount: 3,
+        solvedMetaCount: 1,
+        metaCount: 2,
+        complete: false,
+      });
+      const after = build({
+        puzzles: [plain, metaA, { ...metaB, answers: ["ANSWER"] }],
+      });
+      assert.deepEqual(after.sections[0]?.progress, {
+        solvedCount: 2,
+        solvableCount: 3,
+        solvedMetaCount: 2,
+        metaCount: 2,
+        complete: true,
+      });
+    });
+
+    it("needs every puzzle to be solved without a meta for the group", function () {
+      const plain = makePuzzle("Plain", ["group:p2"]);
+      const otherMeta = makePuzzle(
+        "Other",
+        ["group:p2", "meta-for:other"],
+        solved,
+      );
+      const before = build({ puzzles: [plain, otherMeta] });
+      assert.isFalse(before.sections[0]?.progress?.complete);
+      const after = build({
+        puzzles: [{ ...plain, answers: ["ANSWER"] }, otherMeta],
+      });
+      assert.isTrue(after.sections[0]?.progress?.complete);
+    });
+
+    it("counts nested and hidden puzzles once each", function () {
+      const list = build({
+        puzzles: [
+          makePuzzle("Outer", ["group:p3"]),
+          makePuzzle("X", ["group:p3", "group:p3x"], solved),
+          makePuzzle("Y", ["group:p3", "group:p3y"]),
+          makePuzzle("XY", ["group:p3", "group:p3x", "group:p3y"], solved),
+        ],
+        showSolved: false,
+      });
+      assert.lengthOf(list.sections, 1);
+      const progress = list.sections[0]?.progress;
+      assert.equal(progress?.solvedCount, 2);
+      assert.equal(progress?.solvableCount, 4);
+    });
+
+    it("ignores puzzles with no expected answer", function () {
+      const pinned = makePuzzle("Pinned", ["group:p4"], {
+        expectedAnswerCount: 0,
+      });
+      const alone = build({ puzzles: [pinned] });
+      assert.isUndefined(alone.sections[0]?.progress);
+      const list = build({
+        puzzles: [pinned, makePuzzle("Solved", ["group:p4"], solved)],
+      });
+      assert.equal(list.sections[0]?.progress?.solvableCount, 1);
+      assert.isTrue(list.sections[0]?.progress?.complete);
+    });
   });
 
   it("lists shown puzzles by creation time in unlock mode", function () {

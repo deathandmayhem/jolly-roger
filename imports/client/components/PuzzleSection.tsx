@@ -13,6 +13,7 @@ import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import Button from "../rigging/Button";
 import { focusRing } from "../rigging/styling/mixins";
 import { radius } from "../rigging/styling/tokens";
+import PuzzleGroupStatus from "./PuzzleGroupStatus";
 import PuzzleList from "./PuzzleList";
 import { mediaBreakpointDown } from "./styling/responsive";
 import Tag from "./Tag";
@@ -228,6 +229,7 @@ const PuzzleSection = ({
             </SectionLabel>
           )}
         </PuzzleGroupLabels>
+        {section.progress && <PuzzleGroupStatus progress={section.progress} />}
         {section.kind === "tag" && onAddPuzzle && (
           <AddPuzzleButton
             variant="outline-dark"

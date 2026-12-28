@@ -254,7 +254,14 @@
     "organizeBy": "排序方式",
     "byGroup": "按分区",
     "byUnlock": "按解锁",
-    "filteredPuzzleCountMessage": "共有 {{allPuzzlesCount}} 道谜题，显示 {{retainedCount}} 道",
+    "solvedCountMessage": "已解 {{solvedCount}}/{{solvableCount}} 道 • 显示 {{shownCount}} 道",
+    "groupStatus": {
+      "complete": "已完成",
+      "solved": "已解 {{solvedCount}}/{{solvableCount}}",
+      "metaSolved": "Meta 已解",
+      "allMetasSolved": "所有 Meta 已解",
+      "metas": "Meta {{solvedMetaCount}}/{{metaCount}}"
+    },
     "bookmarked": "已关注",
     "noGroupSpecified": "未指定分区",
     "deletedPuzzlesGroup": {
