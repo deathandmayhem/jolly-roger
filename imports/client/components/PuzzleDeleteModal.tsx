@@ -43,9 +43,12 @@ interface PuzzleSelectOption {
 
 const PuzzleDeleteModal = ({
   puzzle,
+  returnFocus,
   ref,
 }: {
   puzzle: PuzzleType;
+  // The button that led here
+  returnFocus: React.RefObject<HTMLElement | null>;
   ref: React.Ref<PuzzleDeleteModalHandle>;
 }) => {
   const [visible, setVisible] = useState(true);
@@ -170,7 +173,7 @@ const PuzzleDeleteModal = ({
   const { reactSelectTheme } = useTheme();
 
   const modal = (
-    <Modal show={visible} onHide={hide}>
+    <Modal show={visible} onHide={hide} returnFocus={returnFocus}>
       <Modal.Header closeButton>
         <Modal.Title>
           {t("puzzle.delete.modalTitle", "Delete Puzzle")}

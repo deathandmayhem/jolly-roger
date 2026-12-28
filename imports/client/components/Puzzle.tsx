@@ -154,7 +154,7 @@ const Puzzle = React.memo(
       puzzle.hunt,
     );
     const showEdit = canUpdate && !operatorActionsHidden;
-    const showDestroy = canDestroy && !operatorActionsHidden;
+    const showDestroy = canDestroy && !operatorActionsHidden && !puzzle.deleted;
 
     // Generating the edit modals for all puzzles is expensive, so we do it
     // lazily. The first time the modal button is clicked, we change this state
@@ -166,6 +166,9 @@ const Puzzle = React.memo(
     const [renderDeleteModal, setRenderDeleteModal] = useState(false);
     const deleteModalRef =
       useRef<React.ComponentRef<typeof PuzzleDeleteModal>>(null);
+
+    // Whichever button leads to deleting the puzzle
+    const deleteOpenerRef = useRef<HTMLButtonElement>(null);
 
     const onEdit = useCallback(
       (
@@ -203,6 +206,7 @@ const Puzzle = React.memo(
       }
       return (
         <StyledButton
+          ref={deleteOpenerRef}
           onClick={onShowEditModal}
           variant={theme.basicMode}
           size="sm"
@@ -212,12 +216,14 @@ const Puzzle = React.memo(
         </StyledButton>
       );
     }, [showEdit, onShowEditModal, theme.basicMode, t]);
+    // This is normally in the edit form, but not everyone can get to that
     const deleteButton = useMemo(() => {
-      if (!showDestroy || puzzle.deleted) {
+      if (!showDestroy || showEdit) {
         return null;
       }
       return (
         <StyledButton
+          ref={deleteOpenerRef}
           onClick={onShowDeleteModal}
           variant={theme.basicMode}
           size="sm"
@@ -226,7 +232,7 @@ const Puzzle = React.memo(
           <FontAwesomeIcon icon={faMinus} />
         </StyledButton>
       );
-    }, [showDestroy, puzzle.deleted, onShowDeleteModal, theme.basicMode, t]);
+    }, [showDestroy, showEdit, onShowDeleteModal, theme.basicMode, t]);
 
     // id, title, answer, tags
     const linkTarget = `/hunts/${puzzle.hunt}/puzzles/${puzzle._id}`;
@@ -260,11 +266,16 @@ const Puzzle = React.memo(
             huntId={puzzle.hunt}
             tags={allTags}
             onSubmit={onEdit}
+            onDelete={showDestroy ? onShowDeleteModal : undefined}
             showOnMount
           />
         ) : null}
         {renderDeleteModal && (
-          <PuzzleDeleteModal ref={deleteModalRef} puzzle={puzzle} />
+          <PuzzleDeleteModal
+            ref={deleteModalRef}
+            puzzle={puzzle}
+            returnFocus={deleteOpenerRef}
+          />
         )}
         <PuzzleControlButtonsColumn>
           <ButtonGroup>

@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { assert } from "chai";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Modal from "../../../../../imports/client/rigging/Modal";
 
 const Example = ({ backdrop }: { backdrop?: "static" }) => {
@@ -46,6 +46,35 @@ describe("Modal", function () {
     assert.isNull(screen.queryByRole("dialog"));
     await waitFor(() =>
       assert.equal(document.activeElement, screen.getByText("Open")),
+    );
+  });
+
+  it("can give focus to something else when closed", async function () {
+    const Deck = () => {
+      const [show, setShow] = useState(false);
+      const wheel = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button type="button" ref={wheel}>
+            Wheel
+          </button>
+          <button type="button" onClick={() => setShow(true)}>
+            Open
+          </button>
+          <Modal show={show} onHide={() => setShow(false)} returnFocus={wheel}>
+            <Modal.Header closeButton>
+              <Modal.Title>Parley</Modal.Title>
+            </Modal.Header>
+          </Modal>
+        </>
+      );
+    };
+    render(<Deck />);
+    const dialog = open();
+    await waitFor(() => assert.isTrue(dialog.contains(document.activeElement)));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      assert.equal(document.activeElement, screen.getByText("Wheel")),
     );
   });
 

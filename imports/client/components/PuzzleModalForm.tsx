@@ -5,8 +5,10 @@ import React, {
   useImperativeHandle,
   useRef,
 } from "react";
+import { useTranslation } from "react-i18next";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import type { TagType } from "../../lib/models/Tags";
+import Button from "../rigging/Button";
 import Loading from "./Loading";
 import type { ModalFormHandle } from "./ModalForm";
 import ModalForm from "./ModalForm";
@@ -34,6 +36,8 @@ export interface PuzzleModalFormProps {
     callback: (error?: Error) => void,
   ) => void;
   showOnMount?: boolean;
+  // Asks for confirmation. Without this, there's no button to delete the puzzle.
+  onDelete?: () => void;
   ref?: React.Ref<PuzzleModalFormHandle>;
 }
 
@@ -42,6 +46,7 @@ const PuzzleModalForm = ({
   puzzle,
   tags,
   onSubmit,
+  onDelete,
   showOnMount,
   ref,
 }: PuzzleModalFormProps) => {
@@ -76,6 +81,19 @@ const PuzzleModalForm = ({
     }
   }, [showOnMount]);
 
+  const { t } = useTranslation();
+  const deleteButton = onDelete && (
+    <Button
+      variant="outline-danger"
+      onClick={() => {
+        formRef.current?.hide();
+        onDelete();
+      }}
+    >
+      {`${t("puzzle.delete.deletePuzzle", "Delete puzzle")}...`}
+    </Button>
+  );
+
   return (
     <Suspense
       fallback={
@@ -89,6 +107,7 @@ const PuzzleModalForm = ({
         title={title}
         onSubmit={submit}
         submitDisabled={disabled}
+        secondaryAction={deleteButton}
       >
         {fields}
       </ModalForm>

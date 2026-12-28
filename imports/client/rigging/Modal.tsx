@@ -7,7 +7,7 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { createContext, use, useId } from "react";
 import styled from "styled-components";
 import CloseButton from "./CloseButton";
@@ -102,10 +102,18 @@ export interface ModalProps {
   size?: "lg";
   // Set to "static" to not hide when clicking outside of the modal
   backdrop?: "static";
+  // What to focus after hiding, instead of whatever was focused before showing
+  returnFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }
 
-const OpenModal = ({ onHide, size, backdrop, children }: ModalProps) => {
+const OpenModal = ({
+  onHide,
+  size,
+  backdrop,
+  returnFocus,
+  children,
+}: ModalProps) => {
   const titleId = useId();
   const { refs, context } = useFloating({
     open: true,
@@ -131,7 +139,11 @@ const OpenModal = ({ onHide, size, backdrop, children }: ModalProps) => {
   return (
     <FloatingPortal>
       <Backdrop lockScroll onMouseDown={onBackdropMouseDown}>
-        <FloatingFocusManager context={context} initialFocus={refs.floating}>
+        <FloatingFocusManager
+          context={context}
+          initialFocus={refs.floating}
+          returnFocus={returnFocus}
+        >
           <Dialog
             ref={refs.setFloating}
             $large={size === "lg"}

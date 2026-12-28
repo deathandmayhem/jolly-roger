@@ -19,6 +19,10 @@ const StyledModalTitle = styled(Modal.Title)`
   hyphens: auto;
 `;
 
+const SecondaryAction = styled.div`
+  margin-right: auto;
+`;
+
 export type ModalFormHandle = {
   show: () => void;
   hide: () => void;
@@ -31,6 +35,8 @@ const ModalForm = (props: {
   submitStyle?: ButtonVariant;
   submitDisabled?: boolean;
   closeDisabled?: boolean;
+  // Shown at the other end of the footer from the usual buttons
+  secondaryAction?: React.ReactNode;
   onSubmit: (callback: () => void) => void;
   children: React.ReactNode;
   ref: React.Ref<ModalFormHandle>;
@@ -86,6 +92,9 @@ const ModalForm = (props: {
         </Modal.Header>
         <Modal.Body>{props.children}</Modal.Body>
         <Modal.Footer>
+          {props.secondaryAction && (
+            <SecondaryAction>{props.secondaryAction}</SecondaryAction>
+          )}
           <Button
             variant="light"
             onClick={hide}
