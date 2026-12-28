@@ -1087,7 +1087,7 @@ class SFU {
           initiatingServer: serverId,
           receivingServer: transportAppData.server,
           transportId: ptransport.id,
-          ip: ptransport.tuple.localIp,
+          ip: ptransport.tuple.localAddress,
           port: ptransport.tuple.localPort,
           srtpParameters: ptransport.srtpParameters
             ? JSON.stringify(ptransport.srtpParameters)
@@ -1145,7 +1145,7 @@ class SFU {
             initiatingServer: transportAppData.server,
             receivingServer: serverId,
             transportId: ptransport.id,
-            ip: ptransport.tuple.localIp,
+            ip: ptransport.tuple.localAddress,
             port: ptransport.tuple.localPort,
             srtpParameters: ptransport.srtpParameters
               ? JSON.stringify(ptransport.srtpParameters)
