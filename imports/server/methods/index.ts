@@ -51,6 +51,7 @@ import "./makeUserEmailPrimary";
 import "./mediasoupAckConsumer";
 import "./mediasoupAckPeerRemoteMute";
 import "./mediasoupConnectTransport";
+import "./mediasoupGetTurnConfig";
 import "./mediasoupRemoteMutePeer";
 import "./mediasoupSetPeerState";
 import "./mediasoupSetProducerPaused";
