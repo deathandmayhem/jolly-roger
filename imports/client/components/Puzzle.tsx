@@ -1,3 +1,4 @@
+import { faCheck } from "@fortawesome/free-solid-svg-icons/faCheck";
 import { faEdit } from "@fortawesome/free-solid-svg-icons/faEdit";
 import { faMinus } from "@fortawesome/free-solid-svg-icons/faMinus";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
@@ -15,6 +16,7 @@ import updatePuzzle from "../../methods/updatePuzzle";
 import { useOperatorActionsHiddenForHunt } from "../hooks/persisted-state";
 import Button from "../rigging/Button";
 import ButtonGroup from "../rigging/ButtonGroup";
+import { variants } from "../rigging/styling/tokens";
 import BookmarkButton from "./BookmarkButton";
 import PuzzleActivity from "./PuzzleActivity";
 import PuzzleAnswer from "./PuzzleAnswer";
@@ -82,6 +84,18 @@ const PuzzleTitleColumn = styled(PuzzleColumn)`
   flex: 4;
   overflow-wrap: break-word;
   order: -1;
+`;
+
+const SolvedCheck = styled.span`
+  position: relative;
+  color: ${variants.success.accent};
+`;
+
+const ScreenReaderText = styled.span`
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 `;
 
 const PuzzleActivityColumn = styled(PuzzleColumn)`
@@ -258,6 +272,8 @@ const Puzzle = React.memo(
       );
     });
 
+    const solvedText = t("puzzleList.solved", "Solved");
+
     return (
       <PuzzleDiv $solvedness={solvedness}>
         {showEditModal ? (
@@ -293,6 +309,16 @@ const Puzzle = React.memo(
         </PuzzleControlButtonsColumn>
         <PuzzleTitleColumn>
           <Link to={linkTarget}>{puzzle.title}</Link>
+          {solvedness === "solved" && (
+            <>
+              {/* Keep the check on the same line as the end of the title */}
+              {"\u00A0"}
+              <SolvedCheck title={solvedText}>
+                <FontAwesomeIcon icon={faCheck} />
+                <ScreenReaderText>{solvedText}</ScreenReaderText>
+              </SolvedCheck>
+            </>
+          )}
         </PuzzleTitleColumn>
         <PuzzleActivityColumn>
           {solvedness === "unsolved" && (

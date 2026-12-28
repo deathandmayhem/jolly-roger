@@ -255,6 +255,7 @@
     "byGroup": "按分区",
     "byUnlock": "按解锁",
     "solvedCountMessage": "已解 {{solvedCount}}/{{solvableCount}} 道 • 显示 {{shownCount}} 道",
+    "solved": "已解",
     "groupStatus": {
       "complete": "已完成",
       "solved": "已解 {{solvedCount}}/{{solvableCount}}",
