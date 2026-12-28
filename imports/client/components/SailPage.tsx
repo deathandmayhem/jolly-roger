@@ -13,6 +13,9 @@ import Badge from "../rigging/Badge";
 import Button from "../rigging/Button";
 import ButtonGroup from "../rigging/ButtonGroup";
 import Dropdown from "../rigging/Dropdown";
+import DropdownItem from "../rigging/DropdownItem";
+import DropdownMenu from "../rigging/DropdownMenu";
+import DropdownToggle from "../rigging/DropdownToggle";
 import FormCheck from "../rigging/FormCheck";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
@@ -343,13 +346,11 @@ const OverlaySpecimens = () => {
           <Button variant="secondary">Popover</Button>
         </OverlayTrigger>
         <Dropdown>
-          <Dropdown.Toggle variant="secondary">Dropdown</Dropdown.Toggle>
-          <Dropdown.Menu>
-            <Dropdown.Item as="button">Item</Dropdown.Item>
-            <Dropdown.Item as="button" active>
-              Active item
-            </Dropdown.Item>
-          </Dropdown.Menu>
+          <DropdownToggle variant="secondary">Dropdown</DropdownToggle>
+          <DropdownMenu>
+            <DropdownItem>Item</DropdownItem>
+            <DropdownItem active>Active item</DropdownItem>
+          </DropdownMenu>
         </Dropdown>
         <Button variant="secondary" onClick={() => setShowModal(true)}>
           Modal

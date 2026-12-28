@@ -24,15 +24,11 @@ import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
 import Container from "../rigging/Container";
 import Dropdown from "../rigging/Dropdown";
+import DropdownDivider from "../rigging/DropdownDivider";
 import DropdownHeader from "../rigging/DropdownHeader";
 import DropdownItem from "../rigging/DropdownItem";
 import DropdownMenu from "../rigging/DropdownMenu";
 import DropdownToggle from "../rigging/DropdownToggle";
-import Nav from "../rigging/Nav";
-import Navbar from "../rigging/Navbar";
-import NavbarBrand from "../rigging/NavbarBrand";
-import NavItem from "../rigging/NavItem";
-import NavLink from "../rigging/NavLink";
 import ConnectionStatus from "./ConnectionStatus";
 import HuntNav from "./HuntNav";
 import Loading from "./Loading";
@@ -41,6 +37,7 @@ import { NavBarHeight } from "./styling/constants";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const Breadcrumb = styled.nav`
+  margin-left: 16px;
   display: flex;
   align-items: center;
   height: ${NavBarHeight};
@@ -86,10 +83,20 @@ const BreadcrumbItem = styled.li`
     }
   }
 `;
-const NavbarInset = styled(Navbar)`
+const NavbarInset = styled.div`
+  display: flex;
+  align-items: center;
   margin-top: env(safe-area-inset-top, 0);
   padding-left: env(safe-area-inset-right, 0);
   padding-right: calc(env(safe-area-inset-right, 0) + 4px);
+`;
+
+const UserMenuToggle = styled(DropdownToggle)`
+  && {
+    flex: 0 0 auto;
+    color: ${({ theme }) => theme.colors.text};
+    text-decoration: none;
+  }
 `;
 
 const NavUsername = styled.span`
@@ -270,89 +277,82 @@ const AppNavbar = ({
   const theme = useTheme();
   return (
     <NavbarInset
-      variant="light"
       style={{
         backgroundColor: theme.colors.navBarBackground,
         borderBottom: `1px solid ${theme.colors.navBarBottomBorder}`,
       }}
-      className="py-0"
     >
-      <NavbarBrand className="p-0">
-        <Link to="/">
-          <Brand
-            src={brandSrc}
-            alt="Jolly Roger logo"
-            srcSet={`${brandSrc} 1x, ${brandSrc2x} 2x`}
-          />
-        </Link>
-      </NavbarBrand>
+      <Link to="/">
+        <Brand
+          src={brandSrc}
+          alt="Jolly Roger logo"
+          srcSet={`${brandSrc} 1x, ${brandSrc2x} 2x`}
+        />
+      </Link>
       {breadcrumbsComponent}
       {huntId && (
         <HuntNavWrapper>
           <HuntNav />
         </HuntNavWrapper>
       )}
-      <Nav className="ml-auto">
-        <Dropdown as={NavItem}>
-          <DropdownToggle as={NavLink}>
-            <FontAwesomeIcon icon={faUser} />{" "}
-            <NavUsername>{displayName}</NavUsername>
-          </DropdownToggle>
-          <DropdownMenu align="end">
-            <DropdownItem as={Link} to={`/users/${userId}`} eventKey="1">
-              {t("navigation.myProfile", "My profile")}
+      <Dropdown placement="bottom-end">
+        <UserMenuToggle variant="link">
+          <FontAwesomeIcon icon={faUser} />{" "}
+          <NavUsername>{displayName}</NavUsername>
+        </UserMenuToggle>
+        <DropdownMenu>
+          <DropdownItem to={`/users/${userId}`}>
+            {t("navigation.myProfile", "My profile")}
+          </DropdownItem>
+          <DropdownItem
+            to="https://github.com/deathandmayhem/jolly-roger/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("navigation.reportAnIssue", "Report an issue")}
+          </DropdownItem>
+          {userIsAdmin ? (
+            <DropdownItem to="/setup">
+              {t("navigation.serverSetup", "Server setup")}
             </DropdownItem>
-            <DropdownItem
-              eventKey="2"
-              href="https://github.com/deathandmayhem/jolly-roger/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("navigation.reportAnIssue", "Report an issue")}
-            </DropdownItem>
-            {userIsAdmin ? (
-              <DropdownItem as={Link} to="/setup" eventKey="4">
-                {t("navigation.serverSetup", "Server setup")}
-              </DropdownItem>
-            ) : undefined}
-            <DropdownItem eventKey="3" onClick={logout}>
-              {t("navigation.signOut", "Sign out")}
-            </DropdownItem>
-            <Dropdown.Divider />
-            <DropdownHeader>
-              {t("navigation.theme.header", "Theme")}
-            </DropdownHeader>
-            <DropdownItem onClick={setAutoMode} active={appTheme === "auto"}>
-              <FontAwesomeIcon icon={faWandMagicSparkles} />{" "}
-              {t("navigation.theme.auto", "Auto")}
-            </DropdownItem>
-            <DropdownItem onClick={setLightMode} active={appTheme === "light"}>
-              <FontAwesomeIcon icon={faSun} />{" "}
-              {t("navigation.theme.light", "Light mode")}
-            </DropdownItem>
-            <DropdownItem onClick={setDarkMode} active={appTheme === "dark"}>
-              <FontAwesomeIcon icon={faMoon} />{" "}
-              {t("navigation.theme.dark", "Dark mode")}
-            </DropdownItem>
-            <Dropdown.Divider />
-            <DropdownHeader>
-              {t("navigation.language", "Language")}
-            </DropdownHeader>
-            <DropdownItem
-              onClick={() => changeLanguage("en")}
-              active={i18n.resolvedLanguage === "en"}
-            >
-              English
-            </DropdownItem>
-            <DropdownItem
-              onClick={() => changeLanguage("zh")}
-              active={i18n.resolvedLanguage === "zh"}
-            >
-              中文
-            </DropdownItem>
-          </DropdownMenu>
-        </Dropdown>
-      </Nav>
+          ) : undefined}
+          <DropdownItem onClick={logout}>
+            {t("navigation.signOut", "Sign out")}
+          </DropdownItem>
+          <DropdownDivider />
+          <DropdownHeader>
+            {t("navigation.theme.header", "Theme")}
+          </DropdownHeader>
+          <DropdownItem onClick={setAutoMode} active={appTheme === "auto"}>
+            <FontAwesomeIcon icon={faWandMagicSparkles} />{" "}
+            {t("navigation.theme.auto", "Auto")}
+          </DropdownItem>
+          <DropdownItem onClick={setLightMode} active={appTheme === "light"}>
+            <FontAwesomeIcon icon={faSun} />{" "}
+            {t("navigation.theme.light", "Light mode")}
+          </DropdownItem>
+          <DropdownItem onClick={setDarkMode} active={appTheme === "dark"}>
+            <FontAwesomeIcon icon={faMoon} />{" "}
+            {t("navigation.theme.dark", "Dark mode")}
+          </DropdownItem>
+          <DropdownDivider />
+          <DropdownHeader>
+            {t("navigation.language", "Language")}
+          </DropdownHeader>
+          <DropdownItem
+            onClick={() => changeLanguage("en")}
+            active={i18n.resolvedLanguage === "en"}
+          >
+            English
+          </DropdownItem>
+          <DropdownItem
+            onClick={() => changeLanguage("zh")}
+            active={i18n.resolvedLanguage === "zh"}
+          >
+            中文
+          </DropdownItem>
+        </DropdownMenu>
+      </Dropdown>
     </NavbarInset>
   );
 };

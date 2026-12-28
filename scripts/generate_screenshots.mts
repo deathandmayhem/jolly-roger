@@ -925,8 +925,8 @@ async function main() {
         setup: async (p) => {
           await dismissAllNotifications(p);
           // Switch language to Chinese via the navbar dropdown
-          await p.locator(".nav-link", { has: p.locator(".fa-user") }).click();
-          await p.locator(".dropdown-item", { hasText: "中文" }).click();
+          await p.locator("button", { has: p.locator(".fa-user") }).click();
+          await p.locator('[role="menuitem"]', { hasText: "中文" }).click();
           await p.waitForTimeout(500);
         },
       },

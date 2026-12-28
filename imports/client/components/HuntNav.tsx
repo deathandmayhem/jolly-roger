@@ -10,10 +10,9 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useParams } from "react-router";
 import styled, { css } from "styled-components";
 import Hunts from "../../lib/models/Hunts";
-import Nav from "../rigging/Nav";
 import { mediaBreakpointDown } from "./styling/responsive";
 
-const JRLinkList = styled(Nav)`
+const JRLinkList = styled.nav`
   margin-right: 8px;
   flex: 1 1 auto;
   display: flex;

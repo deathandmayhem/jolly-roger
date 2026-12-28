@@ -25,7 +25,6 @@ import {
   huntRolesUserMayAssign,
 } from "../../lib/permission_stubs";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
-import { ConfiguredPermissionLevelEnum } from "../../lib/permissions";
 import clearHuntInvitationCode from "../../methods/clearHuntInvitationCode";
 import generateHuntInvitationCode from "../../methods/generateHuntInvitationCode";
 import setHuntRole from "../../methods/setHuntRole";
@@ -36,6 +35,9 @@ import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
 import Button, { type ButtonVariant } from "../rigging/Button";
 import Dropdown from "../rigging/Dropdown";
+import DropdownItem from "../rigging/DropdownItem";
+import DropdownMenu from "../rigging/DropdownMenu";
+import DropdownToggle from "../rigging/DropdownToggle";
 import type { FormControlProps } from "../rigging/FormControl";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
@@ -261,12 +263,11 @@ const HuntRoleControl = ({
   const [pendingRole, setPendingRole] = useState<ConfiguredPermissionLevel>();
   const modalRef = useRef<ModalHandle>(null);
   const onSelect = useCallback(
-    (eventKey: string | null) => {
-      const parsed = ConfiguredPermissionLevelEnum.safeParse(eventKey);
-      if (!parsed.success || parsed.data === role) {
+    (newRole: ConfiguredPermissionLevel) => {
+      if (newRole === role) {
         return;
       }
-      setPendingRole(parsed.data);
+      setPendingRole(newRole);
       modalRef.current?.show();
     },
     [role],
@@ -287,17 +288,21 @@ const HuntRoleControl = ({
   let roleDisplay;
   if (assignableRoles.length > 0) {
     roleDisplay = (
-      <Dropdown onSelect={onSelect}>
-        <Dropdown.Toggle size="sm" variant="outline-secondary">
+      <Dropdown>
+        <DropdownToggle size="sm" variant="outline-secondary">
           {roleLabels[role]}
-        </Dropdown.Toggle>
-        <Dropdown.Menu>
+        </DropdownToggle>
+        <DropdownMenu>
           {assignableRoles.map((r) => (
-            <Dropdown.Item key={r} as="button" eventKey={r} active={r === role}>
+            <DropdownItem
+              key={r}
+              active={r === role}
+              onClick={() => onSelect(r)}
+            >
               {roleLabels[r]}
-            </Dropdown.Item>
+            </DropdownItem>
           ))}
-        </Dropdown.Menu>
+        </DropdownMenu>
       </Dropdown>
     );
   } else if (role !== "member") {
