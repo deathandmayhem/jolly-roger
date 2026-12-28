@@ -56,6 +56,7 @@ const mediaCodecs: types.RouterRtpCodecCapability[] = [
   },
 ];
 
+// We picked these arbitrarily, so they should be safe to tune
 const heartbeatFrequency = 100;
 const heartbeatTimeout = heartbeatFrequency * 50;
 const heartbeatInitialTimeout = heartbeatTimeout * 2;
