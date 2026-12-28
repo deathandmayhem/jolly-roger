@@ -13,7 +13,7 @@ import type { Solvedness } from "../../lib/solvedness";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import Button from "../rigging/Button";
 import { focusRing } from "../rigging/styling/mixins";
-import { radius } from "../rigging/styling/tokens";
+import { radius, tokens } from "../rigging/styling/tokens";
 import PuzzleGroupStatus from "./PuzzleGroupStatus";
 import PuzzleList from "./PuzzleList";
 import { mediaBreakpointDown } from "./styling/responsive";
@@ -49,12 +49,18 @@ const PuzzleGroupHeader = styled.div<StatusProps>`
   display: flex;
   align-items: flex-start;
   padding: 4px 8px 4px 0;
-  background-color: ${({ theme }) => theme.colors.puzzleGroupHeaderBackground};
+  background-color: var(--header-background);
   cursor: pointer;
 
+  --header-background: ${({ $status, theme }) =>
+    theme.colors.puzzleGroupHeader[$status ?? "noAnswers"]};
+
   &:hover {
-    background-color: ${({ theme }) =>
-      theme.colors.puzzleGroupHeaderHoverBackground};
+    background-color: color-mix(
+      in srgb,
+      var(--header-background),
+      ${tokens.text} 8%
+    );
   }
 `;
 

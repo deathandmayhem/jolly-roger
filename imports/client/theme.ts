@@ -50,8 +50,11 @@ export interface Theme {
     setupPageCircuitBreakerHeaderBackground: string;
     jumbotronBackground: string;
     puzzleGroupBorder: string;
-    puzzleGroupHeaderBackground: string;
-    puzzleGroupHeaderHoverBackground: string;
+    puzzleGroupHeader: {
+      noAnswers: string;
+      unsolved: string;
+      solved: string;
+    };
     puzzleStripe: {
       noAnswers: string;
       unsolved: string;
@@ -139,8 +142,11 @@ export const lightTheme: Theme = {
     setupPageCircuitBreakerHeaderBackground: "#eef",
     jumbotronBackground: "#e9ecef",
     puzzleGroupBorder: "#adb5bd",
-    puzzleGroupHeaderBackground: "#ced4da",
-    puzzleGroupHeaderHoverBackground: "#bfc6cd",
+    puzzleGroupHeader: {
+      noAnswers: "#e9ecef",
+      unsolved: "#ffecb5",
+      solved: "#d6f0dd",
+    },
     puzzleStripe: {
       noAnswers: "#8a8ae6",
       unsolved: variants.warning.base,
@@ -256,8 +262,11 @@ export const darkTheme: Theme = {
     setupPageCircuitBreakerHeaderBackground: "#333355",
     jumbotronBackground: "inherit",
     puzzleGroupBorder: "#6c757d",
-    puzzleGroupHeaderBackground: "#495057",
-    puzzleGroupHeaderHoverBackground: "#565e65",
+    puzzleGroupHeader: {
+      noAnswers: "#343a40",
+      unsolved: "#5c4a14",
+      solved: "#23402d",
+    },
     puzzleStripe: {
       noAnswers: "#8a8ae6",
       unsolved: variants.warning.base,
