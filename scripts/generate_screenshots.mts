@@ -827,16 +827,16 @@ async function main() {
           await dismissAllNotifications(p);
           const guessBtn = p.locator("button", { hasText: "Guess" });
           await guessBtn.click();
-          await p.waitForSelector(".modal-dialog", { timeout: 5_000 });
+          await p.waitForSelector('[role="dialog"]', { timeout: 5_000 });
           await p.locator("[id$='-guess']").fill("BRAZENLY EVIL");
           await p.locator("[id$='-guess-direction']").fill("10");
           await p.locator("[id$='-guess-confidence']").fill("100");
           // Click the modal title to dismiss any slider tooltip
-          await p.locator(".modal-title").click();
+          await p.locator('[role="dialog"] h4').click();
           await p.waitForTimeout(300);
         },
         element: {
-          locator: (p) => p.locator(".modal-dialog"),
+          locator: (p) => p.locator('[role="dialog"]'),
           padding: 24,
         },
       },

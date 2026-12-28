@@ -80,7 +80,7 @@ const ModalForm = (props: {
 
   const modal = (
     <Modal show={isShown} onHide={hide} size={props.size}>
-      <form className="form-horizontal" onSubmit={submit}>
+      <form onSubmit={submit}>
         <Modal.Header closeButton>
           <StyledModalTitle>{props.title}</StyledModalTitle>
         </Modal.Header>
