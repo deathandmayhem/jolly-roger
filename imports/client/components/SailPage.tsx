@@ -222,6 +222,13 @@ const FormSpecimens = () => {
         </InputGroup>
       </FormGroup>
       <FormCheck id={`${id}-check`} label="FormCheck" />
+      <FormCheck
+        id={`${id}-radio`}
+        type="radio"
+        name={`${id}-radio`}
+        label="FormCheck radio"
+      />
+      <FormCheck id={`${id}-switch`} type="switch" label="FormCheck switch" />
     </Section>
   );
 };
