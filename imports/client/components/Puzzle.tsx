@@ -27,13 +27,25 @@ import { mediaBreakpointDown } from "./styling/responsive";
 import { statusStripe } from "./styling/statusStripe";
 import TagList from "./TagList";
 
+// Let the eye skip over solved puzzles, but show them in full when in use. The
+// columns below apply these.
+const solvedRowFade = css`
+  &:not(:hover, :focus-within) {
+    --row-opacity: 0.7;
+    --row-filter: saturate(25%);
+    --tags-opacity: 0.85;
+    --tags-filter: saturate(60%);
+    --answer-opacity: 0.8;
+  }
+`;
+
 const PuzzleDiv = styled.div<{
   $solvedness: Solvedness;
 }>`
-  background-color: ${({ $solvedness, theme }) => {
-    return theme.colors.solvedness[$solvedness];
-  }};
+  background-color: ${({ $solvedness, theme }) =>
+    theme.colors.puzzleRow[$solvedness]};
   ${({ $solvedness }) => statusStripe($solvedness)}
+  ${({ $solvedness }) => $solvedness === "solved" && solvedRowFade}
   display: flex;
   flex-direction: row;
   align-items: first baseline;
@@ -56,6 +68,8 @@ const PuzzleColumn = styled.div`
   display: inline-block;
   flex: none;
   overflow: hidden;
+  opacity: var(--row-opacity, 1);
+  filter: var(--row-filter, none);
 `;
 
 const PuzzleControlButtonsColumn = styled(PuzzleColumn)`
@@ -81,6 +95,15 @@ const StyledBookmarkButton = styled(BookmarkButton)`
 `;
 
 const PuzzleTitleColumn = styled(PuzzleColumn)`
+  /* Fade the title, but not its checkmark */
+  opacity: 1;
+  filter: none;
+
+  > a {
+    opacity: var(--row-opacity, 1);
+    filter: var(--row-filter, none);
+  }
+
   flex: 4;
   overflow-wrap: break-word;
   order: -1;
@@ -126,6 +149,8 @@ const PuzzleLinkColumn = styled(PuzzleColumn)`
 `;
 
 const PuzzleAnswerColumn = styled(PuzzleColumn)`
+  opacity: var(--answer-opacity, 1);
+  filter: none;
   flex: 3;
   ${mediaBreakpointDown(
     "xs",
@@ -137,6 +162,8 @@ const PuzzleAnswerColumn = styled(PuzzleColumn)`
 `;
 
 const TagListColumn = styled(TagList)`
+  opacity: var(--tags-opacity, 1);
+  filter: var(--tags-filter, none);
   padding: 0 2px;
   display: inline-block;
   flex: 3;
