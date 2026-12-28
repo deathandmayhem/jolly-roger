@@ -1,12 +1,8 @@
-import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslation } from "react-i18next";
-import styled, { css } from "styled-components";
-import Button from "../rigging/Button";
+import styled from "styled-components";
 import type { PuzzleListViewSettingsProps } from "./PuzzleListViewSettings";
 import PuzzleListViewSettings from "./PuzzleListViewSettings";
 import SearchInput from "./SearchInput";
-import { mediaBreakpointDown } from "./styling/responsive";
 
 const Controls = styled.div`
   display: flex;
@@ -14,41 +10,15 @@ const Controls = styled.div`
   margin-bottom: 8px;
 `;
 
-const AddPuzzleButton = styled(Button)`
-  flex: none;
-  ${mediaBreakpointDown(
-    "xs",
-    css`
-      width: 40px;
-      padding-inline: 0;
-    `,
-  )}
-`;
-
-const AddPuzzleButtonText = styled.span`
-  margin-left: 4px;
-  ${mediaBreakpointDown(
-    "xs",
-    css`
-      display: none;
-    `,
-  )}
-`;
-
 const PuzzleListControls = ({
-  canUpdate,
   searchString,
   onSearchStringChange,
-  onAddPuzzle,
   ...viewSettings
 }: {
-  canUpdate: boolean;
   searchString: string;
   onSearchStringChange: (value: string) => void;
-  onAddPuzzle: () => void;
 } & PuzzleListViewSettingsProps) => {
   const { t } = useTranslation();
-  const addPuzzleText = t("puzzle.edit.addPuzzle", "Add a puzzle");
 
   return (
     <Controls>
@@ -63,17 +33,6 @@ const PuzzleListControls = ({
         onChange={onSearchStringChange}
       />
       <PuzzleListViewSettings {...viewSettings} />
-      {canUpdate && !viewSettings.operatorActionsHidden && (
-        <AddPuzzleButton
-          variant="primary"
-          onClick={onAddPuzzle}
-          aria-label={addPuzzleText}
-          title={addPuzzleText}
-        >
-          <FontAwesomeIcon icon={faPlus} />
-          <AddPuzzleButtonText>{addPuzzleText}</AddPuzzleButtonText>
-        </AddPuzzleButton>
-      )}
     </Controls>
   );
 };

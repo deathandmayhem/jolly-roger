@@ -18,14 +18,12 @@ function renderControls({
   render(
     <ThemeProvider theme={lightTheme}>
       <PuzzleListControls
-        canUpdate={canManagePuzzles}
         canManagePuzzles={canManagePuzzles}
         displayMode="group"
         showSolved={showSolved}
         operatorActionsHidden={operatorActionsHidden}
         searchString=""
         onSearchStringChange={sinon.spy()}
-        onAddPuzzle={sinon.spy()}
         {...spies}
       />
     </ThemeProvider>,
@@ -59,7 +57,6 @@ describe("PuzzleListControls", function () {
 
   it("only offers puzzle management to people who can do it", function () {
     renderControls({ canManagePuzzles: false });
-    assert.isNull(screen.queryByRole("button", { name: "Add a puzzle" }));
     fireEvent.click(screen.getByRole("button", { name: "View settings" }));
     assert.isNull(
       screen.queryByRole("switch", { name: "Show puzzle management UI" }),
@@ -69,7 +66,6 @@ describe("PuzzleListControls", function () {
 
   it("keeps puzzle management in reach while it's turned off", function () {
     renderControls({ operatorActionsHidden: true });
-    assert.isNull(screen.queryByRole("button", { name: "Add a puzzle" }));
     fireEvent.click(screen.getByRole("button", { name: "View settings" }));
     screen.getByRole("switch", { name: "Show puzzle management UI" });
   });
