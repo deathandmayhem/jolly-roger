@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { assert } from "chai";
 import OverlayTrigger from "../../../../../imports/client/rigging/OverlayTrigger";
 import Popover from "../../../../../imports/client/rigging/Popover";
@@ -40,5 +46,32 @@ describe("OverlayTrigger", function () {
     fireEvent.click(screen.getByText("Map"));
     assert.equal(clicks, 1);
     assert.isNotNull(screen.queryByRole("dialog"));
+  });
+
+  it("moves focus into a popover and back", async function () {
+    render(
+      <OverlayTrigger
+        trigger={["click"]}
+        overlay={
+          <Popover aria-label="Chart">
+            <Popover.Body>
+              <button type="button">Dig</button>
+            </Popover.Body>
+          </Popover>
+        }
+      >
+        <button type="button">Map</button>
+      </OverlayTrigger>,
+    );
+    const map = screen.getByText("Map");
+    map.focus();
+    fireEvent.click(map);
+    screen.getByRole("dialog", { name: "Chart" });
+    await waitFor(() =>
+      assert.equal(document.activeElement, screen.getByText("Dig")),
+    );
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => assert.equal(document.activeElement, map));
+    assert.isNull(screen.queryByRole("dialog"));
   });
 });

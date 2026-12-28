@@ -36,8 +36,10 @@ const Body = styled.div`
 const Popover = ({
   className,
   children,
+  "aria-label": ariaLabel,
 }: {
   className?: string;
+  "aria-label"?: string;
   children: ReactNode;
 }) => {
   const overlay = use(OverlayContext);
@@ -50,6 +52,7 @@ const Popover = ({
       ref={refs.setFloating}
       style={floatingStyles}
       className={className}
+      aria-label={ariaLabel}
       {...getFloatingProps()}
     >
       {children}
