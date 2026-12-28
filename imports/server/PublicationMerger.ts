@@ -200,7 +200,17 @@ class SubSubscription implements Subscription {
   }
 
   onStop(callback: () => void): void {
-    this.stopCallbacks.push(callback);
+    if (this.stopped) {
+      callback();
+    } else {
+      this.stopCallbacks.push(callback);
+    }
+  }
+
+  runStopCallbacks(): void {
+    this.stopped = true;
+    this.stopCallbacks.forEach((cb) => cb());
+    this.stopCallbacks = [];
   }
 
   ready(): void {
@@ -229,23 +239,25 @@ export default class PublicationMerger {
 
   collectionViews: Map<string, CollectionView> = new Map();
 
+  stopped = false;
+
   constructor(mainSub: Subscription) {
     this.mainSub = mainSub;
     this.mainSub.onStop(() => {
-      this.subs.forEach((sub) => {
-        sub.stopCallbacks.forEach((cb) => cb());
-      });
+      this.stopped = true;
+      this.subs.forEach((sub) => sub.runStopCallbacks());
     });
   }
 
   newSub(): SubSubscription {
     const sub = new SubSubscription(this);
+    sub.stopped = this.stopped;
     this.subs.add(sub);
     return sub;
   }
 
   removeSub(handle: SubSubscription) {
-    handle.stopCallbacks.forEach((cb) => cb());
+    handle.runStopCallbacks();
     for (const collectionView of this.collectionViews.values()) {
       collectionView.removeSubscription(handle);
       if (collectionView.documents.size === 0) {
@@ -253,7 +265,6 @@ export default class PublicationMerger {
       }
     }
     this.subs.delete(handle);
-    handle.stopped = true;
   }
 
   added(
