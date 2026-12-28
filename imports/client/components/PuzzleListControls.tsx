@@ -1,257 +1,80 @@
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
-import type { PuzzleListState } from "../hooks/persisted-state";
 import Button from "../rigging/Button";
-import ButtonToolbar from "../rigging/ButtonToolbar";
-import FormGroup from "../rigging/FormGroup";
-import FormLabel from "../rigging/FormLabel";
-import ToggleButton from "../rigging/ToggleButton";
-import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
+import type { PuzzleListViewSettingsProps } from "./PuzzleListViewSettings";
+import PuzzleListViewSettings from "./PuzzleListViewSettings";
 import SearchInput from "./SearchInput";
 import { mediaBreakpointDown } from "./styling/responsive";
 
-const ViewControls = styled.div<{ $canUpdate?: boolean }>`
-  display: grid;
-  grid-template-columns: auto auto auto 1fr;
-  align-items: end;
-  gap: 16px;
-  margin-bottom: 16px;
-
-  > * {
-    margin-bottom: 0;
-  }
-
-  ${(props) =>
-    props.$canUpdate &&
-    mediaBreakpointDown(
-      "xs",
-      css`
-        grid-template-columns: 1fr 1fr;
-      `,
-    )}
-
-  @media (width < 360px) {
-    /* For very narrow viewports (like iPad Split View) */
-    grid-template-columns: 100%;
-  }
+const Controls = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
 `;
 
-const SearchFormGroup = styled(FormGroup)<{ $canUpdate?: boolean }>`
-  grid-column: ${(props) => (props.$canUpdate ? 1 : 3)} / -1;
+const AddPuzzleButton = styled(Button)`
+  flex: none;
   ${mediaBreakpointDown(
-    "sm",
+    "xs",
     css`
-      grid-column: 1 / -1;
+      width: 40px;
+      padding-inline: 0;
     `,
   )}
 `;
 
-const SearchFormLabel = styled(FormLabel)<{ $canUpdate?: boolean }>`
-  display: ${(props) => (props.$canUpdate ? "none" : "inline-block")};
+const AddPuzzleButtonText = styled.span`
+  margin-left: 4px;
   ${mediaBreakpointDown(
-    "sm",
+    "xs",
     css`
       display: none;
     `,
   )}
 `;
 
-const OperatorActionsFormGroup = styled(FormGroup)`
-  ${mediaBreakpointDown(
-    "xs",
-    css`
-      order: -1;
-    `,
-  )}
-`;
-
-const AddPuzzleFormGroup = styled(FormGroup)`
-  justify-self: end;
-  ${mediaBreakpointDown(
-    "xs",
-    css`
-      justify-self: auto;
-      order: -1;
-    `,
-  )}
-
-  @media (width < 360px) {
-    order: -2;
-  }
-`;
-
-const StyledButtonToolbar = styled(ButtonToolbar)`
-  @media (width < 360px) {
-    > * {
-      width: 100%;
-    }
-  }
-`;
-
-const StyledButton = styled(Button)`
-  @media (width < 360px) {
-    width: 100%;
-  }
-`;
-
 const PuzzleListControls = ({
   canUpdate,
-  canDestroy,
-  displayMode,
-  onDisplayModeChange,
-  showSolved,
-  onShowSolvedChange,
-  operatorActionsHidden,
-  onOperatorActionsHiddenChange,
   searchString,
   onSearchStringChange,
   onAddPuzzle,
+  ...viewSettings
 }: {
   canUpdate: boolean;
-  canDestroy: boolean;
-  displayMode: PuzzleListState["displayMode"];
-  onDisplayModeChange: (mode: PuzzleListState["displayMode"]) => void;
-  showSolved: boolean;
-  onShowSolvedChange: (show: boolean) => void;
-  operatorActionsHidden: boolean;
-  onOperatorActionsHiddenChange: (hidden: boolean) => void;
   searchString: string;
   onSearchStringChange: (value: string) => void;
   onAddPuzzle: () => void;
-}) => {
-  const setOperatorActionsHiddenString = useCallback(
-    (value: string) => {
-      onOperatorActionsHiddenChange(value === "hide");
-    },
-    [onOperatorActionsHiddenChange],
-  );
-
-  const setShowSolvedString = useCallback(
-    (value: string) => {
-      onShowSolvedChange(value === "show");
-    },
-    [onShowSolvedChange],
-  );
-
+} & PuzzleListViewSettingsProps) => {
   const { t } = useTranslation();
-
-  const idPrefix = useId();
-
-  const canManagePuzzles = canUpdate || canDestroy;
-  const addPuzzleContent = canManagePuzzles && (
-    <>
-      <OperatorActionsFormGroup>
-        <FormLabel>
-          {t("puzzleList.privilegedActions", "Puzzle management UI")}
-        </FormLabel>
-        <StyledButtonToolbar>
-          <ToggleButtonGroup
-            name="operator-actions"
-            value={operatorActionsHidden ? "hide" : "show"}
-            onChange={setOperatorActionsHiddenString}
-          >
-            <ToggleButton
-              id={`${idPrefix}-operator-actions-hide-button`}
-              variant="outline-info"
-              value="hide"
-            >
-              {t("common.off", "Off")}
-            </ToggleButton>
-            <ToggleButton
-              id={`${idPrefix}-operator-actions-show-button`}
-              variant="outline-info"
-              value="show"
-            >
-              {t("common.on", "On")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </StyledButtonToolbar>
-      </OperatorActionsFormGroup>
-      {!operatorActionsHidden && canUpdate ? (
-        <AddPuzzleFormGroup>
-          <StyledButton variant="primary" onClick={onAddPuzzle}>
-            <FontAwesomeIcon icon={faPlus} />{" "}
-            {t("puzzle.edit.addPuzzle", "Add a puzzle")}
-          </StyledButton>
-        </AddPuzzleFormGroup>
-      ) : undefined}
-    </>
-  );
+  const addPuzzleText = t("puzzle.edit.addPuzzle", "Add a puzzle");
 
   return (
-    <ViewControls $canUpdate={canManagePuzzles}>
-      <FormGroup>
-        <FormLabel>{t("puzzleList.organizeBy", "Organize by")}</FormLabel>
-        <StyledButtonToolbar>
-          <ToggleButtonGroup
-            name="puzzle-view"
-            value={displayMode}
-            onChange={onDisplayModeChange}
-          >
-            <ToggleButton
-              id={`${idPrefix}-view-group-button`}
-              variant="outline-info"
-              value="group"
-            >
-              {t("puzzleList.byGroup", "Group")}
-            </ToggleButton>
-            <ToggleButton
-              id={`${idPrefix}-view-unlock-button`}
-              variant="outline-info"
-              value="unlock"
-            >
-              {t("puzzleList.byUnlock", "Unlock")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </StyledButtonToolbar>
-      </FormGroup>
-      <FormGroup>
-        <FormLabel>{t("puzzleList.solvedPuzzles", "Solved puzzles")}</FormLabel>
-        <StyledButtonToolbar>
-          <ToggleButtonGroup
-            name="show-solved"
-            value={showSolved ? "show" : "hide"}
-            onChange={setShowSolvedString}
-          >
-            <ToggleButton
-              id={`${idPrefix}-solved-hide-button`}
-              variant="outline-info"
-              value="hide"
-            >
-              {t("common.hidden", "Hidden")}
-            </ToggleButton>
-            <ToggleButton
-              id={`${idPrefix}-solved-show-button`}
-              variant="outline-info"
-              value="show"
-            >
-              {t("common.shown", "Shown")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </StyledButtonToolbar>
-      </FormGroup>
-      {addPuzzleContent}
-      <SearchFormGroup
-        $canUpdate={canManagePuzzles}
-        controlId={`${idPrefix}-puzzle-search`}
-      >
-        <SearchFormLabel $canUpdate={canManagePuzzles}>
-          {t("common.search", "Search")}
-        </SearchFormLabel>
-        <SearchInput
-          placeholder={t(
-            "puzzleList.filterByPlaceholder",
-            "Filter by title, answer, or tag",
-          )}
-          captureFind
-          value={searchString}
-          onChange={onSearchStringChange}
-        />
-      </SearchFormGroup>
-    </ViewControls>
+    <Controls>
+      <SearchInput
+        aria-label={t("common.search", "Search")}
+        placeholder={t(
+          "puzzleList.filterByPlaceholder",
+          "Filter by title, answer, or tag",
+        )}
+        captureFind
+        value={searchString}
+        onChange={onSearchStringChange}
+      />
+      <PuzzleListViewSettings {...viewSettings} />
+      {canUpdate && !viewSettings.operatorActionsHidden && (
+        <AddPuzzleButton
+          variant="primary"
+          onClick={onAddPuzzle}
+          aria-label={addPuzzleText}
+          title={addPuzzleText}
+        >
+          <FontAwesomeIcon icon={faPlus} />
+          <AddPuzzleButtonText>{addPuzzleText}</AddPuzzleButtonText>
+        </AddPuzzleButton>
+      )}
+    </Controls>
   );
 };
 

@@ -49,7 +49,7 @@ const PuzzleListToolbar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 0.5em;
+  margin-bottom: 8px;
 `;
 
 const HuntNavWrapper = styled.div`
@@ -201,7 +201,7 @@ const PuzzleListView = ({
       )}
       <PuzzleListControls
         canUpdate={canUpdate}
-        canDestroy={canDestroy}
+        canManagePuzzles={canUpdate || canDestroy}
         displayMode={displayMode}
         onDisplayModeChange={setDisplayMode}
         showSolved={showSolved}
