@@ -25,6 +25,7 @@ const JRLinkList = styled.nav`
     css`
       justify-content: space-between;
       align-items: stretch;
+      height: 40px;
       border: 1px solid #0d6efd;
       margin-right: 0;
       padding-right: 0;
