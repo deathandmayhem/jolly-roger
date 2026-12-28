@@ -61,9 +61,12 @@ import Puzzles from "../../lib/models/Puzzles";
 import type { ServerType } from "../../lib/models/Servers";
 import Servers from "../../lib/models/Servers";
 import mediasoupDebug from "../../lib/publications/mediasoupDebug";
+import mediasoupGetTurnConfig from "../../methods/mediasoupGetTurnConfig";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import type { TurnTestResult } from "../testTurnServer";
+import testTurnServer from "../testTurnServer";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 import Loading from "./Loading";
@@ -1093,6 +1096,100 @@ const ServerTable = ({ servers }: { servers: ServerType[] }) => {
   );
 };
 
+type TurnTestState =
+  | { status: "idle" }
+  | { status: "running" }
+  | { status: "unconfigured" }
+  | { status: "error"; message: string }
+  | { status: "done"; urls: string; result: TurnTestResult };
+
+const TurnTestStatus = ({ state }: { state: TurnTestState }) => {
+  switch (state.status) {
+    case "idle":
+      return null;
+    case "running":
+      return <Alert variant="info">Testing...</Alert>;
+    case "unconfigured":
+      return (
+        <Alert variant="warning">
+          No TURN server is configured, or its credentials are missing. Set{" "}
+          <code>TURN_SERVER</code> and either <code>TURN_SECRET</code> or both{" "}
+          <code>TURN_USERNAME</code> and <code>TURN_CREDENTIAL</code>.
+        </Alert>
+      );
+    case "error":
+      return (
+        <Alert variant="danger">Unable to run the test: {state.message}</Alert>
+      );
+    case "done":
+      return state.result.success ? (
+        <Alert variant="success">
+          <p>The TURN server is working.</p>
+          <code>{state.urls}</code> gave us a relay at{" "}
+          <code>{state.result.address}</code> port{" "}
+          <code>{state.result.port}</code> in{" "}
+          {Math.round(state.result.elapsedMs)} ms.
+        </Alert>
+      ) : (
+        <Alert variant="danger">
+          Didn&apos;t get a relay candidate from <code>{state.urls}</code>.
+          {state.result.errors.length > 0 ? (
+            <ul>
+              {state.result.errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          ) : (
+            " Your browser didn't report a reason."
+          )}
+        </Alert>
+      );
+    default:
+      return state satisfies never;
+  }
+};
+
+const TurnTest = () => {
+  const [state, setState] = useState<TurnTestState>({ status: "idle" });
+
+  const runTest = useCallback(async () => {
+    setState({ status: "running" });
+    try {
+      const turnConfig = await mediasoupGetTurnConfig.callPromise();
+      if (!turnConfig) {
+        setState({ status: "unconfigured" });
+        return;
+      }
+      const result = await testTurnServer(turnConfig);
+      setState({ status: "done", urls: turnConfig.urls, result });
+    } catch (error) {
+      setState({
+        status: "error",
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }, []);
+
+  return (
+    <>
+      <h2>TURN Server</h2>
+      <p>
+        Check that your browser can reach the TURN server and that it accepts
+        our credentials. This doesn&apos;t send any audio through it.
+      </p>
+      <p>
+        <Button
+          onClick={() => void runTest()}
+          disabled={state.status === "running"}
+        >
+          Test TURN server
+        </Button>
+      </p>
+      <TurnTestStatus state={state} />
+    </>
+  );
+};
+
 const RTCDebugPage = () => {
   const viewerIsAdmin = isAdmin(useMeteorUser());
   const debugInfoLoading = useTypedSubscribe(mediasoupDebug);
@@ -1126,6 +1223,8 @@ const RTCDebugPage = () => {
         This page exists for server admins to examine server WebRTC state for
         all users, for the purposes of debugging issues with calls.
       </p>
+
+      <TurnTest />
 
       <ServerTable servers={servers} />
 
