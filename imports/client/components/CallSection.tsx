@@ -277,14 +277,14 @@ const PeerMuteConfirmModal = ({
           <Button
             variant={isLocallyMuted ? "primary" : "outline-primary"}
             onClick={handleLocalMuteToggle}
-            className="mb-2"
+            style={{ marginBottom: 8 }}
           >
             {isLocallyMuted
               ? t("audio.peerMuteModal.unmuteForMe", "Unmute for me")
               : t("audio.peerMuteModal.muteForMe", "Mute for me")}
           </Button>
         </div>
-        <hr className="my-3" />
+        <hr style={{ margin: "16px 0" }} />
         <div>
           <h4>
             {t("audio.peerMuteModal.muteForEveryone", "Mute for everyone")}

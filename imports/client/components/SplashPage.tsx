@@ -2,10 +2,7 @@ import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import styled from "styled-components";
 import lookupUrl from "../lookupUrl";
-import Col from "../rigging/Col";
 import Container from "../rigging/Container";
-import BSImage from "../rigging/Image";
-import Row from "../rigging/Row";
 
 const Jumbotron = styled.div`
   padding-top: 2rem;
@@ -14,8 +11,15 @@ const Jumbotron = styled.div`
   border-radius: 0.3rem;
 `;
 
-const Image = styled(BSImage)`
+const Image = styled.img`
+  display: block;
+  margin-inline: auto;
   max-width: 50%;
+`;
+
+const Content = styled.div`
+  max-width: 540px;
+  margin-inline: auto;
 `;
 
 const SplashPage = ({ children }: { children: React.ReactNode }) => {
@@ -30,14 +34,8 @@ const SplashPage = ({ children }: { children: React.ReactNode }) => {
     <Container>
       <Jumbotron>
         <Container>
-          <Image
-            src={heroSrc}
-            className="d-block mx-auto"
-            srcSet={`${heroSrc} 1x, ${heroSrc2x} 2x`}
-          />
-          <Row>
-            <Col md={{ span: 6, offset: 3 }}>{children}</Col>
-          </Row>
+          <Image src={heroSrc} srcSet={`${heroSrc} 1x, ${heroSrc2x} 2x`} />
+          <Content>{children}</Content>
         </Container>
       </Jumbotron>
     </Container>

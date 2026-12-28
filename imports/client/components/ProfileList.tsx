@@ -604,7 +604,7 @@ const ProfileList = ({
             huntId={hunt._id}
           />
         )}
-        <div className="mt-1">
+        <div style={{ marginTop: 4 }}>
           <Button
             variant={invitationCode ? "warning" : "info"}
             size="sm"
@@ -623,7 +623,7 @@ const ProfileList = ({
           {invitationCode && (
             <Button
               variant="danger"
-              className="ms-1"
+              style={{ marginLeft: 4 }}
               size="sm"
               onClick={showDisableInvitationLinkModal}
             >
@@ -669,7 +669,7 @@ const ProfileList = ({
         action
         as={Link}
         to={`/hunts/${hunt._id}/hunters/invite`}
-        className="p-1"
+        style={{ padding: 4 }}
       >
         <ListItemContainer>
           <ImageBlock>
@@ -746,7 +746,7 @@ const ProfileList = ({
                   ? `/hunts/${hunt._id}/hunters/${user._id}`
                   : `/users/${user._id}`
               }
-              className="p-1"
+              style={{ padding: 4 }}
             >
               <ListItemContainer>
                 <ImageBlock>

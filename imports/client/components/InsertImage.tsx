@@ -250,12 +250,6 @@ const InsertImageModal = ({
   }, [sheets]);
 
   const [imageSource, setImageSource] = useState("upload");
-  const onSelectTab = useCallback((k: string | null) => {
-    if (k) {
-      setImageSource(k);
-    }
-  }, []);
-
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [fileInvalid, setFileInvalid] = useState(false);
@@ -337,7 +331,7 @@ const InsertImageModal = ({
               {sheetOptions}
             </FormSelect>
           </FormGroup>
-          <Tabs activeKey={imageSource} onSelect={onSelectTab} className="mb-3">
+          <Tabs activeKey={imageSource} onSelect={setImageSource}>
             <Tab
               eventKey="upload"
               title={t("puzzle.insertImage.Upload", "Upload")}

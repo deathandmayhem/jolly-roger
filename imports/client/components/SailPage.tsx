@@ -7,11 +7,11 @@ import Select from "react-select";
 import styled, { css, ThemeProvider, useTheme } from "styled-components";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import Accordion from "../rigging/Accordion";
 import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
 import Button from "../rigging/Button";
 import ButtonGroup from "../rigging/ButtonGroup";
+import Details from "../rigging/Details";
 import Dropdown from "../rigging/Dropdown";
 import DropdownItem from "../rigging/DropdownItem";
 import DropdownMenu from "../rigging/DropdownMenu";
@@ -242,11 +242,7 @@ const DisplaySpecimens = () => (
       <h2>Badge</h2>
       <Specimens>
         {variants.map((variant) => (
-          <Badge
-            key={variant}
-            bg={variant}
-            text={variant === "light" ? "dark" : undefined}
-          >
+          <Badge key={variant} bg={variant}>
             {variant}
           </Badge>
         ))}
@@ -296,25 +292,24 @@ const DisplaySpecimens = () => (
   </>
 );
 
-const DisclosureSpecimens = () => (
-  <Section>
-    <h2>Tabs and Accordion</h2>
-    <Tabs defaultActiveKey="map" className="mb-3">
-      <Tab eventKey="map" title="Map">
-        X marks the spot.
-      </Tab>
-      <Tab eventKey="compass" title="Compass">
-        North, probably.
-      </Tab>
-    </Tabs>
-    <Accordion>
-      <Accordion.Item eventKey="hold">
-        <Accordion.Header>Hold</Accordion.Header>
-        <Accordion.Body>Mostly limes.</Accordion.Body>
-      </Accordion.Item>
-    </Accordion>
-  </Section>
-);
+const DisclosureSpecimens = () => {
+  const [tab, setTab] = useState("map");
+  return (
+    <Section>
+      <h2>Tabs and Details</h2>
+      <Tabs activeKey={tab} onSelect={setTab}>
+        <Tab eventKey="map" title="Map">
+          X marks the spot.
+        </Tab>
+        <Tab eventKey="compass" title="Compass">
+          North, probably.
+        </Tab>
+      </Tabs>
+      <h3>Details</h3>
+      <Details summary="Hold">Mostly limes.</Details>
+    </Section>
+  );
+};
 
 // These all render into document.body, so they use the theme of the whole page
 // instead of the panel's.

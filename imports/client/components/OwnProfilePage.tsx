@@ -255,11 +255,15 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
           {error}
         </Alert>
       )}
-      <ListGroup className="mb-2">
+      <ListGroup style={{ marginBottom: 8 }}>
         {emails.map((entry, index) => (
           <ListGroupItem
             key={entry.address}
-            className="d-flex justify-content-between align-items-center"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
             <div>
               {entry.address}{" "}
@@ -273,7 +277,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                   {t("profile.emails.verified", "Verified")}
                 </Badge>
               ) : (
-                <Badge bg="warning" text="dark">
+                <Badge bg="warning">
                   {t("profile.emails.unverified", "Unverified")}
                 </Badge>
               )}
@@ -283,7 +287,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                 <Button
                   variant="outline-primary"
                   size="sm"
-                  className="me-1"
+                  style={{ marginRight: 4 }}
                   onClick={() => handleMakePrimary(entry.address)}
                 >
                   {t("profile.emails.makePrimary", "Make primary")}
@@ -293,7 +297,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                 <Button
                   variant="outline-secondary"
                   size="sm"
-                  className="me-1"
+                  style={{ marginRight: 4 }}
                   onClick={() => handleResendVerification(entry.address)}
                 >
                   {t(
@@ -315,7 +319,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
           </ListGroupItem>
         ))}
       </ListGroup>
-      <div className="d-flex gap-2">
+      <div style={{ display: "flex", gap: 8 }}>
         <FormControl
           id={`${idPrefix}-add-email`}
           type="email"
@@ -479,13 +483,13 @@ const AvatarSection = () => {
   }, []);
 
   return (
-    <div className="mb-3">
+    <div style={{ marginBottom: 16 }}>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(undefined)}>
           {error}
         </Alert>
       )}
-      <div className="d-flex align-items-center">
+      <div style={{ display: "flex", alignItems: "center" }}>
         {s3Configured ? (
           <>
             <input
@@ -513,7 +517,7 @@ const AvatarSection = () => {
               </AvatarOverlay>
             </AvatarButton>
             {user.customAvatar && (
-              <div className="ms-3">
+              <div style={{ marginLeft: 16 }}>
                 <Button
                   variant="outline-danger"
                   size="sm"
@@ -579,7 +583,7 @@ const BookmarkletSection = () => {
   }
 
   return (
-    <section className="mb-4">
+    <section style={{ marginBottom: 24 }}>
       <h3>{t("profile.bookmarklet.title", "Add Puzzle Bookmarklet")}</h3>
       <p>
         {t(
@@ -601,7 +605,7 @@ const BookmarkletSection = () => {
             "Drag me to your bookmarks bar!",
           )}
         >
-          <FontAwesomeIcon icon={faBookmark} className="me-2" />
+          <FontAwesomeIcon icon={faBookmark} style={{ marginRight: 8 }} />
           {t("profile.bookmarklet.button", "+ Jolly Roger Puzzle")}
         </Button>
       </div>
@@ -840,7 +844,7 @@ const OwnProfilePage = ({
 
       <AudioConfig />
 
-      <section className="mt-3">
+      <section style={{ marginTop: 16 }}>
         <h2>{t("profile.advanced", "Advanced")}</h2>
         <BookmarkletSection />
         <APIKeysSection apiKeys={apiKeys} />

@@ -146,9 +146,9 @@ const ErrorFallback = ({
   return (
     <Container>
       <Alert variant="danger">
-        <Alert.Heading>
+        <h4>
           <FontAwesomeIcon icon={faExclamationTriangle} /> Something went wrong
-        </Alert.Heading>
+        </h4>
 
         <p>
           Something went wrong while you were using Jolly Roger. This is most
@@ -387,9 +387,7 @@ const App = ({ children }: { children: React.ReactNode }) => {
       <NotificationCenter />
       <AppNavbar appTheme={appTheme ?? "light"} setAppTheme={setAppTheme} />
       <ConnectionStatus />
-      <ContentContainer className="container-fluid">
-        {errorBoundary}
-      </ContentContainer>
+      <ContentContainer>{errorBoundary}</ContentContainer>
     </div>
   );
 };

@@ -64,7 +64,6 @@
     "mustache": "^4.2.0",
     "path-browserify": "^1.0.1",
     "react": "^19.3.1",
-    "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.7",
     "react-i18next": "^18.0.4",
