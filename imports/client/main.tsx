@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { createGlobalStyle } from "styled-components";
 import Routes from "./components/Routes";
+import BaseStyles from "./rigging/styling/BaseStyles";
 import ThemeVariables from "./rigging/styling/ThemeVariables";
 import "./i18n";
 
@@ -33,6 +34,7 @@ Meteor.startup(() => {
   root.render(
     <>
       <ThemeVariables />
+      <BaseStyles />
       <Reset />
       {!Meteor.isAppTest && (
         <React.StrictMode>

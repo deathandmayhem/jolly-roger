@@ -2,8 +2,7 @@ import { css } from "styled-components";
 
 export type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl";
 
-// For each size, the width at which the next larger size begins. As long as we
-// still use Bootstrap's stylesheet, these need to match its $grid-breakpoints.
+// For each size, the width at which the next larger size begins.
 const upperBounds = {
   xs: "576px",
   sm: "768px",

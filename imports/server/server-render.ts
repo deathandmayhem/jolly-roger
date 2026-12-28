@@ -20,6 +20,8 @@ onPageLoad((sink) => {
         '  <meta name="msapplication-config" content="/browserconfig.xml">\n' +
         '  <meta name="msapplication-TileColor" content="#000000">\n' +
         '  <meta name="theme-color" content="#ffffff">\n' +
+        '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+        '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro&amp;family=Source+Sans+Pro:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">\n' +
         "  <title>Jolly Roger</title>\n",
     );
   }

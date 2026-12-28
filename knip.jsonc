@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip@5/schema-jsonc.json",
   "entry": [
     "{client,server,tests}/main.ts",
-    "client/**/*.scss",
     "private/google-script/main.js",
     // knip can't follow dynamic imports
     "tests/**"

@@ -79,7 +79,7 @@ const ResizerSpan = styled.span<{
   $split: "horizontal" | "vertical";
   $allowResize: boolean;
 }>`
-  background: #6c757d; /* was $gray-600 from bootstrap */
+  background: #6c757d;
   z-index: 1;
   box-sizing: border-box;
   background-clip: padding-box;

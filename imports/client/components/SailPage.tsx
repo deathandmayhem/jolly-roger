@@ -373,9 +373,7 @@ const ThemedPanel = ({
   children: ReactNode;
 }) => (
   <ThemeProvider theme={theme}>
-    <Panel data-theme={theme.basicMode} data-bs-theme={theme.basicMode}>
-      {children}
-    </Panel>
+    <Panel data-theme={theme.basicMode}>{children}</Panel>
   </ThemeProvider>
 );
 

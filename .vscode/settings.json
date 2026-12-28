@@ -7,9 +7,8 @@
   "typescript.preferences.importModuleSpecifier": "relative",
   "typescript.preferences.preferTypeOnlyAutoImports": true,
   "typescript.experimental.useTsgo": true,
-  // Make sure to run stylelint on Typescript and SCSS (embedded in Typescript)
-  // files
-  "stylelint.validate": ["css", "less", "postcss", "typescriptreact", "scss"],
+  // Make sure to run stylelint on CSS embedded in Typescript files
+  "stylelint.validate": ["css", "less", "postcss", "typescriptreact"],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "biomejs.biome",
   "prettier.enable": false,

@@ -62,10 +62,8 @@ const Routes = React.memo(() => {
   useEffect(() => {
     const body = document.body;
     body.dataset.theme = effectiveTheme ?? "light";
-    body.dataset.bsTheme = effectiveTheme ?? "light";
     return () => {
       delete body.dataset.theme;
-      delete body.dataset.bsTheme;
     };
   }, [effectiveTheme]);
 
