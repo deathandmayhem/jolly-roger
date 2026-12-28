@@ -4,7 +4,7 @@ import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type MouseEvent, useId } from "react";
 import { useTranslation } from "react-i18next";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
 import { indexedById } from "../../lib/listUtils";
 import type { TagType } from "../../lib/models/Tags";
@@ -14,6 +14,7 @@ import Button from "../rigging/Button";
 import { focusRing } from "../rigging/styling/mixins";
 import { radius } from "../rigging/styling/tokens";
 import PuzzleList from "./PuzzleList";
+import { mediaBreakpointDown } from "./styling/responsive";
 import Tag from "./Tag";
 
 // Matches the padding around the page
@@ -66,6 +67,9 @@ const PuzzleGroupLabels = styled.div`
   display: flex;
   flex-wrap: wrap;
   min-width: 0;
+
+  /* Break up long tags rather than overlapping the button */
+  overflow-wrap: anywhere;
 `;
 
 const Subsections = styled.div`
@@ -84,6 +88,16 @@ const AddPuzzleButton = styled(Button)`
   margin: 4px 0 4px 4px;
   padding: 0 6px;
   line-height: 22px;
+`;
+
+const AddPuzzleButtonText = styled.span`
+  margin-left: 4px;
+  ${mediaBreakpointDown(
+    "xs",
+    css`
+      display: none;
+    `,
+  )}
 `;
 
 const defaultDeletedPuzzlesMessage: Record<ConfiguredPermissionLevel, string> =
@@ -117,6 +131,7 @@ const PuzzleSection = ({
   const labelsId = useId();
 
   const { t } = useTranslation();
+  const addPuzzleText = t("puzzleList.addPuzzleHere", "Add puzzle here");
 
   const onAddPuzzleClick = (event: MouseEvent) => {
     // Don't also collapse the group
@@ -218,9 +233,11 @@ const PuzzleSection = ({
             variant="outline-dark"
             size="sm"
             onClick={onAddPuzzleClick}
+            aria-label={addPuzzleText}
+            title={addPuzzleText}
           >
-            <FontAwesomeIcon icon={faPlus} />{" "}
-            {t("puzzleList.addPuzzleHere", "Add puzzle here")}
+            <FontAwesomeIcon icon={faPlus} />
+            <AddPuzzleButtonText>{addPuzzleText}</AddPuzzleButtonText>
           </AddPuzzleButton>
         )}
       </PuzzleGroupHeader>
