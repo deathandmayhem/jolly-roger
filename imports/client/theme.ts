@@ -52,6 +52,11 @@ export interface Theme {
     puzzleGroupBorder: string;
     puzzleGroupHeaderBackground: string;
     puzzleGroupHeaderHoverBackground: string;
+    puzzleStripe: {
+      noAnswers: string;
+      unsolved: string;
+      solved: string;
+    };
     guess: {
       correct: {
         background: string;
@@ -136,6 +141,11 @@ export const lightTheme: Theme = {
     puzzleGroupBorder: "#adb5bd",
     puzzleGroupHeaderBackground: "#ced4da",
     puzzleGroupHeaderHoverBackground: "#bfc6cd",
+    puzzleStripe: {
+      noAnswers: "#8a8ae6",
+      unsolved: variants.warning.base,
+      solved: `color-mix(in srgb, ${variants.success.base} 18%, ${tokens.body})`,
+    },
     guess: {
       correct: {
         background: "#f0fff0",
@@ -248,6 +258,11 @@ export const darkTheme: Theme = {
     puzzleGroupBorder: "#6c757d",
     puzzleGroupHeaderBackground: "#495057",
     puzzleGroupHeaderHoverBackground: "#565e65",
+    puzzleStripe: {
+      noAnswers: "#8a8ae6",
+      unsolved: variants.warning.base,
+      solved: `color-mix(in srgb, ${variants.success.base} 35%, ${tokens.sunken})`,
+    },
     guess: {
       correct: {
         background: "#155724",

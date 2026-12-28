@@ -22,6 +22,7 @@ import PuzzleDeleteModal from "./PuzzleDeleteModal";
 import type { PuzzleModalFormSubmitPayload } from "./PuzzleModalForm";
 import PuzzleModalForm from "./PuzzleModalForm";
 import { mediaBreakpointDown } from "./styling/responsive";
+import { statusStripe } from "./styling/statusStripe";
 import TagList from "./TagList";
 
 const PuzzleDiv = styled.div<{
@@ -30,6 +31,7 @@ const PuzzleDiv = styled.div<{
   background-color: ${({ $solvedness, theme }) => {
     return theme.colors.solvedness[$solvedness];
   }};
+  ${({ $solvedness }) => statusStripe($solvedness)}
   display: flex;
   flex-direction: row;
   align-items: first baseline;

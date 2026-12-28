@@ -9,6 +9,7 @@ import type { PuzzleListSection } from "../../lib/buildPuzzleList";
 import { indexedById } from "../../lib/listUtils";
 import type { TagType } from "../../lib/models/Tags";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
+import type { Solvedness } from "../../lib/solvedness";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import Button from "../rigging/Button";
 import { focusRing } from "../rigging/styling/mixins";
@@ -16,6 +17,7 @@ import { radius } from "../rigging/styling/tokens";
 import PuzzleGroupStatus from "./PuzzleGroupStatus";
 import PuzzleList from "./PuzzleList";
 import { mediaBreakpointDown } from "./styling/responsive";
+import { statusStripe } from "./styling/statusStripe";
 import Tag from "./Tag";
 
 // Matches the padding around the page
@@ -24,13 +26,26 @@ const groupSpacing = "16px";
 const PuzzleGroupDiv = styled.div`
   margin-bottom: ${groupSpacing};
 
-  /* Unlike a border, this doesn't take up space, so everything inside stays on
-     the 8px grid */
-  outline: 1px solid ${({ theme }) => theme.colors.puzzleGroupBorder};
-  outline-offset: -1px;
+  /* Unlike a border on the group itself, this doesn't take up space, so
+     everything inside stays on the 8px grid. The stripe is the left edge. */
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid ${({ theme }) => theme.colors.puzzleGroupBorder};
+    border-left: 0;
+    pointer-events: none;
+  }
 `;
 
-const PuzzleGroupHeader = styled.div`
+interface StatusProps {
+  $status: Solvedness | undefined;
+}
+
+const PuzzleGroupHeader = styled.div<StatusProps>`
+  ${({ $status }) => statusStripe($status)}
   display: flex;
   align-items: flex-start;
   padding: 4px 8px 4px 0;
@@ -51,9 +66,8 @@ const CollapseButton = styled.button`
   height: 24px;
   margin: 4px;
 
-  /* Nudges the arrow right by 1px. The group's outline covers the left edge, so
-     the exact center looks too far left. */
-  padding: 0 0 0 2px;
+  /* Nudges the arrow right by 2px, to center it in the space beside the stripe */
+  padding: 0 0 0 4px;
   border: 0;
   border-radius: ${radius.sm};
   background: none;
@@ -73,7 +87,9 @@ const PuzzleGroupLabels = styled.div`
   overflow-wrap: anywhere;
 `;
 
-const Subsections = styled.div`
+const Subsections = styled.div<StatusProps>`
+  ${({ $status }) => statusStripe($status)}
+
   /* Contain the last group's margin, which provides the space at the bottom */
   display: flow-root;
   padding: ${groupSpacing} ${groupSpacing} 0;
@@ -130,6 +146,8 @@ const PuzzleSection = ({
 }) => {
   const collapsed = collapse.isCollapsed(section.key);
   const labelsId = useId();
+  const status =
+    section.progress && (section.progress.complete ? "solved" : "unsolved");
 
   const { t } = useTranslation();
   const addPuzzleText = t("puzzleList.addPuzzleHere", "Add puzzle here");
@@ -156,7 +174,7 @@ const PuzzleSection = ({
         suppressTags={section.suppressedTagIds}
       />
       {section.subsections.length > 0 && (
-        <Subsections>
+        <Subsections $status={status}>
           {section.subsections.map((subsection) => (
             <PuzzleSection
               key={subsection.key}
@@ -187,6 +205,7 @@ const PuzzleSection = ({
   return (
     <PuzzleGroupDiv>
       <PuzzleGroupHeader
+        $status={status}
         data-group-name={
           section.kind === "tag" ? section.tags[0].name : undefined
         }
