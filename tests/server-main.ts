@@ -36,10 +36,12 @@ before(async function () {
 import "./unit/imports/server/attentionLog";
 import "./unit/imports/server/attentionReducer";
 import "./unit/imports/server/attentionReducerDaemon";
+import "./unit/imports/server/engagementForHunt";
 import "./unit/imports/server/engagementRollup";
 import "./unit/imports/server/Flags";
 import "./unit/imports/server/generateTurnConfig";
 import "./unit/imports/server/HooksRegistry";
+import "./unit/imports/server/interpretEngagement";
 import "./unit/imports/server/MigrationRegistry";
 import "./unit/imports/server/Model";
 import "./unit/imports/server/PublicationMerger";

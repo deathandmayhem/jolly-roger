@@ -13,7 +13,7 @@ files:
   - imports/server/models/AttentionReducerCheckpoints.ts
   - imports/server/models/AttentionStates.ts
   - imports/server/models/AttentionTransitions.ts
-updated: 2026-12-26T20:41:36-08:00
+updated: 2026-12-27T16:47:21-08:00
 ---
 
 # Attention Tracking
@@ -30,12 +30,10 @@ This data is collected into the `AttentionTransitions` collection (an
 append-only event log), which in turn is reduced into `AttentionStates` to track
 the current state.
 
-Our long-term goal is to combine both high-precision and high-recall signals to
-assemble a picture of user engagement, but that is currently aspirational; the
-current attention tracking architecture avoids locking in the interpretation of
-attention data to allow us to change that interpretation in the future. Nothing
-currently reads either `AttentionStates` or `AttentionTransitions` (other than
-the reducer which produces `AttentionStates` and some internal bookkeeping).
+Attention is one of the inputs we use to assemble a picture of user engagement
+(see [Engagement](engagement.md)). The attention tracking architecture avoids
+locking in the interpretation of attention data to allow us to change that
+interpretation in the future.
 
 ## Attention Event Log
 
@@ -215,6 +213,10 @@ Unlike `ts`, `changedAt` doesn't follow the log's order. For example, say a tab
 has been visible for ten minutes and moved to its current puzzle two minutes
 ago. If it reconnects, the server writes the new session's context event first,
 but the `tabVisible` event after it has the earlier `changedAt`.
+
+When a page loads, the client records the arrival time after the initial signals'
+times. That way, a signal whose `changedAt` is later than the session's
+`arrivedAt` must have changed since the tab arrived at its current page.
 
 ## Reducer
 

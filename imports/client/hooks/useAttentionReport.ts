@@ -32,9 +32,6 @@ export default function useAttentionReport(
     iframeFocused: 0,
   });
   useEffect(() => {
-    changedAt.current.context = Date.now();
-  }, [hunt, puzzle]);
-  useEffect(() => {
     changedAt.current.tabVisible = Date.now();
   }, [tabVisible]);
   useEffect(() => {
@@ -43,6 +40,11 @@ export default function useAttentionReport(
   useEffect(() => {
     changedAt.current.iframeFocused = Date.now();
   }, [iframeFocused]);
+  // Effects run in order, so we keep this one last. That way, a signal with a
+  // later time than the context must have changed since the tab arrived.
+  useEffect(() => {
+    changedAt.current.context = Date.now();
+  }, [hunt, puzzle]);
 
   const reported = useRef<AttentionClientState | undefined>(undefined);
   // When the last report went out. We send at most one report per
