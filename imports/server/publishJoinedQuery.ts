@@ -374,6 +374,8 @@ const addObservers = (
   });
 };
 
+// We observe every joined document separately. If you expect to publish most of
+// a joined collection anyway (e.g. all of a hunt's puzzles), use a plain cursor.
 export default async function publishJoinedQuery<T extends { _id: string }>(
   sub: Subscription,
   spec: PublishSpec<T>,

@@ -27,6 +27,13 @@ async function renew(id: string) {
   }
 }
 
+// If a lock goes PREEMPT_TIMEOUT without being renewed, another process can
+// preempt it. That doesn't stop the original critSection, so the two can
+// overlap. Ideally that would never happen, but we'd rather risk an overlap than
+// get stuck waiting on a process that died or hung.
+//
+// If an overlap would be a problem, call `renew` periodically and stop working
+// if it throws.
 export default async function withLock<T>(
   name: string,
   critSection: (renew: () => Promise<void>) => Promise<T>,
