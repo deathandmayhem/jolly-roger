@@ -9,7 +9,7 @@ const StyledTable = styled.table<{ $hover: boolean; $small: boolean }>`
 
   th,
   td {
-    padding: ${({ $small }) => ($small ? "4px" : "8px")};
+    padding: ${({ $small }) => ($small ? "4px 4px 3px" : "8px 8px 7px")};
     border-bottom: 1px solid ${tokens.border};
   }
 

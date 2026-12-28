@@ -12,7 +12,7 @@ const StyledDetails = styled.details`
   }
 
   > summary {
-    padding: 12px 16px;
+    padding: 11px 16px;
     border-radius: inherit;
     cursor: pointer;
 
@@ -27,7 +27,7 @@ const StyledDetails = styled.details`
 `;
 
 const Body = styled.div`
-  padding: 16px;
+  padding: 16px 16px 15px;
   border-top: 1px solid ${tokens.border};
 `;
 
