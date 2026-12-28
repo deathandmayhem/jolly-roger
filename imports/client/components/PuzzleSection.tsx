@@ -2,7 +2,7 @@ import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { ComponentPropsWithRef, FC, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
@@ -46,9 +46,7 @@ const MutedSectionLabel = styled(SectionLabel)`
   color: #808080;
 `;
 
-const AddPuzzleButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
+const AddPuzzleButton = styled(Button)`
   margin: 2px 4px 2px 0;
   padding: 0 6px;
   line-height: 22px;

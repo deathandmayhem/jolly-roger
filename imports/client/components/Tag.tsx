@@ -4,14 +4,7 @@ import { faTimes } from "@fortawesome/free-solid-svg-icons/faTimes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { Modifier, ModifierArguments, Padding } from "@popperjs/core";
 import detectOverflow from "@popperjs/core/lib/utils/detectOverflow";
-import React, {
-  type ComponentPropsWithRef,
-  type FC,
-  useCallback,
-  useEffect,
-  useId,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled, { css } from "styled-components";
@@ -26,9 +19,7 @@ import CopyToClipboardButton from "./CopyToClipboardButton";
 import { removePunctuation } from "./PuzzleAnswer";
 import RelatedPuzzleTable from "./RelatedPuzzleTable";
 
-const RemoveTagButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
+const RemoveTagButton = styled(Button)`
   height: 16px;
   width: 16px;
   line-height: 10px;

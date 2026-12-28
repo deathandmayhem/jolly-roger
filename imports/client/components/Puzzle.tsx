@@ -2,14 +2,7 @@ import { faEdit } from "@fortawesome/free-solid-svg-icons/faEdit";
 import { faMinus } from "@fortawesome/free-solid-svg-icons/faMinus";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, {
-  type ComponentPropsWithRef,
-  type FC,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled, { css, useTheme } from "styled-components";
@@ -64,15 +57,20 @@ const PuzzleControlButtonsColumn = styled(PuzzleColumn)`
   order: -1;
 `;
 
-const StyledButton: FC<ComponentPropsWithRef<typeof Button>> = styled(Button)`
-  /* Precedence boost needed to override bootstrap default button padding */
-  && {
-    /* Resize button to fit in one line-height */
-    display: block;
-    height: 24px;
-    width: 24px;
-    padding: 0;
-  }
+const controlButtonStyle = css`
+  /* Resize button to fit in one line-height */
+  display: block;
+  height: 24px;
+  width: 24px;
+  padding: 0;
+`;
+
+const StyledButton = styled(Button)`
+  ${controlButtonStyle}
+`;
+
+const StyledBookmarkButton = styled(BookmarkButton)`
+  ${controlButtonStyle}
 `;
 
 const PuzzleTitleColumn = styled(PuzzleColumn)`
@@ -200,6 +198,7 @@ const Puzzle = React.memo(
         <StyledButton
           onClick={onShowEditModal}
           variant={theme.basicMode}
+          size="sm"
           title={`${t("puzzle.edit.editPuzzle", "Edit puzzle")}...`}
         >
           <FontAwesomeIcon icon={faEdit} />
@@ -214,6 +213,7 @@ const Puzzle = React.memo(
         <StyledButton
           onClick={onShowDeleteModal}
           variant={theme.basicMode}
+          size="sm"
           title={`${t("puzzle.delete.deletePuzzle", "Delete puzzle")}...`}
         >
           <FontAwesomeIcon icon={faMinus} />
@@ -260,12 +260,12 @@ const Puzzle = React.memo(
           <PuzzleDeleteModal ref={deleteModalRef} puzzle={puzzle} />
         )}
         <PuzzleControlButtonsColumn>
-          <ButtonGroup size="sm">
-            <BookmarkButton
+          <ButtonGroup>
+            <StyledBookmarkButton
               puzzleId={puzzle._id}
               bookmarked={bookmarked}
-              as={StyledButton}
               variant={theme.basicMode}
+              size="sm"
             />
             {editButton}
             {deleteButton}

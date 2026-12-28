@@ -9,7 +9,7 @@ import {
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
-import Button from "../rigging/Button";
+import Button, { type ButtonVariant } from "../rigging/Button";
 import type { ModalProps } from "../rigging/Modal";
 import Modal from "../rigging/Modal";
 
@@ -28,7 +28,7 @@ const ModalForm = (props: {
   title: string;
   size?: ModalProps["size"];
   submitLabel?: string;
-  submitStyle?: string;
+  submitStyle?: ButtonVariant;
   submitDisabled?: boolean;
   closeDisabled?: boolean;
   onSubmit: (callback: () => void) => void;

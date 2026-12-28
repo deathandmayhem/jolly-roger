@@ -82,20 +82,23 @@ const Hunt = React.memo(({ hunt }: { hunt: HuntType }) => {
         )}
       </ModalForm>
       <HuntPurgeModal ref={purgeModalRef} hunt={hunt} />
-      <ButtonGroup size="sm">
+      <ButtonGroup>
         {canUpdate ? (
-          <Link
+          <Button
+            as={Link}
             to={`/hunts/${huntId}/edit`}
-            className="btn btn-outline-secondary"
+            variant="outline-secondary"
+            size="sm"
             title={`${t("huntList.edit.title", "Edit hunt")}...`}
           >
             <FontAwesomeIcon icon={faEdit} />
-          </Link>
+          </Button>
         ) : undefined}
         {canPurge ? (
           <Button
             onClick={showPurgeModal}
             variant="danger"
+            size="sm"
             title={`${t("huntList.purge.title", "Purge hunt contents")}...`}
           >
             <FontAwesomeIcon icon={faBomb} />
@@ -105,6 +108,7 @@ const Hunt = React.memo(({ hunt }: { hunt: HuntType }) => {
           <Button
             onClick={showDeleteModal}
             variant="danger"
+            size="sm"
             title={`${t("huntList.delete.title", "Delete hunt")}...`}
           >
             <FontAwesomeIcon icon={faMinus} />
@@ -266,9 +270,9 @@ const HuntListPage = () => {
       <h1>{t("huntList.title", "Hunts")}</h1>
       {canAdd && (
         <>
-          <Link to="/hunts/new" className="btn btn-success btn-sm">
+          <Button as={Link} to="/hunts/new" variant="success" size="sm">
             {t("huntList.newHunt", "New hunt")}...
-          </Link>
+          </Button>
           {!loading && hunts.length === 0 && (
             <>
               {" "}

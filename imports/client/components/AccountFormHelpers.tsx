@@ -3,12 +3,7 @@ import { OAuth } from "meteor/oauth";
 import { useTracker } from "meteor/react-meteor-data";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import type React from "react";
-import type {
-  ChangeEvent,
-  ComponentPropsWithRef,
-  FC,
-  SubmitEvent,
-} from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { useCallback, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { styled } from "styled-components";
@@ -108,9 +103,7 @@ export const usePasswordField = ({ disabled }: { disabled: boolean }) => {
   };
 };
 
-const GoogleSignInButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
+const GoogleSignInButton = styled(Button)`
   background-image: url("/google-signin.svg");
   width: 175px;
   height: 40px;

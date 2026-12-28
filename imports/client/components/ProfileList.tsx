@@ -34,7 +34,7 @@ import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
-import Button from "../rigging/Button";
+import Button, { type ButtonVariant } from "../rigging/Button";
 import Dropdown from "../rigging/Dropdown";
 import type { FormControlProps } from "../rigging/FormControl";
 import FormControl from "../rigging/FormControl";
@@ -103,7 +103,7 @@ const ConfirmationModal = ({
   body: string | React.JSX.Element;
   action: string;
   performAction: (callback: (e?: Error) => void) => void;
-  variant?: string;
+  variant?: ButtonVariant;
   ref: React.Ref<ModalHandle>;
 }) => {
   const [visible, setVisible] = useState(true);

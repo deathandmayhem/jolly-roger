@@ -589,11 +589,11 @@ const BookmarkletSection = () => {
       <div>
         {/* The href is set via ref callback to bypass React's javascript: URL blocking.
             We keep href="#" here so the <a> is valid for a11y linting. */}
-        {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- must be an <a> with href for bookmarklet drag-to-bookmarks-bar; onClick only prevents in-page navigation */}
-        <a
+        <Button
+          as="a"
           ref={setLinkRef}
           href="#"
-          className="btn btn-outline-primary"
+          variant="outline-primary"
           onClick={preventClick}
           title={t(
             "profile.bookmarklet.dragHelp",
@@ -602,7 +602,7 @@ const BookmarkletSection = () => {
         >
           <FontAwesomeIcon icon={faBookmark} className="me-2" />
           {t("profile.bookmarklet.button", "+ Jolly Roger Puzzle")}
-        </a>
+        </Button>
       </div>
     </section>
   );

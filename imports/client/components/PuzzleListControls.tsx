@@ -1,13 +1,7 @@
 import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  type ComponentPropsWithRef,
-  type FC,
-  useCallback,
-  useId,
-  useRef,
-} from "react";
+import { useCallback, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 import type { PuzzleListState } from "../hooks/persisted-state";
@@ -94,7 +88,7 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)`
   }
 `;
 
-const StyledButton: FC<ComponentPropsWithRef<typeof Button>> = styled(Button)`
+const StyledButton = styled(Button)`
   @media (width < 360px) {
     width: 100%;
   }

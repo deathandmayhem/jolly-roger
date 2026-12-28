@@ -17,7 +17,6 @@ import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faTimes } from "@fortawesome/free-solid-svg-icons/faTimes";
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { ComponentPropsWithRef, FC } from "react";
 import React, {
   useCallback,
   useEffect,
@@ -387,14 +386,9 @@ const PuzzleMetadataAnswer = styled.span`
   border-radius: 4px;
 `;
 
-const AnswerRemoveButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
-  /* Specifier boost needed to override Bootstrap button style */
-  && {
-    margin: 0 -6px 0 6px;
-    padding: 0;
-  }
+const AnswerRemoveButton = styled(Button)`
+  margin: 0 -6px 0 6px;
+  padding: 0;
 `;
 
 const PuzzleMetadataFloatingButton = styled(Button)`

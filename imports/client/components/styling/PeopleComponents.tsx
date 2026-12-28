@@ -1,4 +1,3 @@
-import type { ComponentPropsWithRef, FC } from "react";
 import styled, { css } from "styled-components";
 import Button from "../../rigging/Button";
 import { PuzzlePagePadding } from "./constants";
@@ -18,9 +17,7 @@ export const AVActions = styled.div`
   margin-bottom: ${PuzzlePagePadding};
 `;
 
-export const AVButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
+export const AVButton = styled(Button)`
   flex: 1;
   padding-right: 2px;
   padding-left: 2px;
