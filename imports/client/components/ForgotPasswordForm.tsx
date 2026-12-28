@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { styled } from "styled-components";
 import Button from "../rigging/Button";
+import Stack from "../rigging/Stack";
 import {
   AccountFormFrame,
   AccountFormSubmitState,
@@ -66,7 +67,7 @@ const ForgotPasswordForm = () => {
       successMessage={successMessage}
     >
       {emailField}
-      <div className="d-grid gap-2">
+      <Stack>
         <Button
           size="lg"
           type="submit"
@@ -75,7 +76,7 @@ const ForgotPasswordForm = () => {
         >
           {t("auth.emailResetLink", "Email Reset Link")}
         </Button>
-      </div>
+      </Stack>
       <StyledModeSwitchLink>
         <p>
           {t("auth.ifYouKnowYourPassword", "If you know your password,")}{" "}

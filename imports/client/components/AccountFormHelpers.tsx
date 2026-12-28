@@ -10,7 +10,10 @@ import { styled } from "styled-components";
 import Flags from "../../Flags";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
-import Form from "../rigging/Form";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormText from "../rigging/FormText";
 
 export type GoogleSignInCredentials = {
   token: string;
@@ -60,9 +63,9 @@ export const useEmailField = ({
   return {
     email,
     emailField: (
-      <Form.Group className="mb-3" controlId={controlId}>
-        <Form.Label>{t("common.email", "Email")}</Form.Label>
-        <Form.Control
+      <FormGroup controlId={controlId}>
+        <FormLabel>{t("common.email", "Email")}</FormLabel>
+        <FormControl
           type="email"
           value={email}
           placeholder={t("common.email", "Email")}
@@ -71,8 +74,8 @@ export const useEmailField = ({
           onChange={onEmailChange}
           disabled={disabled}
         />
-        {explanation ? <Form.Text>{explanation}</Form.Text> : undefined}
-      </Form.Group>
+        {explanation ? <FormText>{explanation}</FormText> : undefined}
+      </FormGroup>
     ),
   };
 };
@@ -87,9 +90,9 @@ export const usePasswordField = ({ disabled }: { disabled: boolean }) => {
   return {
     password,
     passwordField: (
-      <Form.Group className="mb-3" controlId={controlId}>
-        <Form.Label>{t("auth.password", "Password")}</Form.Label>
-        <Form.Control
+      <FormGroup controlId={controlId}>
+        <FormLabel>{t("auth.password", "Password")}</FormLabel>
+        <FormControl
           type="password"
           value={password}
           placeholder={t("auth.password", "Password")}
@@ -98,7 +101,7 @@ export const usePasswordField = ({ disabled }: { disabled: boolean }) => {
           onChange={onPasswordChange}
           disabled={disabled}
         />
-      </Form.Group>
+      </FormGroup>
     ),
   };
 };
@@ -184,9 +187,9 @@ export const useDisplayNameField = ({ disabled }: { disabled: boolean }) => {
   return {
     displayName,
     displayNameField: (
-      <Form.Group className="mb-3" controlId={controlId}>
-        <Form.Label>Full name</Form.Label>
-        <Form.Control
+      <FormGroup controlId={controlId}>
+        <FormLabel>Full name</FormLabel>
+        <FormControl
           type="text"
           placeholder="Ben Bitdiddle"
           autoCapitalize="none"
@@ -195,8 +198,8 @@ export const useDisplayNameField = ({ disabled }: { disabled: boolean }) => {
           onChange={onDisplayNameChange}
           disabled={disabled}
         />
-        <Form.Text>For use in chat</Form.Text>
-      </Form.Group>
+        <FormText>For use in chat</FormText>
+      </FormGroup>
     ),
   };
 };
@@ -213,20 +216,20 @@ export const usePhoneNumberField = ({ disabled }: { disabled: boolean }) => {
   return {
     phoneNumber,
     phoneNumberField: (
-      <Form.Group className="mb-3" controlId={controlId}>
-        <Form.Label>Phone Number</Form.Label>
-        <Form.Control
+      <FormGroup controlId={controlId}>
+        <FormLabel>Phone Number</FormLabel>
+        <FormControl
           type="tel"
           placeholder="+16173244699"
           value={phoneNumber}
           onChange={onPhoneNumberChange}
           disabled={disabled}
         />
-        <Form.Text>
+        <FormText>
           Optional, but helpful if HQ needs to reach you while you&apos;re on a
           runaround or at an event puzzle.
-        </Form.Text>
-      </Form.Group>
+        </FormText>
+      </FormGroup>
     ),
   };
 };

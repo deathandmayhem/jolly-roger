@@ -44,6 +44,7 @@ import FormLabel from "../rigging/FormLabel";
 import FormText from "../rigging/FormText";
 import ListGroup from "../rigging/ListGroup";
 import ListGroupItem from "../rigging/ListGroupItem";
+import { variants } from "../rigging/styling/tokens";
 import ActionButtonRow from "./ActionButtonRow";
 import APIKeysTable from "./APIKeysTable";
 import AudioConfig from "./AudioConfig";
@@ -162,7 +163,7 @@ const DiscordLinkBlock = ({ user }: { user: Meteor.User }) => {
   }
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.discord.account", "Discord account")}</FormLabel>
       {state.state === DiscordLinkBlockLinkState.ERROR ? (
         <Alert variant="danger" dismissible onClose={dismissAlert}>
@@ -247,7 +248,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
   const emails = user.emails ?? [];
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.emails.label", "Email addresses")}</FormLabel>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(undefined)}>
@@ -759,7 +760,7 @@ const OwnProfilePage = ({
 
       <DiscordLinkBlock user={initialUser} />
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-display-name`}>
+      <FormGroup controlId={`${idPrefix}-display-name`}>
         <FormLabel>{t("profile.displayName.label", "Display name")}</FormLabel>
         <FormControl
           type="text"
@@ -775,7 +776,7 @@ const OwnProfilePage = ({
         </FormText>
       </FormGroup>
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-phone`}>
+      <FormGroup controlId={`${idPrefix}-phone`}>
         <FormLabel>
           {t("profile.phoneNumber.label", "Phone number (optional)")}
         </FormLabel>
@@ -793,7 +794,7 @@ const OwnProfilePage = ({
         </FormText>
       </FormGroup>
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-dingwords`}>
+      <FormGroup controlId={`${idPrefix}-dingwords`}>
         <FormLabel>{t("profile.dingwords.label", "Dingwords")}</FormLabel>
         <FormControl
           type="text"
@@ -818,14 +819,14 @@ const OwnProfilePage = ({
           />
         </FormText>
         {dingwordWarnings.map(({ dingword, warning }) => (
-          <FormText key={dingword} as="div" className="text-warning-emphasis">
+          <FormText key={dingword} style={{ color: variants.warning.accent }}>
             <DingwordWarningText dingword={dingword} warning={warning} />
           </FormText>
         ))}
       </FormGroup>
 
       <ActionButtonRow>
-        <FormGroup className="mb-3">
+        <FormGroup>
           <Button
             type="submit"
             variant="primary"

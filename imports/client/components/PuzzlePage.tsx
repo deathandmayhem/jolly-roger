@@ -92,16 +92,15 @@ import indexedDisplayNames from "../indexedDisplayNames";
 import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
 import Button from "../rigging/Button";
-import Col from "../rigging/Col";
 import type { FormControlProps } from "../rigging/FormControl";
 import FormControl from "../rigging/FormControl";
-import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
+import FormRow from "../rigging/FormRow";
 import FormText from "../rigging/FormText";
 import InputGroup from "../rigging/InputGroup";
 import Modal from "../rigging/Modal";
 import OverlayTrigger from "../rigging/OverlayTrigger";
-import Row from "../rigging/Row";
+import formControlStyle from "../rigging/styling/formControlStyle";
 import Tooltip from "../rigging/Tooltip";
 import tabId from "../tabId";
 import { trace } from "../tracing";
@@ -983,6 +982,7 @@ const ChatHistory = React.memo(
 );
 
 const StyledFancyEditor = styled(FancyEditor)`
+  ${formControlStyle}
   flex: 1;
   display: block;
   background-color: ${({ theme }) => theme.colors.fancyEditorBackground};
@@ -1093,7 +1093,6 @@ const ChatInput = React.memo(
         <InputGroup>
           <StyledFancyEditor
             ref={fancyEditorRef}
-            className="form-control"
             initialContent={content}
             placeholder={t("chat.chatPrompt", "Chat")}
             users={users}
@@ -1845,11 +1844,9 @@ const PuzzleGuessModal = ({
       }
       size="lg"
     >
-      <FormGroup as={Row} className="mb-3" controlId={`${idPrefix}-guess`}>
-        <FormLabel column xs={3}>
-          {t("puzzle.answerOrGuess.guess", "Guess")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow controlId={`${idPrefix}-guess`}>
+        <FormLabel>{t("puzzle.answerOrGuess.guess", "Guess")}</FormLabel>
+        <div>
           <AnswerFormControl
             type="text"
             id={`${idPrefix}-guess`}
@@ -1859,18 +1856,14 @@ const PuzzleGuessModal = ({
             value={guessInput}
             disabled={puzzle.deleted}
           />
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-guess-direction`}
-      >
-        <FormLabel column xs={3}>
+      <FormRow controlId={`${idPrefix}-guess-direction`}>
+        <FormLabel>
           {t("puzzle.answerOrGuess.direction", "Solve direction")}:
         </FormLabel>
-        <Col xs={9}>
+        <div>
           <ValidatedSliderContainer>
             <OverlayTrigger placement="top" overlay={directionTooltip}>
               <GuessSliderContainer>
@@ -1910,18 +1903,14 @@ const PuzzleGuessModal = ({
               forward- or back-solved.`,
             )}
           </FormText>
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-guess-confidence`}
-      >
-        <FormLabel column xs={3}>
+      <FormRow controlId={`${idPrefix}-guess-confidence`}>
+        <FormLabel>
           {t("puzzle.answerOrGuess.confidence", "Confidence")}
         </FormLabel>
-        <Col xs={9}>
+        <div>
           <ValidatedSliderContainer>
             <OverlayTrigger placement="top" overlay={confidenceTooltip}>
               <GuessSliderContainer>
@@ -1957,8 +1946,8 @@ const PuzzleGuessModal = ({
               "Pick a number between 0 and 100 for the probability that you think this answer is right.",
             )}
           </FormText>
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
       {guesses.length === 0 ? (
         <div>
@@ -2172,11 +2161,9 @@ const PuzzleAnswerModal = ({
           : t("common.submit", "Submit")
       }
     >
-      <FormGroup as={Row} className="mb-3" controlId={`${idPrefix}-answer`}>
-        <FormLabel column xs={3}>
-          {t("puzzle.answerOrGuess.answer", "Answer")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow controlId={`${idPrefix}-answer`}>
+        <FormLabel>{t("puzzle.answerOrGuess.answer", "Answer")}</FormLabel>
+        <div>
           <AnswerFormControl
             type="text"
             id={`${idPrefix}-answer`}
@@ -2185,8 +2172,8 @@ const PuzzleAnswerModal = ({
             onChange={onAnswerChange}
             value={answer}
           />
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
       {confirmingSubmit ? (
         <Alert variant="warning">{confirmationMessage}</Alert>

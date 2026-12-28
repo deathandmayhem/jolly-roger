@@ -15,9 +15,6 @@ const Radio = styled.input`
   margin: 8px;
 `;
 
-// Bootstrap's approach to exclusive options does not look particularly good nor
-// does it produce accessibility-friendly markup, so here's a touch of our own
-// instead.  Uses some bootstrap styles.
 const LabelledRadio = ({
   group,
   value,

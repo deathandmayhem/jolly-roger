@@ -90,7 +90,7 @@ const FirstUserForm = () => {
           Saving failed: {submitError}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3" controlId={`${idPrefix}-email`}>
+      <FormGroup controlId={`${idPrefix}-email`}>
         <FormLabel>Email</FormLabel>
         <FormControl
           type="text"
@@ -99,7 +99,7 @@ const FirstUserForm = () => {
           onChange={onEmailChange}
         />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${idPrefix}-password`}>
+      <FormGroup controlId={`${idPrefix}-password`}>
         <FormLabel>Password</FormLabel>
         <FormControl
           type="password"

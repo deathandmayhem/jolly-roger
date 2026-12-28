@@ -21,8 +21,13 @@ const ViewControls = styled.div<{ $canUpdate?: boolean }>`
   display: grid;
   grid-template-columns: auto auto auto 1fr;
   align-items: end;
-  gap: 1em;
-  margin-bottom: 1em;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  > * {
+    margin-bottom: 0;
+  }
+
   ${(props) =>
     props.$canUpdate &&
     mediaBreakpointDown(
@@ -82,9 +87,11 @@ const AddPuzzleFormGroup = styled(FormGroup)`
   }
 `;
 
-const StyledToggleButtonGroup = styled(ToggleButtonGroup)`
+const StyledButtonToolbar = styled(ButtonToolbar)`
   @media (width < 360px) {
-    width: 100%;
+    > * {
+      width: 100%;
+    }
   }
 `;
 
@@ -160,11 +167,9 @@ const PuzzleListControls = ({
         <FormLabel>
           {t("puzzleList.privilegedActions", "Puzzle management UI")}
         </FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="operator-actions"
-            defaultValue="show"
             value={operatorActionsHidden ? "hide" : "show"}
             onChange={setOperatorActionsHiddenString}
           >
@@ -182,8 +187,8 @@ const PuzzleListControls = ({
             >
               {t("common.on", "On")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </OperatorActionsFormGroup>
       {!operatorActionsHidden && canUpdate ? (
         <AddPuzzleFormGroup>
@@ -200,11 +205,9 @@ const PuzzleListControls = ({
     <ViewControls $canUpdate={canManagePuzzles}>
       <FormGroup>
         <FormLabel>{t("puzzleList.organizeBy", "Organize by")}</FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="puzzle-view"
-            defaultValue="group"
             value={displayMode}
             onChange={onDisplayModeChange}
           >
@@ -222,16 +225,14 @@ const PuzzleListControls = ({
             >
               {t("puzzleList.byUnlock", "Unlock")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </FormGroup>
       <FormGroup>
         <FormLabel>{t("puzzleList.solvedPuzzles", "Solved puzzles")}</FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="show-solved"
-            defaultValue="show"
             value={showSolved ? "show" : "hide"}
             onChange={setShowSolvedString}
           >
@@ -249,8 +250,8 @@ const PuzzleListControls = ({
             >
               {t("common.shown", "Shown")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </FormGroup>
       {addPuzzleContent}
       <SearchFormGroup

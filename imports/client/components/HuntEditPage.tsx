@@ -31,20 +31,18 @@ import { useBreadcrumb } from "../hooks/breadcrumb";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
-import ButtonGroup from "../rigging/ButtonGroup";
-import Col from "../rigging/Col";
 import Container from "../rigging/Container";
-import type { FormProps } from "../rigging/Form";
-import Form from "../rigging/Form";
 import FormCheck from "../rigging/FormCheck";
 import type { FormControlProps } from "../rigging/FormControl";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
+import FormRow from "../rigging/FormRow";
+import FormSelect from "../rigging/FormSelect";
 import FormText from "../rigging/FormText";
 import Modal from "../rigging/Modal";
-import Row from "../rigging/Row";
 import ToggleButton from "../rigging/ToggleButton";
+import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
 import ActionButtonRow from "./ActionButtonRow";
 import Markdown from "./Markdown";
 
@@ -297,7 +295,7 @@ const PermissionSelector = ({
   // Safari doesn't handle the jsx-a11y-suggested thing well.
   // oxlint-disable jsx-a11y/prefer-tag-over-role
   return (
-    <div className="mb-3" style={{ width: `${OPTION_WIDTH_PX * 3}px` }}>
+    <div style={{ marginBottom: 16, width: `${OPTION_WIDTH_PX * 3}px` }}>
       <div>
         <label htmlFor={inputId}>
           {t(permissionMeta.translationKey, permissionMeta.defaultText)}
@@ -407,21 +405,22 @@ const DiscordSelector = ({
 }: DiscordSelectorProps) => {
   const { t } = useTranslation();
 
-  const onValueChanged: NonNullable<FormControlProps["onChange"]> = useCallback(
-    (e) => {
-      if (e.currentTarget.value === "empty") {
-        onChange(undefined);
-      } else {
-        const match = options.find((obj) => {
-          return obj.id === e.currentTarget.value;
-        });
-        if (match) {
-          onChange(match);
+  const onValueChanged: React.ChangeEventHandler<HTMLSelectElement> =
+    useCallback(
+      (e) => {
+        if (e.currentTarget.value === "empty") {
+          onChange(undefined);
+        } else {
+          const match = options.find((obj) => {
+            return obj.id === e.currentTarget.value;
+          });
+          if (match) {
+            onChange(match);
+          }
         }
-      }
-    },
-    [onChange, options],
-  );
+      },
+      [onChange, options],
+    );
 
   const formOptions = useCallback((): SavedDiscordObjectType[] => {
     // List of the options.  Be sure to include the saved option if it's (for
@@ -443,9 +442,7 @@ const DiscordSelector = ({
     );
   } else {
     return (
-      <FormControl
-        as="select"
-        type="text"
+      <FormSelect
         value={value?.id}
         disabled={disable}
         onChange={onValueChanged}
@@ -457,7 +454,7 @@ const DiscordSelector = ({
             </option>
           );
         })}
-      </FormControl>
+      </FormSelect>
     );
   }
 };
@@ -698,7 +695,7 @@ const HuntEditPage = () => {
     [navigate],
   );
 
-  const onFormSubmit = useCallback<NonNullable<FormProps["onSubmit"]>>(
+  const onFormSubmit = useCallback<React.SubmitEventHandler<HTMLFormElement>>(
     (e) => {
       e.preventDefault();
       setSubmitState(SubmitState.SUBMITTING);
@@ -776,36 +773,26 @@ const HuntEditPage = () => {
           : t("huntEdit.title.new", "New Hunt")}
       </h1>
 
-      <Form onSubmit={onFormSubmit}>
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-name`}
-        >
-          <FormLabel column xs={3}>
-            {t("huntEdit.name", "Name")}
-          </FormLabel>
-          <Col xs={9}>
+      <form onSubmit={onFormSubmit}>
+        <FormRow controlId={`${idPrefix}-hunt-form-name`}>
+          <FormLabel>{t("huntEdit.name", "Name")}</FormLabel>
+          <div>
             <FormControl
               type="text"
               value={name}
               onChange={onNameChanged}
               disabled={disableForm}
             />
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
         <h3>{t("huntEdit.usersAndPermissions", "Users and permissions")}</h3>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-signup-message`}
-        >
-          <FormLabel column xs={3}>
+        <FormRow controlId={`${idPrefix}-hunt-form-signup-message`}>
+          <FormLabel>
             {t("huntEdit.signupMessage.field", "Signup message")}
           </FormLabel>
-          <Col xs={9}>
+          <div>
             <FormControl
               as="textarea"
               value={signupMessage}
@@ -820,18 +807,12 @@ const HuntEditPage = () => {
                 for how to sign up.`,
               )}
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-has-guess-queue`}
-        >
-          <FormLabel column xs={3}>
-            {t("huntEdit.guessQueue.field", "Guess queue")}
-          </FormLabel>
-          <Col xs={9}>
+        <FormRow controlId={`${idPrefix}-hunt-form-has-guess-queue`}>
+          <FormLabel>{t("huntEdit.guessQueue.field", "Guess queue")}</FormLabel>
+          <div>
             <FormCheck
               id={`${idPrefix}-hunt-form-has-guess-queue`}
               checked={hasGuessQueue}
@@ -846,18 +827,14 @@ const HuntEditPage = () => {
                 enter the puzzle answer.`,
               )}
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-terms-of-use`}
-        >
-          <FormLabel column xs={3}>
+        <FormRow controlId={`${idPrefix}-hunt-form-terms-of-use`}>
+          <FormLabel>
             {t("huntEdit.termsOfUse.field", "Terms of use")}
           </FormLabel>
-          <Col xs={9}>
+          <div>
             <FormControl
               as="textarea"
               value={termsOfUse}
@@ -880,27 +857,28 @@ const HuntEditPage = () => {
                 </Button>
               </ActionButtonRow>
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
         {termsOfUsePreview}
 
-        <Row className="mb-3">
-          <FormLabel column xs={3}>
+        <FormRow>
+          <FormLabel>
             {t("huntEdit.customPermissions.field", "Permissions")}
           </FormLabel>
-          <Col xs={9}>
-            <Row className="mb-3">
-              <ButtonGroup>
+          <div>
+            <FormGroup>
+              <ToggleButtonGroup
+                name="permissions-mode"
+                value={customPermissions === undefined ? "default" : "custom"}
+                onChange={(value: "default" | "custom") =>
+                  setCustomPermissionsEnabled(value === "custom")
+                }
+              >
                 <ToggleButton
-                  key="default-permissions"
                   id={`${idPrefix}-default-permissions`}
-                  type="radio"
                   variant="outline-secondary"
-                  name="permissions-mode"
                   value="default"
-                  checked={customPermissions === undefined}
-                  onChange={() => setCustomPermissionsEnabled(false)}
                 >
                   {t(
                     "huntEdit.permissions.defaults",
@@ -908,37 +886,26 @@ const HuntEditPage = () => {
                   )}
                 </ToggleButton>
                 <ToggleButton
-                  key="custom-permissions"
                   id={`${idPrefix}-custom-permissions`}
-                  type="radio"
                   variant="outline-secondary"
-                  name="permissions-mode"
                   value="custom"
-                  checked={customPermissions !== undefined}
-                  onChange={() => setCustomPermissionsEnabled(true)}
                 >
                   {t(`huntEdit.permissions.customize`, "Customize permissions")}
                 </ToggleButton>
-              </ButtonGroup>
-            </Row>
+              </ToggleButtonGroup>
+            </FormGroup>
             <AllPermissionsSelector
               customPermissions={customPermissions}
               onChangeLevel={onChangePermissionLevel}
             />
-          </Col>
-        </Row>
+          </div>
+        </FormRow>
 
         <h3>{t("huntEdit.huntWebsite", "Hunt website")}</h3>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-homepage-url`}
-        >
-          <FormLabel column xs={3}>
-            {t("huntEdit.url.field", "Homepage URL")}
-          </FormLabel>
-          <Col xs={9}>
+        <FormRow controlId={`${idPrefix}-hunt-form-homepage-url`}>
+          <FormLabel>{t("huntEdit.url.field", "Homepage URL")}</FormLabel>
+          <div>
             <FormControl
               type="text"
               value={homepageUrl}
@@ -951,18 +918,14 @@ const HuntEditPage = () => {
                 "If provided, a link to the hunt homepage will be placed on the landing page.",
               )}
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-submit-template`}
-        >
-          <FormLabel column xs={3}>
+        <FormRow controlId={`${idPrefix}-hunt-form-submit-template`}>
+          <FormLabel>
             {t("huntEdit.submitUrlTemplate.field", "Submit URL template")}
           </FormLabel>
-          <Col xs={9}>
+          <div>
             <FormControl
               type="text"
               value={submitTemplate}
@@ -995,20 +958,16 @@ const HuntEditPage = () => {
                           URL is used as the link to the guess submission page.`}
               />
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
         <h3>{t("huntEdit.externalIntegrations", "External integrations")}</h3>
 
-        <FormGroup
-          as={Row}
-          className="mb-3"
-          controlId={`${idPrefix}-hunt-form-mailing-lists`}
-        >
-          <FormLabel column xs={3}>
+        <FormRow controlId={`${idPrefix}-hunt-form-mailing-lists`}>
+          <FormLabel>
             {t("huntEdit.mailingLists.field", "Mailing lists")}
           </FormLabel>
-          <Col xs={9}>
+          <div>
             <FormControl
               type="text"
               value={mailingLists}
@@ -1021,23 +980,21 @@ const HuntEditPage = () => {
                 "Users joining this hunt will be automatically added to all of these (comma-separated) lists",
               )}
             </FormText>
-          </Col>
-        </FormGroup>
+          </div>
+        </FormRow>
 
         {guildId ? (
           <>
-            <FormGroup
-              as={Row}
-              className="mb-3"
+            <FormRow
               controlId={`${idPrefix}-hunt-form-announcement-discord-channel`}
             >
-              <FormLabel column xs={3}>
+              <FormLabel>
                 {t(
                   "huntEdit.announcementChannel.field",
                   "Hunt announcements Discord channel",
                 )}
               </FormLabel>
-              <Col xs={9}>
+              <div>
                 <DiscordChannelSelector
                   guildId={guildId}
                   disable={disableForm}
@@ -1050,21 +1007,19 @@ const HuntEditPage = () => {
                     "If this field is specified, announcements made on Jolly Roger will be mirrored to this channel.",
                   )}
                 </FormText>
-              </Col>
-            </FormGroup>
+              </div>
+            </FormRow>
 
-            <FormGroup
-              as={Row}
-              className="mb-3"
+            <FormRow
               controlId={`${idPrefix}-hunt-form-puzzle-hooks-discord-channel`}
             >
-              <FormLabel column xs={3}>
+              <FormLabel>
                 {t(
                   "huntEdit.puzzleChannel.field",
                   "Puzzle notifications Discord channel",
                 )}
               </FormLabel>
-              <Col xs={9}>
+              <div>
                 <DiscordChannelSelector
                   guildId={guildId}
                   disable={disableForm}
@@ -1079,21 +1034,19 @@ const HuntEditPage = () => {
                     channel.`,
                   )}
                 </FormText>
-              </Col>
-            </FormGroup>
+              </div>
+            </FormRow>
 
-            <FormGroup
-              as={Row}
-              className="mb-3"
+            <FormRow
               controlId={`${idPrefix}-hunt-form-firehose-discord-channel`}
             >
-              <FormLabel column xs={3}>
+              <FormLabel>
                 {t(
                   "huntEdit.firehoseChannel.field",
                   "Firehose Discord channel",
                 )}
               </FormLabel>
-              <Col xs={9}>
+              <div>
                 <DiscordChannelSelector
                   guildId={guildId}
                   disable={disableForm}
@@ -1108,18 +1061,14 @@ const HuntEditPage = () => {
                     specified Discord channel.`,
                   )}
                 </FormText>
-              </Col>
-            </FormGroup>
+              </div>
+            </FormRow>
 
-            <FormGroup
-              as={Row}
-              className="mb-3"
-              controlId={`${idPrefix}-hunt-form-member-discord-role`}
-            >
-              <FormLabel column xs={3}>
+            <FormRow controlId={`${idPrefix}-hunt-form-member-discord-role`}>
+              <FormLabel>
                 {t("huntEdit.discordRole.field", "Discord role for members")}
               </FormLabel>
-              <Col xs={9}>
+              <div>
                 <DiscordRoleSelector
                   guildId={guildId}
                   disable={disableForm}
@@ -1135,8 +1084,8 @@ const HuntEditPage = () => {
                   will not touch the old role (e.g. to remove members)`,
                   )}
                 </FormText>
-              </Col>
-            </FormGroup>
+              </div>
+            </FormRow>
           </>
         ) : (
           <Alert variant="info">
@@ -1162,7 +1111,7 @@ const HuntEditPage = () => {
           )}
 
           <ActionButtonRow>
-            <FormGroup className="mb-3">
+            <FormGroup>
               <Button variant="primary" type="submit" disabled={disableForm}>
                 {huntId
                   ? t("common.save", "Save")
@@ -1171,7 +1120,7 @@ const HuntEditPage = () => {
             </FormGroup>
           </ActionButtonRow>
         </div>
-      </Form>
+      </form>
     </Container>
   );
 };

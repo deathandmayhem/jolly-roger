@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 // ToggleButton renders a hidden <input> before each of its buttons, so we need
 // to ignore those when deciding which button is first
-const ButtonGroup = styled.div.attrs({ role: "group" })`
+const ButtonGroup = styled.div.attrs(({ role = "group" }) => ({ role }))`
   position: relative;
   display: inline-flex;
   vertical-align: middle;
@@ -16,8 +16,7 @@ const ButtonGroup = styled.div.attrs({ role: "group" })`
     border-end-end-radius: 0;
   }
 
-  > :not(input) ~ :not(input),
-  > :not(input) ~ input + * {
+  > :not(input) ~ :not(input) {
     margin-left: -1px;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
@@ -27,6 +26,7 @@ const ButtonGroup = styled.div.attrs({ role: "group" })`
   > :hover,
   > :active,
   > :focus-visible,
+  > :focus-visible + *,
   > :checked + * {
     z-index: 1;
   }

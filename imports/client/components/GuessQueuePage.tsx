@@ -497,13 +497,12 @@ const GuessQueuePage = () => {
       <HeaderRow>
         <h1>{pageTitle}</h1>
         {hunt?.hasGuessQueue ? (
-          <FormGroup className="mb-3">
+          <FormGroup>
             <FormLabel>
               {t("guessQueue.notifications", "Guess queue notifications")}
             </FormLabel>
             <ButtonToolbar>
               <ToggleButtonGroup
-                type="radio"
                 name="guess-queue-shown"
                 value={showNotifications ? "show" : "hide"}
                 onChange={setShowNotificationsString}
@@ -527,11 +526,7 @@ const GuessQueuePage = () => {
           </FormGroup>
         ) : undefined}
       </HeaderRow>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-guess-search`}
-        style={{ flex: "1" }}
-      >
+      <FormGroup controlId={`${idPrefix}-guess-search`} style={{ flex: "1" }}>
         <InputGroup>
           <FormControl
             as="input"

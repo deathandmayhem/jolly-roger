@@ -214,10 +214,9 @@ const PuzzleDeleteModal = ({
                 "Copy the sheets to the replacement puzzle",
                 { title: puzzle.title },
               )}
-              type="checkbox"
               defaultChecked
               onChange={onCopySheetsToReplacementChange}
-              className="mt-1"
+              style={{ marginTop: 4 }}
             />
           )}
           <p>

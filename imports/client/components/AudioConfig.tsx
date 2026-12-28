@@ -1,15 +1,21 @@
 import type React from "react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  type ChangeEventHandler,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import getAudioStream from "../getAudioStream";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
 import FormCheck from "../rigging/FormCheck";
-import type { FormControlProps } from "../rigging/FormControl";
-import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
+import FormSelect from "../rigging/FormSelect";
 import Spectrum from "./Spectrum";
 
 enum AudioConfigStatus {
@@ -116,7 +122,7 @@ const AudioConfig = () => {
     };
   }, [updateDeviceList, onStorageEvent]);
 
-  const onDefaultDeviceChange: NonNullable<FormControlProps["onChange"]> =
+  const onDefaultDeviceChange: ChangeEventHandler<HTMLSelectElement> =
     useCallback((e) => {
       const newPreferredDeviceId = e.target.value;
       if (newPreferredDeviceId === "") {
@@ -207,18 +213,14 @@ const AudioConfig = () => {
     <section>
       <h2>{t("profile.audioConfig.audio", "Audio")}</h2>
 
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-default-capture-device`}
-      >
+      <FormGroup controlId={`${idPrefix}-default-capture-device`}>
         <FormLabel>
           {t(
             "profile.audioConfig.selectedInput",
             "Selected audio input device",
           )}
         </FormLabel>
-        <FormControl
-          as="select"
+        <FormSelect
           onChange={onDefaultDeviceChange}
           value={
             preferredDeviceId ??
@@ -246,7 +248,7 @@ const AudioConfig = () => {
                 )}
               </option>
             )}
-        </FormControl>
+        </FormSelect>
       </FormGroup>
 
       {state.status === AudioConfigStatus.STREAM_ERROR ? (
@@ -313,12 +315,8 @@ const AudioConfig = () => {
           produce feedback. You have been warned!`,
         )}
       </p>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-audio-self-test-loopback`}
-      >
+      <FormGroup controlId={`${idPrefix}-audio-self-test-loopback`}>
         <FormCheck
-          type="checkbox"
           label={t(
             "profile.audioConfig.testAudio.playBack",
             "Play captured audio",

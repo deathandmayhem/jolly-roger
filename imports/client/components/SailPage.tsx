@@ -145,7 +145,6 @@ const ButtonSpecimens = () => {
             <Button variant="secondary">Stern</Button>
           </ButtonGroup>
           <ToggleButtonGroup
-            type="radio"
             name={`${id}-toggle`}
             value={choice}
             onChange={setChoice}
@@ -177,31 +176,31 @@ const FormSpecimens = () => {
   return (
     <Section>
       <h2>Forms</h2>
-      <FormGroup className="mb-3" controlId={`${id}-text`}>
+      <FormGroup controlId={`${id}-text`}>
         <FormLabel>FormControl</FormLabel>
         <FormControl type="text" placeholder="Ahoy" />
         <FormText>FormText sits below the control.</FormText>
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${id}-disabled`}>
+      <FormGroup controlId={`${id}-disabled`}>
         <FormLabel>Disabled</FormLabel>
         <FormControl type="text" disabled value="Marooned" />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${id}-invalid`}>
+      <FormGroup controlId={`${id}-invalid`}>
         <FormLabel>Invalid</FormLabel>
         <FormControl type="text" isInvalid defaultValue="Landlubber" />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${id}-textarea`}>
+      <FormGroup controlId={`${id}-textarea`}>
         <FormLabel>Textarea</FormLabel>
         <FormControl as="textarea" rows={3} />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${id}-select`}>
+      <FormGroup controlId={`${id}-select`}>
         <FormLabel>FormSelect</FormLabel>
         <FormSelect>
           <option>Doubloons</option>
           <option>Pieces of eight</option>
         </FormSelect>
       </FormGroup>
-      <FormGroup className="mb-3">
+      <FormGroup>
         <FormLabel htmlFor={`${id}-react-select`}>react-select</FormLabel>
         <Select
           inputId={`${id}-react-select`}
@@ -212,7 +211,7 @@ const FormSpecimens = () => {
           ]}
         />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${id}-input-group`}>
+      <FormGroup controlId={`${id}-input-group`}>
         <FormLabel>InputGroup</FormLabel>
         <InputGroup>
           <FormControl type="text" placeholder="Search" />
@@ -221,7 +220,7 @@ const FormSpecimens = () => {
           </Button>
         </InputGroup>
       </FormGroup>
-      <FormCheck id={`${id}-check`} type="checkbox" label="FormCheck" />
+      <FormCheck id={`${id}-check`} label="FormCheck" />
     </Section>
   );
 };

@@ -7,6 +7,7 @@ import { Link, useLocation } from "react-router";
 import type { LoginOptions } from "../../lib/loginOptions";
 import useTeamName from "../hooks/useTeamName";
 import Button from "../rigging/Button";
+import Stack from "../rigging/Stack";
 import {
   AccountFormFrame,
   AccountFormSubmitState,
@@ -114,7 +115,7 @@ const LoginForm = () => {
           </Link>
         </p>
       </div>
-      <div className="d-grid gap-2">
+      <Stack>
         <Button
           size="lg"
           variant={formIsValid ? "primary" : "secondary"}
@@ -123,11 +124,11 @@ const LoginForm = () => {
         >
           {t("auth.loginButtonText", "Log in")}
         </Button>
-      </div>
+      </Stack>
       {googleAvailable ? (
-        <div className="d-grid gap-2 mt-3 justify-content-center">
+        <Stack style={{ marginTop: 16, justifyContent: "center" }}>
           {googleSignInCredentialsField}
-        </div>
+        </Stack>
       ) : undefined}
     </AccountFormFrame>
   );

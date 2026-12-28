@@ -17,12 +17,10 @@ import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
-import Col from "../rigging/Col";
 import Container from "../rigging/Container";
-import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
+import FormRow from "../rigging/FormRow";
 import FormSelect from "../rigging/FormSelect";
-import Row from "../rigging/Row";
 import Loading from "./Loading";
 import type { PuzzleModalFormSubmitPayload } from "./PuzzleFormHelpers";
 import { usePuzzleForm } from "./PuzzleFormHelpers";
@@ -175,7 +173,7 @@ const AddPuzzlePage = () => {
 
   if (writableHunts.length === 0) {
     return (
-      <Container className="p-3">
+      <Container style={{ padding: 16 }}>
         <Alert variant="warning">
           {t(
             "addPuzzle.noHuntsAvailable",
@@ -191,7 +189,7 @@ const AddPuzzlePage = () => {
   }
 
   return (
-    <Container className="p-3">
+    <Container style={{ padding: 16 }}>
       <Suspense
         fallback={
           <div>
@@ -199,18 +197,12 @@ const AddPuzzlePage = () => {
           </div>
         }
       >
-        <form className="form-horizontal" onSubmit={onFormSubmit}>
-          <h4 className="mb-3">{title}</h4>
+        <form onSubmit={onFormSubmit}>
+          <h4 style={{ marginBottom: 16 }}>{title}</h4>
           {writableHunts.length > 1 && (
-            <FormGroup
-              as={Row}
-              className="mb-3"
-              controlId="add-puzzle-hunt-select"
-            >
-              <FormLabel column xs={3}>
-                {t("puzzle.edit.hunt", "Hunt")}
-              </FormLabel>
-              <Col xs={9}>
+            <FormRow controlId="add-puzzle-hunt-select">
+              <FormLabel>{t("puzzle.edit.hunt", "Hunt")}</FormLabel>
+              <div>
                 <FormSelect
                   value={selectedHuntId}
                   disabled={disabled}
@@ -222,11 +214,18 @@ const AddPuzzlePage = () => {
                     </option>
                   ))}
                 </FormSelect>
-              </Col>
-            </FormGroup>
+              </div>
+            </FormRow>
           )}
           {fields}
-          <div className="d-flex justify-content-end gap-2 mt-3">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: 8,
+              marginTop: 16,
+            }}
+          >
             <Button variant="light" onClick={onHide} disabled={disabled}>
               {t("common.close", "Close")}
             </Button>

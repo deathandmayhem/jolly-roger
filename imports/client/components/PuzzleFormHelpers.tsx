@@ -10,13 +10,12 @@ import { Url } from "../../lib/typedModel/regexes";
 import { useAddPuzzleHuntRecentTags } from "../hooks/persisted-state";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
-import Col from "../rigging/Col";
 import FormCheck from "../rigging/FormCheck";
 import type { FormControlProps } from "../rigging/FormControl";
 import FormControl from "../rigging/FormControl";
-import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
-import Row from "../rigging/Row";
+import FormRow from "../rigging/FormRow";
+import { tokens } from "../rigging/styling/tokens";
 import LabelledRadioGroup from "./LabelledRadioGroup";
 
 // Casting away the React.lazy because otherwise we lose access to the generic parameter
@@ -391,11 +390,9 @@ export const usePuzzleForm = ({
 
   const docTypeSelector =
     !puzzle && docType ? (
-      <FormGroup as={Row} className="mb-3">
-        <FormLabel column xs={3}>
-          {t("puzzle.edit.documentType", "Document type")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow>
+        <FormLabel>{t("puzzle.edit.documentType", "Document type")}</FormLabel>
+        <div>
           <LabelledRadioGroup
             header=""
             options={[
@@ -417,8 +414,8 @@ export const usePuzzleForm = ({
             )}
             onChange={onDocTypeChange}
           />
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
     ) : null;
 
   const allowDuplicateUrlsCheckbox =
@@ -429,10 +426,9 @@ export const usePuzzleForm = ({
           "puzzle.edit.allowDuplicateUrls",
           "Allow puzzles with identical URLs",
         )}
-        type="checkbox"
         disabled={disableForm}
         onChange={onAllowDuplicateUrlsChange}
-        className="mt-1"
+        style={{ marginTop: 4 }}
       />
     ) : null;
 
@@ -444,15 +440,9 @@ export const usePuzzleForm = ({
 
   const formFields = (
     <>
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-new-puzzle-title`}
-      >
-        <FormLabel column xs={3}>
-          {t("puzzle.edit.title", "Title")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow controlId={`${idPrefix}-new-puzzle-title`}>
+        <FormLabel>{t("puzzle.edit.title", "Title")}</FormLabel>
+        <div>
           <FormControl
             type="text"
             autoFocus
@@ -460,18 +450,12 @@ export const usePuzzleForm = ({
             onChange={onTitleChange}
             value={currentTitle}
           />
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-new-puzzle-url`}
-      >
-        <FormLabel column xs={3}>
-          {t("puzzle.edit.url", "URL")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow controlId={`${idPrefix}-new-puzzle-url`}>
+        <FormLabel>{t("puzzle.edit.url", "URL")}</FormLabel>
+        <div>
           <FormControl
             type="text"
             disabled={disableForm}
@@ -482,18 +466,12 @@ export const usePuzzleForm = ({
             }
           />
           {allowDuplicateUrlsCheckbox}
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-new-puzzle-tags`}
-      >
-        <FormLabel column xs={3}>
-          {t("puzzle.edit.tags", "Tags")}
-        </FormLabel>
-        <Col xs={9}>
+      <FormRow controlId={`${idPrefix}-new-puzzle-tags`}>
+        <FormLabel>{t("puzzle.edit.tags", "Tags")}</FormLabel>
+        <div>
           <Creatable
             id={`${idPrefix}-new-puzzle-tags`}
             theme={theme.reactSelectTheme}
@@ -506,8 +484,16 @@ export const usePuzzleForm = ({
             })}
           />
           {unselectedRecentTags.length > 0 && (
-            <div className="mt-1 d-flex flex-wrap gap-1 align-items-center">
-              <small className="text-muted me-1">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 4,
+                marginTop: 4,
+              }}
+            >
+              <small style={{ color: tokens.mutedText, marginRight: 4 }}>
                 {t("puzzle.edit.recentTags", "Recent:")}
               </small>
               {unselectedRecentTags.map((recentTag) => (
@@ -515,8 +501,7 @@ export const usePuzzleForm = ({
                   key={recentTag}
                   variant="outline-secondary"
                   size="sm"
-                  className="py-0 px-1"
-                  style={{ fontSize: "0.8rem" }}
+                  style={{ padding: "0 4px", fontSize: "0.8rem" }}
                   disabled={disableForm}
                   onClick={() => addTag(recentTag)}
                 >
@@ -525,20 +510,16 @@ export const usePuzzleForm = ({
               ))}
             </div>
           )}
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
       {docTypeSelector}
 
-      <FormGroup
-        as={Row}
-        className="mb-3"
-        controlId={`${idPrefix}-new-puzzle-expected-answer-count`}
-      >
-        <FormLabel column xs={3}>
+      <FormRow controlId={`${idPrefix}-new-puzzle-expected-answer-count`}>
+        <FormLabel>
           {t("puzzle.edit.answerCount", "Expected # of answers")}
         </FormLabel>
-        <Col xs={9}>
+        <div>
           <FormControl
             type="number"
             disabled={disableForm}
@@ -547,8 +528,8 @@ export const usePuzzleForm = ({
             min={0}
             step={1}
           />
-        </Col>
-      </FormGroup>
+        </div>
+      </FormRow>
 
       {currentExpectedAnswerCount === 0 ? (
         <FormCheck
@@ -557,11 +538,10 @@ export const usePuzzleForm = ({
             "puzzle.edit.considerSolvedWithNoAnswer",
             "Consider solved with no answers",
           )}
-          type="checkbox"
           checked={currentConsiderCompletedWithNoAnswer}
           disabled={disableForm}
           onChange={onConsiderSolvedWithNoAnswerChange}
-          className="mt-1"
+          style={{ marginTop: 4 }}
         />
       ) : undefined}
 

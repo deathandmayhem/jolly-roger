@@ -272,7 +272,7 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
             "This log includes all chat messages hunt-wide. Older messages load as you scroll up.",
           )}
         </p>
-        <FormGroup className="mb-3" controlId={searchId}>
+        <FormGroup controlId={searchId}>
           <InputGroup>
             <FormControl
               as="input"

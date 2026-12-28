@@ -29,6 +29,7 @@ import "./unit/imports/methods/TypedMethod";
 
 import "./unit/imports/client/rigging/Button";
 import "./unit/imports/client/rigging/Dropdown";
+import "./unit/imports/client/rigging/Forms";
 import "./unit/imports/client/rigging/Modal";
 import "./unit/imports/client/rigging/OverlayTrigger";
 import "./unit/imports/client/useAttentionReport";

@@ -497,7 +497,7 @@ const ProfileList = ({
     }
 
     return (
-      <FormGroup className="mb-3">
+      <FormGroup>
         <div>
           <Button variant="warning" onClick={syncDiscord}>
             {t(
@@ -588,7 +588,7 @@ const ProfileList = ({
     }
 
     return (
-      <FormGroup className="mb-3">
+      <FormGroup>
         <h4>{t("hunterList.invitationLink.title", "Invite via link")}</h4>
         {invitationLink}
         {renderGenerateInvitationLinkModal && (
@@ -711,7 +711,7 @@ const ProfileList = ({
 
       {invitationLinkManagement}
 
-      <FormGroup className="mb-3" controlId={searchId}>
+      <FormGroup controlId={searchId}>
         <FormLabel>{t("common.search", "Search")}</FormLabel>
         <InputGroup>
           <FormControl

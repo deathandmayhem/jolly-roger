@@ -111,7 +111,7 @@ const GoogleLinkBlock = ({ user }: { user: Meteor.User }) => {
   }
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.google.account", "Google Account")}</FormLabel>
       {state.state === GoogleLinkBlockLinkState.ERROR ? (
         <Alert variant="danger" dismissible onClose={dismissAlert}>

@@ -53,8 +53,10 @@ import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import Button from "../rigging/Button";
-import Form from "../rigging/Form";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
 import OverlayTrigger from "../rigging/OverlayTrigger";
+import formControlStyle from "../rigging/styling/formControlStyle";
 import { layers } from "../rigging/styling/tokens";
 import Toast from "../rigging/Toast";
 import Tooltip from "../rigging/Tooltip";
@@ -221,15 +223,14 @@ const GuessMessage = React.memo(
       case "intermediate":
       case "rejected":
         stageTwoSection = (
-          <Form>
+          <form>
             <StyledNotificationRow>
-              <Form.Group controlId={`${idPrefix}-additional-notes`}>
-                <Form.Label>{stageTwoLabels[nextState]}</Form.Label>
+              <FormGroup controlId={`${idPrefix}-additional-notes`}>
+                <FormLabel>{stageTwoLabels[nextState]}</FormLabel>
                 <StyledNotificationRow>
-                  <ReactTextareaAutosize
+                  <StyledTextarea
                     id={`${idPrefix}-additional-notes`}
                     minRows={1}
-                    className="form-control"
                     autoFocus
                     disabled={disableForms}
                     value={additionalNotes}
@@ -237,7 +238,7 @@ const GuessMessage = React.memo(
                     onKeyDown={onAdditionalNotesKeyDown}
                   />
                 </StyledNotificationRow>
-              </Form.Group>
+              </FormGroup>
             </StyledNotificationRow>
             <StyledNotificationActionBar>
               <StyledNotificationActionItem>
@@ -251,7 +252,7 @@ const GuessMessage = React.memo(
                 </Button>
               </StyledNotificationActionItem>
             </StyledNotificationActionBar>
-          </Form>
+          </form>
         );
         break;
       default:
@@ -781,6 +782,10 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
 
 const StyledSpinnerTimer = styled(SpinnerTimer)`
   margin-left: 16px;
+`;
+
+const StyledTextarea = styled(ReactTextareaAutosize)`
+  ${formControlStyle}
 `;
 
 const StyledToastContainer = styled.div`

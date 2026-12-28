@@ -24,7 +24,6 @@ import GoogleScriptInfo from "../GoogleScriptInfo";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
-import Form from "../rigging/Form";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
@@ -324,9 +323,9 @@ const InsertImageModal = ({
       <Modal.Header closeButton>
         {t("puzzle.insertImage.insertImage", "Insert image")}
       </Modal.Header>
-      <Form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
         <Modal.Body>
-          <FormGroup className="mb-3" controlId={`${idPrefix}-sheet-select`}>
+          <FormGroup controlId={`${idPrefix}-sheet-select`}>
             <FormLabel>
               {t("puzzle.insertImage.chooseSheet", "Choose a sheet")}
             </FormLabel>
@@ -353,7 +352,7 @@ const InsertImageModal = ({
               />
             </Tab>
             <Tab eventKey="link" title={t("puzzle.insertImage.link", "Link")}>
-              <FormGroup className="mb-3" controlId={`${idPrefix}-image-link`}>
+              <FormGroup controlId={`${idPrefix}-image-link`}>
                 <FormLabel>
                   {t("puzzle.insertImage.imageUrl", "Image URL")}
                 </FormLabel>
@@ -368,7 +367,7 @@ const InsertImageModal = ({
           </Tabs>
         </Modal.Body>
         <Modal.Footer>
-          <div className="mb-3">
+          <div style={{ marginBottom: 16 }}>
             <Button variant="primary" type="submit" disabled={submitDisabled}>
               {t("puzzle.insertImage.insert", "Insert")}
             </Button>
@@ -379,7 +378,7 @@ const InsertImageModal = ({
             </Alert>
           ) : null}
         </Modal.Footer>
-      </Form>
+      </form>
     </Modal>
   );
 

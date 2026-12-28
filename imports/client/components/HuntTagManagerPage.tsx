@@ -33,15 +33,12 @@ import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import Alert from "../rigging/Alert";
 import Button from "../rigging/Button";
 import ButtonGroup from "../rigging/ButtonGroup";
-import Col from "../rigging/Col";
 import Container from "../rigging/Container";
-import Form from "../rigging/Form";
 import FormCheck from "../rigging/FormCheck";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
 import InputGroup from "../rigging/InputGroup";
-import Row from "../rigging/Row";
 import Table from "../rigging/Table";
 import { compilePuzzleMatcher } from "../search";
 import { mediaBreakpointDown } from "./styling/responsive";
@@ -178,55 +175,73 @@ const RenameTagSection = ({ huntId }: { huntId: string }) => {
           'Select a tag from the drop-down, then type its new name, and choose "Rename".',
         )}
       </p>
-      <Form onSubmit={onFormSubmit}>
+      <form onSubmit={onFormSubmit}>
         {submitState === SubmitState.FAILED ? (
           <Alert variant="danger" dismissible onClose={dismissAlert}>
             {errorMessage}
           </Alert>
         ) : null}
-        <Row className="mb-3 align-items-end">
-          <Col xs={5}>
-            <FormGroup className="mb-3" controlId={`${idPrefix}-rename-source`}>
-              <FormLabel>
-                {t("tags.renameTagSection.selectLabel", "Tag to rename")}
-              </FormLabel>
-              <Select
-                inputId={`${idPrefix}-rename-source`}
-                options={selectOptions}
-                value={selectedOption}
-                onChange={onSelectedTagChanged}
-                theme={theme.reactSelectTheme}
-              />
-            </FormGroup>
-          </Col>
-          <Col xs={5}>
-            <FormGroup
-              className="mb-3"
-              controlId={`${idPrefix}-rename-destination`}
-            >
-              <FormLabel>
-                {t("tags.renameTagSection.newNameLabel", "New name")}
-              </FormLabel>
-              <FormControl
-                type="text"
-                onChange={onNameChanged}
-                placeholder={tagToRename?.name}
-                value={newTagName}
-              />
-            </FormGroup>
-          </Col>
-          <Col xs={2}>
-            <FormGroup className="mb-3">
-              <Button variant="primary" type="submit" disabled={disableRename}>
-                {t("tags.renameTagSection.renameButton", "Rename")}
-              </Button>
-            </FormGroup>
-          </Col>
-        </Row>
-      </Form>
+        <RenameFields>
+          <FormGroup controlId={`${idPrefix}-rename-source`}>
+            <FormLabel>
+              {t("tags.renameTagSection.selectLabel", "Tag to rename")}
+            </FormLabel>
+            <Select
+              inputId={`${idPrefix}-rename-source`}
+              options={selectOptions}
+              value={selectedOption}
+              onChange={onSelectedTagChanged}
+              theme={theme.reactSelectTheme}
+            />
+          </FormGroup>
+          <FormGroup controlId={`${idPrefix}-rename-destination`}>
+            <FormLabel>
+              {t("tags.renameTagSection.newNameLabel", "New name")}
+            </FormLabel>
+            <FormControl
+              type="text"
+              onChange={onNameChanged}
+              placeholder={tagToRename?.name}
+              value={newTagName}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Button variant="primary" type="submit" disabled={disableRename}>
+              {t("tags.renameTagSection.renameButton", "Rename")}
+            </Button>
+          </FormGroup>
+        </RenameFields>
+      </form>
     </section>
   );
 };
+
+const RenameFields = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0 24px;
+  align-items: end;
+  ${mediaBreakpointDown(
+    "xs",
+    css`
+      grid-template-columns: 1fr;
+    `,
+  )}
+`;
+
+const BulkFields = styled.div`
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 0 24px;
+  align-items: end;
+  margin-top: 16px;
+  ${mediaBreakpointDown(
+    "xs",
+    css`
+      grid-template-columns: 1fr;
+    `,
+  )}
+`;
 
 const SolveColoredTr = styled.tr<{ $solvedness: Solvedness }>`
   td {
@@ -259,12 +274,7 @@ const SelectablePuzzle = ({
   return (
     <SolveColoredTr $solvedness={solvedness}>
       <td>
-        <FormCheck
-          type="checkbox"
-          id={id}
-          checked={isSelected}
-          onChange={onCheckChanged}
-        />
+        <FormCheck id={id} checked={isSelected} onChange={onCheckChanged} />
       </td>
       <td>
         <label htmlFor={id}>{puzzle.title}</label>
@@ -362,13 +372,12 @@ const SelectablePuzzleList = ({
   const { t } = useTranslation();
 
   return (
-    <TableContainer className="mb-3">
+    <TableContainer style={{ marginBottom: 16 }}>
       <StyledTable>
         <thead>
           <tr>
             <th>
               <FormCheck
-                type="checkbox"
                 id={id}
                 checked={allSelected}
                 onChange={onHeaderCheckClicked}
@@ -627,14 +636,11 @@ const BulkAddRemoveSection = ({
           deselectAll={deselectAllOf}
         />
       )}
-      <Row className="mb-3 align-items-end">
-        <FormGroup as={Col} xs={5} controlId={`${idPrefix}-bulk-selected-tags`}>
-          <label
-            className="form-label"
-            htmlFor={`${idPrefix}-bulk-selected-tags`}
-          >
+      <BulkFields>
+        <FormGroup controlId={`${idPrefix}-bulk-selected-tags`}>
+          <FormLabel>
             {t("tags.bulkAddRemoveSection.tagsToApply", "Tag to apply")}:
-          </label>
+          </FormLabel>
           <Select
             inputId={`${idPrefix}-bulk-selected-tags`}
             options={selectOptions}
@@ -643,7 +649,7 @@ const BulkAddRemoveSection = ({
             theme={theme.reactSelectTheme}
           />
         </FormGroup>
-        <FormGroup as={Col} xs={7}>
+        <FormGroup>
           <ButtonGroup>
             <Button
               variant="success"
@@ -669,7 +675,7 @@ const BulkAddRemoveSection = ({
             </Button>
           </ButtonGroup>
         </FormGroup>
-      </Row>
+      </BulkFields>
     </section>
   );
 };
