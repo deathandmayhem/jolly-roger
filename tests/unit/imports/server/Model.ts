@@ -158,9 +158,7 @@ describe("Model", function () {
   });
 
   // Schemas that aren't plain objects (like discriminated unions) get wrapped
-  // in intersections, whose allOf validators are only satisfiable thanks to
-  // the post-processing in imports/server/fixAllOfAdditionalProperties.ts
-  // (though these tests should hold even after that workaround is gone).
+  // in intersections.
   describe("intersection schemas", function () {
     const schema = z.discriminatedUnion("name", [
       z.object({ name: z.literal("foo"), foo: nonEmptyString }),

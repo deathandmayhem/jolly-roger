@@ -12,9 +12,7 @@ import DiscordAccount from "./DiscordAccount";
 const MergeOperation = withCommon(
   z.object({
     // [sourceUser, targetUser]
-    participants: z
-      .tuple([foreignKey, foreignKey])
-      .meta({ minItems: 2, maxItems: 2 }),
+    participants: z.tuple([foreignKey, foreignKey]),
     // The background job that owns this merge.
     job: foreignKey,
     // Set when the merge is fully complete (source deleted, FKs updated).
