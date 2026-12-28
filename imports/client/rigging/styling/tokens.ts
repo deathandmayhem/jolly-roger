@@ -110,4 +110,5 @@ export const layers = {
   modal: 1055,
   popover: 1070,
   tooltip: 1080,
+  gridOverlay: 2000,
 };

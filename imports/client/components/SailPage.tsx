@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import Select from "react-select";
 import styled, { css, ThemeProvider, useTheme } from "styled-components";
 import { useBreadcrumb } from "../hooks/breadcrumb";
+import { useGridOverlayState } from "../hooks/persisted-state";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
@@ -383,10 +384,20 @@ const ThemedPanel = ({
 const SailPage = () => {
   useBreadcrumb({ title: "Sail", path: "/sail" });
   useDocumentTitle("Sail :: Jolly Roger");
+  const [showGrid, setShowGrid] = useGridOverlayState();
+  const gridId = useId();
   return (
     <>
       <h1>Sail</h1>
       <p>Everything that our rigging holds up.</p>
+      <Specimens>
+        <FormCheck
+          id={gridId}
+          label="Show an 8px grid on every page (Alt+Shift+G in development)"
+          checked={showGrid}
+          onChange={(e) => setShowGrid(e.target.checked)}
+        />
+      </Specimens>
       <Panels>
         {[lightTheme, darkTheme].map((theme) => (
           <ThemedPanel key={theme.basicMode} theme={theme}>
