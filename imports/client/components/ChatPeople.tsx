@@ -47,7 +47,7 @@ interface ViewerSubscriber {
 
 interface PersonBoxProps extends ViewerSubscriber {
   children?: ReactNode;
-  popperBoundaryRef: React.RefObject<HTMLElement | null>;
+  boundaryRef: React.RefObject<HTMLElement | null>;
 }
 
 const ViewerPersonBox = ({
@@ -56,25 +56,14 @@ const ViewerPersonBox = ({
   discordAccount,
   customAvatar,
   children,
-  popperBoundaryRef,
+  boundaryRef,
 }: PersonBoxProps) => {
   const id = useId();
 
   return (
     <OverlayTrigger
       placement="bottom"
-      popperConfig={{
-        modifiers: [
-          {
-            name: "preventOverflow",
-            enabled: true,
-            options: {
-              boundary: popperBoundaryRef.current,
-              padding: 0,
-            },
-          },
-        ],
-      }}
+      boundary={boundaryRef}
       overlay={<Tooltip id={id}>{name}</Tooltip>}
     >
       <PeopleItemDiv>
@@ -290,7 +279,7 @@ const ChatPeople = ({
                 {rtcViewers.map((viewer) => (
                   <ViewerPersonBox
                     key={`person-${viewer.user}-${viewer.tab}`}
-                    popperBoundaryRef={chatterRef}
+                    boundaryRef={chatterRef}
                     {...viewer}
                   />
                 ))}
@@ -334,7 +323,7 @@ const ChatPeople = ({
           {viewers.map((viewer) => (
             <ViewerPersonBox
               key={`person-${viewer.user}`}
-              popperBoundaryRef={chatterRef}
+              boundaryRef={chatterRef}
               {...viewer}
             />
           ))}

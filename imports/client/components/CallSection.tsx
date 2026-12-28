@@ -28,6 +28,7 @@ import Button from "../rigging/Button";
 import Modal from "../rigging/Modal";
 import Overlay from "../rigging/Overlay";
 import OverlayTrigger from "../rigging/OverlayTrigger";
+import Popover from "../rigging/Popover";
 import Tooltip from "../rigging/Tooltip";
 import Avatar from "./Avatar";
 import Loading from "./Loading";
@@ -127,13 +128,13 @@ const SelfBox = ({
   deafened,
   audioContext,
   stream,
-  popperBoundaryRef,
+  boundaryRef,
 }: {
   muted: boolean;
   deafened: boolean;
   audioContext: AudioContext;
   stream: MediaStream;
-  popperBoundaryRef: React.RefObject<HTMLElement | null>;
+  boundaryRef: React.RefObject<HTMLElement | null>;
 }) => {
   const spectraDisabled = useTracker(() => Flags.active("disable.spectra"));
   const {
@@ -150,18 +151,7 @@ const SelfBox = ({
   return (
     <OverlayTrigger
       placement="bottom"
-      popperConfig={{
-        modifiers: [
-          {
-            name: "preventOverflow",
-            enabled: true,
-            options: {
-              boundary: popperBoundaryRef.current,
-              padding: 0,
-            },
-          },
-        ],
-      }}
+      boundary={boundaryRef}
       overlay={
         <Tooltip id={tooltipId}>
           <div>{t("audio.tooltip.inTheCall", "You are in the call.")}</div>
@@ -217,16 +207,6 @@ const SelfBox = ({
     </OverlayTrigger>
   );
 };
-
-const ChatterTooltip = styled(Tooltip)`
-  /* Force chatter tooltip overlay to get larger than the default
-     react-bootstrap stylesheet permits.  We can only apply classes to the root
-     tooltip <div>; the .tooltip-inner className is controlled by
-     react-bootstrap/popper. */
-  .tooltip-inner {
-    max-width: 300px;
-  }
-`;
 
 type PeerMuteConfirmModalHandle = {
   show: () => void;
@@ -357,13 +337,13 @@ const PeerBox = ({
   audioContext,
   selfDeafened,
   peer,
-  popperBoundaryRef,
+  boundaryRef,
   stream,
 }: {
   audioContext: AudioContext;
   selfDeafened: boolean;
   peer: PeerType;
-  popperBoundaryRef: React.RefObject<HTMLElement | null>;
+  boundaryRef: React.RefObject<HTMLElement | null>;
   stream: MediaStream | undefined;
 }) => {
   const spectraDisabled = useTracker(() => Flags.active("disable.spectra"));
@@ -426,20 +406,9 @@ const PeerBox = ({
       )}
       <OverlayTrigger
         placement="bottom"
-        popperConfig={{
-          modifiers: [
-            {
-              name: "preventOverflow",
-              enabled: true,
-              options: {
-                boundary: popperBoundaryRef.current,
-                padding: 0,
-              },
-            },
-          ],
-        }}
+        boundary={boundaryRef}
         overlay={
-          <ChatterTooltip id={tooltipId}>
+          <Tooltip id={tooltipId}>
             <div>{name}</div>
             {muted && (
               <div>
@@ -462,7 +431,7 @@ const PeerBox = ({
                 )}
               </div>
             )}
-          </ChatterTooltip>
+          </Tooltip>
         }
       >
         <PeopleItemDiv>
@@ -546,7 +515,7 @@ const Callers = ({
         selfDeafened={deafened}
         audioContext={audioContext}
         peer={peer}
-        popperBoundaryRef={chatterRef}
+        boundaryRef={chatterRef}
         stream={stream}
       />
     );
@@ -564,7 +533,7 @@ const Callers = ({
           deafened={deafened}
           audioContext={audioContext}
           stream={localStream}
-          popperBoundaryRef={chatterRef}
+          boundaryRef={chatterRef}
         />
         {peerBoxes}
       </PeopleListDiv>
@@ -604,7 +573,7 @@ const CallSection = ({
     callDispatch({ type: "dismiss-peer-state-notification" });
   }, [callDispatch]);
 
-  const muteRef = useRef(null);
+  const [muteButton, setMuteButton] = useState<HTMLButtonElement | null>(null);
 
   const mutedBy = useTracker(() => {
     return callState.remoteMutedBy
@@ -612,25 +581,10 @@ const CallSection = ({
       : undefined;
   }, [callState.remoteMutedBy]);
 
-  const [showMutedBy, setShowMutedBy] = useState<
-    "hidden" | "show" | "dismissing"
-  >("hidden");
-
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (mutedBy !== undefined && showMutedBy === "hidden") {
-      setShowMutedBy("show");
-    }
-  }, [mutedBy, showMutedBy]);
-
   const onDismissRemoteMuted = useCallback(() => {
-    setShowMutedBy("dismissing");
-  }, []);
-
-  const onShowMutedByDismissed = useCallback(() => {
     callDispatch({ type: "dismiss-remote-muted" });
-    setShowMutedBy("hidden");
   }, [callDispatch]);
 
   let joiningCallAlert;
@@ -654,15 +608,13 @@ const CallSection = ({
     );
   }
 
-  const idPrefix = useId();
-
   return (
     <>
       <AVActions>
         {!joiningCallAlert && (
           <>
             <AVButton
-              ref={muteRef}
+              ref={setMuteButton}
               variant={muted ? "secondary" : "light"}
               size="sm"
               onClick={onToggleMute}
@@ -690,43 +642,46 @@ const CallSection = ({
       </AVActions>
       {joiningCallAlert}
       <Overlay
-        target={muteRef.current}
+        target={muteButton}
         show={callState.allowInitialPeerStateNotification && muted}
         placement="bottom"
       >
-        <Tooltip id={`${idPrefix}-muted-on-join-notification`}>
-          <div>
-            {t(
-              "audio.mutedOnJoin",
-              "We've left your mic muted for now given the number of people on the call. You can unmute yourself at any time.",
-            )}
-          </div>
-          <Button onClick={onDismissPeerStateNotification}>
-            {t("common.gotIt", "Got it")}
-          </Button>
-        </Tooltip>
+        <Popover>
+          <Popover.Body>
+            <div>
+              {t(
+                "audio.mutedOnJoin",
+                "We've left your mic muted for now given the number of people on the call. You can unmute yourself at any time.",
+              )}
+            </div>
+            <Button onClick={onDismissPeerStateNotification}>
+              {t("common.gotIt", "Got it")}
+            </Button>
+          </Popover.Body>
+        </Popover>
       </Overlay>
       <Overlay
-        target={muteRef.current}
-        show={showMutedBy === "show"}
+        target={muteButton}
+        show={callState.remoteMutedBy !== undefined}
         placement="bottom"
-        onExited={onShowMutedByDismissed}
       >
-        <Tooltip id={`${idPrefix}-remote-muted-notification`}>
-          <div>
-            {t(
-              "audio.mutedBySomeone",
-              `You were muted by {{mutedBy}}. This usually happens
+        <Popover>
+          <Popover.Body>
+            <div>
+              {t(
+                "audio.mutedBySomeone",
+                `You were muted by {{mutedBy}}. This usually happens
             when it seemed like you had stepped away from your computer without
             muting yourself, but your microphone was still on. You can unmute
             yourself at any time.`,
-              { mutedBy: mutedBy ?? "someone else" },
-            )}
-          </div>
-          <Button onClick={onDismissRemoteMuted}>
-            {t("common.gotIt", "Got it")}
-          </Button>
-        </Tooltip>
+                { mutedBy: mutedBy ?? "someone else" },
+              )}
+            </div>
+            <Button onClick={onDismissRemoteMuted}>
+              {t("common.gotIt", "Got it")}
+            </Button>
+          </Popover.Body>
+        </Popover>
       </Overlay>
       {!joiningCallAlert && (
         <Callers

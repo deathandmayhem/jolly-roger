@@ -28,6 +28,7 @@ import "./unit/imports/lib/ValidateShape";
 import "./unit/imports/methods/TypedMethod";
 
 import "./unit/imports/client/rigging/Button";
+import "./unit/imports/client/rigging/OverlayTrigger";
 import "./unit/imports/client/useAttentionReport";
 
 import "./acceptance/attentionReporting";

@@ -770,12 +770,12 @@ async function main() {
           await dismissAllNotifications(p);
           const tag = p.locator(`[data-tag-name="${TAG_HOVER_TAG}"]`);
           await tag.hover();
-          await p.waitForSelector('div[role="tooltip"]', { timeout: 5_000 });
+          await p.waitForSelector('[role="dialog"]', { timeout: 5_000 });
           // Wait for the hover tooltip animation to finish
           await p.waitForTimeout(500);
         },
         element: {
-          locator: (p) => p.locator('div[role="tooltip"]'),
+          locator: (p) => p.locator('[role="dialog"]'),
           padding: 40,
         },
       },

@@ -332,10 +332,9 @@ const OverlaySpecimens = () => {
         </OverlayTrigger>
         <OverlayTrigger
           placement="bottom"
-          trigger="click"
-          rootClose
+          trigger={["click"]}
           overlay={
-            <Popover id={`${id}-popover`}>
+            <Popover>
               <Popover.Header>Popover</Popover.Header>
               <Popover.Body>Click anywhere else to close.</Popover.Body>
             </Popover>

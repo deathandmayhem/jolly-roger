@@ -2,9 +2,7 @@ import { faAlignJustify } from "@fortawesome/free-solid-svg-icons/faAlignJustify
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
 import { faTimes } from "@fortawesome/free-solid-svg-icons/faTimes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { Modifier, ModifierArguments, Padding } from "@popperjs/core";
-import detectOverflow from "@popperjs/core/lib/utils/detectOverflow";
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled, { css } from "styled-components";
@@ -28,9 +26,7 @@ const RemoveTagButton = styled(Button)`
   margin: 0 0 0 6px;
 `;
 
-// Applying display:flex directly to popover-header leads to incorrect vertical sizing when the
-// popover's height is constrained by the viewport. Use an inner div to avoid this.
-const RelatedPuzzlePopoverHeaderInner = styled.div`
+const RelatedPuzzlePopoverHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,18 +43,11 @@ const RelatedPuzzlePopoverControls = styled.div`
 `;
 
 const StyledPopover = styled(Popover)`
-  max-width: none;
-  display: flex;
-  flex-direction: column;
-
-  .popover-body {
-    overflow: auto;
-  }
+  max-width: var(--available-width);
 `;
 
 const TagDiv = styled.div<{
   $popoverCapable: boolean;
-  $popoverOpen: boolean;
   $isAdministrivia: boolean;
   $isMeta: boolean;
   $isGroup: boolean;
@@ -78,22 +67,6 @@ const TagDiv = styled.div<{
     $popoverCapable &&
     css`
       cursor: default;
-      position: relative;
-    `}
-  ${({ $popoverCapable, $popoverOpen }) =>
-    $popoverCapable &&
-    $popoverOpen &&
-    css`
-      &::after {
-        content: "";
-        display: block;
-        position: absolute;
-        top: 100%;
-        left: 0%;
-        width: 100%;
-        height: 0.5rem; /* This was $popover-arrow-height which I'm hardcoding here */
-        z-index: 2;
-      }
     `}
   ${({ $isAdministrivia }) =>
     $isAdministrivia &&
@@ -137,13 +110,6 @@ const TagLink = styled(Link)`
   }
 `;
 
-const PopoverPadding = {
-  top: 10,
-  bottom: 10,
-  left: 5,
-  right: 5,
-};
-
 // Calculate the tag name to use when determining related puzzles
 // There may be more cases here in the future
 function getRelatedPuzzlesSharedTagName(name: string) {
@@ -152,41 +118,6 @@ function getRelatedPuzzlesSharedTagName(name: string) {
   }
   return name;
 }
-
-type PopperScreenFitOptions = { padding: Padding };
-
-const PopperScreenFit: Modifier<"screenFit", PopperScreenFitOptions> = {
-  name: "screenFit",
-  enabled: true,
-  phase: "beforeWrite",
-  requiresIfExists: ["offset", "preventOverflow"],
-  fn({ state, options }: ModifierArguments<PopperScreenFitOptions>) {
-    // Default to using preventOverflow's options to enforce consistent padding
-    const preventOverflowMod = state.orderedModifiers.find(
-      (m) => m.name === "preventOverflow",
-    );
-    const padding =
-      options.padding ?? preventOverflowMod?.options?.padding ?? {};
-    const overflow = detectOverflow(state, { padding });
-    const { height, width } = state.rects.popper;
-    const placementEdge = state.placement.split("-")[0];
-    // detectOverflow isn't aware of preventOverflow's shift, so overflow can appear on either side
-    // Have to work in terms of max because narrowing width might result in increasing height
-    let maxWidth;
-    let maxHeight;
-    if (placementEdge === "top" || placementEdge === "bottom") {
-      maxWidth = width - overflow.right - overflow.left;
-      maxHeight = height - overflow[placementEdge];
-    } else if (placementEdge === "left" || placementEdge === "right") {
-      maxHeight = height - overflow.top - overflow.bottom;
-      maxWidth = width - overflow[placementEdge];
-    } else {
-      return;
-    }
-    state.styles.popper!.maxHeight = `${maxHeight}px`;
-    state.styles.popper!.maxWidth = `${maxWidth}px`;
-  },
-};
 
 interface BaseTagProps {
   tag: TagType;
@@ -207,17 +138,11 @@ interface PopoverRelatedProps {
 
 type TagProps = BaseTagProps & (DoNotPopoverRelatedProps | PopoverRelatedProps);
 
+const popoverTrigger: ("hover" | "click")[] = ["hover", "click"];
+
 const Tag = (props: TagProps) => {
   const [showPopover, setShowPopover] = useState(false);
   const [segmentAnswers, setSegmentAnswers] = useState(false);
-
-  const onOverlayTriggerToggle = useCallback((nextShow: boolean) => {
-    setShowPopover(nextShow);
-  }, []);
-
-  const doShowPopover = useCallback(() => {
-    setShowPopover(true);
-  }, []);
 
   const doHidePopover = useCallback(() => {
     setShowPopover(false);
@@ -332,7 +257,6 @@ const Tag = (props: TagProps) => {
     <TagDiv
       data-tag-name={props.tag.name}
       $popoverCapable={props.popoverRelated}
-      $popoverOpen={showPopover}
       $isAdministrivia={isAdministrivia}
       $isMeta={isMeta}
       $isGroup={isGroup}
@@ -350,7 +274,6 @@ const Tag = (props: TagProps) => {
   );
 
   const { t } = useTranslation();
-  const popoverId = useId();
   if (props.popoverRelated) {
     const sharedTagName = getRelatedPuzzlesSharedTagName(props.tag.name);
     const relatedPuzzles = getRelatedPuzzles();
@@ -358,13 +281,9 @@ const Tag = (props: TagProps) => {
       ? "secondary"
       : "outline-secondary";
     const popover = (
-      <StyledPopover
-        id={popoverId}
-        onMouseEnter={doShowPopover}
-        onMouseLeave={doHidePopover}
-      >
+      <StyledPopover>
         <Popover.Header>
-          <RelatedPuzzlePopoverHeaderInner>
+          <RelatedPuzzlePopoverHeader>
             {sharedTagName}
             <RelatedPuzzlePopoverControls>
               <Button
@@ -386,7 +305,7 @@ const Tag = (props: TagProps) => {
                 {t("common.copy", "Copy")}
               </CopyToClipboardButton>
             </RelatedPuzzlePopoverControls>
-          </RelatedPuzzlePopoverHeaderInner>
+          </RelatedPuzzlePopoverHeader>
         </Popover.Header>
         <Popover.Body>
           <RelatedPuzzleTable
@@ -402,15 +321,9 @@ const Tag = (props: TagProps) => {
       <OverlayTrigger
         placement="bottom"
         overlay={popover}
-        trigger={["hover", "click"]}
-        onToggle={onOverlayTriggerToggle}
+        trigger={popoverTrigger}
+        onToggle={setShowPopover}
         show={showPopover}
-        popperConfig={{
-          modifiers: [
-            { name: "preventOverflow", options: { padding: PopoverPadding } },
-            PopperScreenFit,
-          ],
-        }}
       >
         {tagElement}
       </OverlayTrigger>

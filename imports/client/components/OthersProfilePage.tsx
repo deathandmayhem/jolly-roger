@@ -14,14 +14,6 @@ import OverlayTrigger from "../rigging/OverlayTrigger";
 import Tooltip from "../rigging/Tooltip";
 import Avatar from "./Avatar";
 
-const AvatarTooltip = styled(Tooltip)`
-  opacity: 1 !important;
-
-  .tooltip-inner {
-    max-width: 300px;
-  }
-`;
-
 const ProfileTable = styled.table`
   td,
   th {
@@ -54,9 +46,9 @@ const OthersProfilePage = ({ user }: { user: Meteor.User }) => {
         <OverlayTrigger
           placement="bottom-start"
           overlay={
-            <AvatarTooltip id={tooltipId}>
+            <Tooltip id={tooltipId}>
               <Avatar {...user} size={128} />
-            </AvatarTooltip>
+            </Tooltip>
           }
         >
           <Avatar {...user} size={64} />
