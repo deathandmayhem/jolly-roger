@@ -35,7 +35,7 @@ const PuzzleDiv = styled.div<{
   align-items: first baseline;
   justify-content: flex-start;
   line-height: 24px;
-  padding: 4px 2px;
+  padding: 6px 2px;
   margin-bottom: 4px;
   ${mediaBreakpointDown(
     "xs",
@@ -53,6 +53,7 @@ const PuzzleColumn = styled.div`
 `;
 
 const PuzzleControlButtonsColumn = styled(PuzzleColumn)`
+  display: flex;
   align-self: flex-start;
   order: -1;
 `;
@@ -82,11 +83,15 @@ const PuzzleTitleColumn = styled(PuzzleColumn)`
 const PuzzleActivityColumn = styled(PuzzleColumn)`
   width: 11rem;
   text-align: right;
+
+  /* Its text is smaller, so aligning baselines would make the row taller */
+  margin-top: -1px;
   ${mediaBreakpointDown(
     "xs",
     css`
       /* Push to take whole row in narrow views */
       flex: 0 0 100%;
+      margin-top: 0;
     `,
   )}
 `;
