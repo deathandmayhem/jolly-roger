@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 import Toast from "../rigging/Toast";
@@ -22,19 +23,21 @@ const AnnouncementToast = ({
   createdAt,
   onClose,
   className,
+  style,
 }: {
   displayName: string;
   message: string;
   createdAt: Date;
   onClose?: () => void;
   className?: string;
+  style?: CSSProperties;
 }) => {
   const { t } = useTranslation();
 
   return (
-    <StyledToast className={className} onClose={onClose}>
+    <StyledToast className={className} style={style} onClose={onClose}>
       <Toast.Header closeButton={!!onClose}>
-        <strong className="me-auto">
+        <strong>
           {t("announcements.heading", "Announcement from {{name}}", {
             name: displayName,
           })}

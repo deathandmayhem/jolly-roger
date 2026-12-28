@@ -289,7 +289,7 @@ const DisplaySpecimens = () => (
       <h2>Toast</h2>
       <Toast>
         <Toast.Header>
-          <strong className="me-auto">Land ho</strong>
+          <strong>Land ho</strong>
         </Toast.Header>
         <Toast.Body>There&apos;s an island off the port bow.</Toast.Body>
       </Toast>

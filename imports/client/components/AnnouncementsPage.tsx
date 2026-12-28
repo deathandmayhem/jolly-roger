@@ -80,7 +80,7 @@ const AnnouncementFormInput = ({
       ) : null}
       {message && (
         <AnnouncementToast
-          className="mb-2"
+          style={{ marginBottom: 8 }}
           displayName={`${selfDisplayName} (preview)`}
           message={message}
           // oxlint-disable-next-line react/purity -- the preview is stamped with the current time
@@ -175,7 +175,7 @@ const AnnouncementsPage = () => {
         {announcements.map((announcement) => {
           return (
             <AnnouncementToast
-              className="mb-2"
+              style={{ marginBottom: 8 }}
               key={announcement._id}
               createdAt={announcement.createdAt}
               displayName={displayNames.get(announcement.createdBy) ?? "???"}

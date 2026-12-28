@@ -361,7 +361,9 @@ async function captureScreenshot(
  * Close all notification toasts by clicking their close buttons.
  */
 async function dismissAllNotifications(page: Page): Promise<void> {
-  for (const btn of await page.$$(".toast .btn-close")) {
+  for (const btn of await page.$$(
+    '[class*="StyledToastContainer"] button[aria-label="Close"]',
+  )) {
     await btn.click();
   }
 }
@@ -371,7 +373,7 @@ async function dismissAllNotifications(page: Page): Promise<void> {
  */
 async function dismissNonAnnouncementNotifications(page: Page): Promise<void> {
   for (const btn of await page.$$(
-    '.toast:not([class*="AnnouncementToast__StyledToast"]) .btn-close',
+    '[class*="StyledToastContainer"] [role="alert"]:not([class*="AnnouncementToast__StyledToast"]) button[aria-label="Close"]',
   )) {
     await btn.click();
   }
@@ -878,10 +880,12 @@ async function main() {
           await secondary.context.close();
 
           // Wait for the dingword notification toast to appear
-          await p.locator(".toast").waitFor({ timeout: 10_000 });
+          await p
+            .locator('[class*="DingwordDigest__StyledDigest"]')
+            .waitFor({ timeout: 10_000 });
         },
         element: {
-          locator: (p) => p.locator(".toast-container"),
+          locator: (p) => p.locator('[class*="StyledToastContainer"]'),
           padding: 16,
         },
         teardown: async (p) => {

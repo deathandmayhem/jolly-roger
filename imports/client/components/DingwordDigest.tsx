@@ -15,6 +15,7 @@ import flattenChatContent from "../flattenChatContent";
 import Badge from "../rigging/Badge";
 import Button from "../rigging/Button";
 import CloseButton from "../rigging/CloseButton";
+import { tokens } from "../rigging/styling/tokens";
 import Toast from "../rigging/Toast";
 import CalendarTime from "./CalendarTime";
 
@@ -39,7 +40,21 @@ const StyledRow = styled.div`
   padding: 0.5rem 0.75rem;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--bs-toast-header-border-color);
+    border-bottom: 1px solid ${tokens.border};
+  }
+`;
+
+const StyledRowHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > :first-child {
+    margin-right: auto;
+  }
+
+  > small {
+    white-space: nowrap;
   }
 `;
 
@@ -86,8 +101,8 @@ const DingwordDigestRow = ({
 
   return (
     <StyledRow>
-      <div className="d-flex align-items-center gap-2">
-        <span className="me-auto">
+      <StyledRowHeader>
+        <span>
           <Link
             to={`/hunts/${hunt._id}/puzzles/${puzzle._id}`}
             onClick={dismiss}
@@ -100,23 +115,23 @@ const DingwordDigestRow = ({
             </Badge>
           )}
         </span>
-        <small className="text-nowrap">
+        <small>
           {t("notification.dingwords.matches", {
             count: notifications.length,
           })}
         </small>
-        <small className="text-nowrap">
+        <small>
           <CalendarTime date={latest.timestamp} short />
         </small>
         <CloseButton onClick={dismiss} />
-      </div>
+      </StyledRowHeader>
       {renderPreview(latest)}
       {earlier.length > 0 && (
         <>
           <Button
             variant="link"
             size="sm"
-            className="p-0"
+            style={{ padding: 0 }}
             onClick={toggleExpanded}
           >
             <FontAwesomeIcon icon={expanded ? faCaretDown : faCaretRight} />{" "}
@@ -163,10 +178,15 @@ const DingwordDigest = ({
   return (
     <StyledDigest>
       <Toast.Header closeButton={false}>
-        <strong className="me-auto">
+        <strong>
           {t("notification.dingwords.header", { count: visible.length })}
         </strong>
-        <Button variant="link" size="sm" className="p-0" onClick={dismissAll}>
+        <Button
+          variant="link"
+          size="sm"
+          style={{ padding: 0 }}
+          onClick={dismissAll}
+        >
           {t("notification.dingwords.dismissAll", "Dismiss all")}
         </Button>
       </Toast.Header>
