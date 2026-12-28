@@ -5,7 +5,7 @@ import { NavBarHeight } from "./constants";
 const FixedLayoutDiv = styled.div<{ $narrow?: boolean }>`
   position: fixed;
   inset: /* top right bottom left */ calc(
-      env(safe-area-inset-top, 0) + ${NavBarHeight} + 1px
+      env(safe-area-inset-top, 0) + ${NavBarHeight}
     )
     env(safe-area-inset-right, 0) 0 env(safe-area-inset-left, 0);
 
