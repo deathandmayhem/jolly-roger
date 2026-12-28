@@ -45,6 +45,7 @@ const StyledTitle = styled.h4`
   margin: 0;
   font-size: 20px;
   line-height: 24px;
+  overflow-wrap: break-word;
 `;
 
 const Body = styled.div`

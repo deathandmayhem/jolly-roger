@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "styled-components";
+import styled, { useTheme } from "styled-components";
 import Documents from "../../lib/models/Documents";
 import Peers from "../../lib/models/mediasoup/Peers";
 import type { PuzzleType } from "../../lib/models/Puzzles";
@@ -24,6 +24,7 @@ import indexedDisplayNames from "../indexedDisplayNames";
 import Button from "../rigging/Button";
 import FormCheck from "../rigging/FormCheck";
 import Modal from "../rigging/Modal";
+import Stack from "../rigging/Stack";
 import { Subscribers } from "../subscribers";
 import Loading from "./Loading";
 
@@ -31,6 +32,10 @@ import Loading from "./Loading";
 const Select = React.lazy(
   () => import("react-select"),
 ) as typeof import("react-select").default;
+
+const Replacement = styled(Stack)`
+  margin-bottom: 16px;
+`;
 
 export type PuzzleDeleteModalHandle = {
   show: () => void;
@@ -176,7 +181,11 @@ const PuzzleDeleteModal = ({
     <Modal show={visible} onHide={hide} returnFocus={returnFocus}>
       <Modal.Header closeButton>
         <Modal.Title>
-          {t("puzzle.delete.modalTitle", "Delete Puzzle")}
+          {t("puzzle.delete.modalTitle", "Delete “{{title}}”?", {
+            title: puzzle.title,
+            // React does this for us
+            interpolation: { escapeValue: false },
+          })}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body>
@@ -202,26 +211,27 @@ const PuzzleDeleteModal = ({
                 this puzzle and copy the sheets over (if applicable)`,
             )}
           </p>
-          <Select
-            isClearable
-            options={replacementOptions}
-            value={replacementId}
-            onChange={setReplacementIdCallback}
-            theme={reactSelectTheme}
-          />
-          {replacementId && thisPuzzleHasSheets && replacementHasSheets && (
-            <FormCheck
-              id={`${idPrefix}-copy-sheets-to-replacement`}
-              label={t(
-                "puzzle.delete.copyTheSheets",
-                "Copy the sheets to the replacement puzzle",
-                { title: puzzle.title },
-              )}
-              defaultChecked
-              onChange={onCopySheetsToReplacementChange}
-              style={{ marginTop: 4 }}
+          <Replacement>
+            <Select
+              isClearable
+              options={replacementOptions}
+              value={replacementId}
+              onChange={setReplacementIdCallback}
+              theme={reactSelectTheme}
             />
-          )}
+            {replacementId && thisPuzzleHasSheets && replacementHasSheets && (
+              <FormCheck
+                id={`${idPrefix}-copy-sheets-to-replacement`}
+                label={t(
+                  "puzzle.delete.copyTheSheets",
+                  "Copy the sheets to the replacement puzzle",
+                  { title: puzzle.title },
+                )}
+                defaultChecked
+                onChange={onCopySheetsToReplacementChange}
+              />
+            )}
+          </Replacement>
           <p>
             {t("puzzle.delete.currentlyViewedBy", {
               count: uniqueViewers.length,
