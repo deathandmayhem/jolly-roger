@@ -66,6 +66,11 @@ const PuzzleActivitySparkline = styled(PuzzleActivityItem)`
   min-width: 6rem;
   max-width: 8rem;
 
+  /* The graph grows with its width, which could make it taller than the text */
+  svg {
+    max-height: 24px;
+  }
+
   span {
     margin-right: 0;
   }

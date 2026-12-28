@@ -35,8 +35,10 @@ const PuzzleDiv = styled.div<{
   align-items: first baseline;
   justify-content: flex-start;
   line-height: 24px;
-  padding: 6px 2px;
-  margin-bottom: 4px;
+  padding: 8px 6px;
+
+  /* Unlike a border, this doesn't add to the height */
+  box-shadow: inset 0 -1px ${({ theme }) => theme.colors.border};
   ${mediaBreakpointDown(
     "xs",
     css`

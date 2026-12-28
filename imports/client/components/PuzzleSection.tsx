@@ -2,7 +2,7 @@ import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { faCaretRight } from "@fortawesome/free-solid-svg-icons/faCaretRight";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type { MouseEvent } from "react";
+import { type MouseEvent, useId } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { PuzzleListSection } from "../../lib/buildPuzzleList";
@@ -11,46 +11,79 @@ import type { TagType } from "../../lib/models/Tags";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
 import type { PuzzleListCollapse } from "../hooks/usePuzzleListCollapse";
 import Button from "../rigging/Button";
+import { focusRing } from "../rigging/styling/mixins";
+import { radius } from "../rigging/styling/tokens";
 import PuzzleList from "./PuzzleList";
 import Tag from "./Tag";
 
+// Matches the padding around the page
+const groupSpacing = "16px";
+
 const PuzzleGroupDiv = styled.div`
-  &:not(:last-child) {
-    margin-bottom: 16px;
-  }
+  margin-bottom: ${groupSpacing};
+
+  /* Unlike a border, this doesn't take up space, so everything inside stays on
+     the 8px grid */
+  outline: 1px solid ${({ theme }) => theme.colors.puzzleGroupBorder};
+  outline-offset: -1px;
 `;
 
 const PuzzleGroupHeader = styled.div`
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 8px 4px 0;
+  background-color: ${({ theme }) => theme.colors.puzzleGroupHeaderBackground};
+  cursor: pointer;
 
   &:hover {
-    cursor: pointer;
+    background-color: ${({ theme }) =>
+      theme.colors.puzzleGroupHeaderHoverBackground};
   }
-
-  min-height: 32px;
 `;
 
-const PuzzleListWrapper = styled.div`
-  padding-left: 1.25em;
+const CollapseButton = styled.button`
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 4px;
+
+  /* Nudges the arrow right by 1px. The group's outline covers the left edge, so
+     the exact center looks too far left. */
+  padding: 0 0 0 2px;
+  border: 0;
+  border-radius: ${radius.sm};
+  background: none;
+  color: inherit;
+
+  &:focus-visible {
+    ${focusRing()}
+  }
+`;
+
+const PuzzleGroupLabels = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+`;
+
+const Subsections = styled.div`
+  /* Contain the last group's margin, which provides the space at the bottom */
+  display: flow-root;
+  padding: ${groupSpacing} ${groupSpacing} 0;
 `;
 
 const SectionLabel = styled.div`
-  display: inline-flex;
-  align-items: center;
   line-height: 24px;
-  margin: 4px 4px 4px 0;
-  padding: 0 6px;
-`;
-
-const MutedSectionLabel = styled(SectionLabel)`
-  color: #808080;
+  margin: 4px 0;
 `;
 
 const AddPuzzleButton = styled(Button)`
-  margin: 4px 4px 4px 0;
+  flex: none;
+  margin: 4px 0 4px 4px;
   padding: 0 6px;
   line-height: 22px;
-  vertical-align: top;
 `;
 
 const defaultDeletedPuzzlesMessage: Record<ConfiguredPermissionLevel, string> =
@@ -81,6 +114,7 @@ const PuzzleSection = ({
   onAddPuzzle?: (tags: string[]) => void;
 }) => {
   const collapsed = collapse.isCollapsed(section.key);
+  const labelsId = useId();
 
   const { t } = useTranslation();
 
@@ -105,24 +139,33 @@ const PuzzleSection = ({
         canDestroy={canDestroy}
         suppressTags={section.suppressedTagIds}
       />
-      {section.subsections.map((subsection) => (
-        <PuzzleSection
-          key={subsection.key}
-          section={subsection}
-          collapse={collapse}
-          bookmarked={bookmarked}
-          allTags={allTags}
-          canUpdate={canUpdate}
-          canDestroy={canDestroy}
-          requiredPermissionLevelToDestroy={requiredPermissionLevelToDestroy}
-          onAddPuzzle={onAddPuzzle}
-        />
-      ))}
+      {section.subsections.length > 0 && (
+        <Subsections>
+          {section.subsections.map((subsection) => (
+            <PuzzleSection
+              key={subsection.key}
+              section={subsection}
+              collapse={collapse}
+              bookmarked={bookmarked}
+              allTags={allTags}
+              canUpdate={canUpdate}
+              canDestroy={canDestroy}
+              requiredPermissionLevelToDestroy={
+                requiredPermissionLevelToDestroy
+              }
+              onAddPuzzle={onAddPuzzle}
+            />
+          ))}
+        </Subsections>
+      )}
     </>
   );
 
   if (section.kind === "all") {
-    return contents;
+    // Without a header, there's nothing to outline if there are no puzzles
+    return (
+      section.puzzles.length > 0 && <PuzzleGroupDiv>{contents}</PuzzleGroupDiv>
+    );
   }
 
   return (
@@ -133,19 +176,46 @@ const PuzzleSection = ({
         }
         onClick={() => collapse.toggle(section.key)}
       >
-        <FontAwesomeIcon icon={collapsed ? faCaretRight : faCaretDown} />
-        {section.kind === "tag" &&
-          section.tags.map((tag) => (
-            <Tag
-              key={tag._id}
-              tag={tag}
-              linkToSearch={false}
-              popoverRelated={false}
-            />
-          ))}
+        {/* Clicking this also clicks the header, which does the toggling */}
+        <CollapseButton
+          type="button"
+          aria-expanded={!collapsed}
+          aria-labelledby={labelsId}
+        >
+          <FontAwesomeIcon icon={collapsed ? faCaretRight : faCaretDown} />
+        </CollapseButton>
+        <PuzzleGroupLabels id={labelsId}>
+          {section.kind === "tag" &&
+            section.tags.map((tag) => (
+              <Tag
+                key={tag._id}
+                tag={tag}
+                linkToSearch={false}
+                popoverRelated={false}
+              />
+            ))}
+          {section.kind === "bookmarked" && (
+            <SectionLabel>
+              {t("puzzleList.bookmarked", "Bookmarked")}
+            </SectionLabel>
+          )}
+          {section.kind === "ungrouped" && (
+            <SectionLabel>
+              {`(${t("puzzleList.noGroupSpecified", "no group specified")})`}
+            </SectionLabel>
+          )}
+          {section.kind === "deleted" && (
+            <SectionLabel>
+              {t(
+                `puzzleList.deletedPuzzlesGroup.${requiredPermissionLevelToDestroy}`,
+                defaultDeletedPuzzlesMessage[requiredPermissionLevelToDestroy],
+              )}
+            </SectionLabel>
+          )}
+        </PuzzleGroupLabels>
         {section.kind === "tag" && onAddPuzzle && (
           <AddPuzzleButton
-            variant="outline-secondary"
+            variant="outline-dark"
             size="sm"
             onClick={onAddPuzzleClick}
           >
@@ -153,26 +223,8 @@ const PuzzleSection = ({
             {t("puzzleList.addPuzzleHere", "Add puzzle here")}
           </AddPuzzleButton>
         )}
-        {section.kind === "bookmarked" && (
-          <SectionLabel>
-            {t("puzzleList.bookmarked", "Bookmarked")}
-          </SectionLabel>
-        )}
-        {section.kind === "ungrouped" && (
-          <MutedSectionLabel>
-            {`(${t("puzzleList.noGroupSpecified", "no group specified")})`}
-          </MutedSectionLabel>
-        )}
-        {section.kind === "deleted" && (
-          <MutedSectionLabel>
-            {t(
-              `puzzleList.deletedPuzzlesGroup.${requiredPermissionLevelToDestroy}`,
-              defaultDeletedPuzzlesMessage[requiredPermissionLevelToDestroy],
-            )}
-          </MutedSectionLabel>
-        )}
       </PuzzleGroupHeader>
-      {collapsed ? null : <PuzzleListWrapper>{contents}</PuzzleListWrapper>}
+      {!collapsed && contents}
     </PuzzleGroupDiv>
   );
 };

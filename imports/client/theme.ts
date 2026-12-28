@@ -49,6 +49,9 @@ export interface Theme {
     setupPageHeaderBackground: string;
     setupPageCircuitBreakerHeaderBackground: string;
     jumbotronBackground: string;
+    puzzleGroupBorder: string;
+    puzzleGroupHeaderBackground: string;
+    puzzleGroupHeaderHoverBackground: string;
     guess: {
       correct: {
         background: string;
@@ -130,6 +133,9 @@ export const lightTheme: Theme = {
     setupPageHeaderBackground: "#f0f0f0",
     setupPageCircuitBreakerHeaderBackground: "#eef",
     jumbotronBackground: "#e9ecef",
+    puzzleGroupBorder: "#adb5bd",
+    puzzleGroupHeaderBackground: "#ced4da",
+    puzzleGroupHeaderHoverBackground: "#bfc6cd",
     guess: {
       correct: {
         background: "#f0fff0",
@@ -239,6 +245,9 @@ export const darkTheme: Theme = {
     setupPageHeaderBackground: "#333333",
     setupPageCircuitBreakerHeaderBackground: "#333355",
     jumbotronBackground: "inherit",
+    puzzleGroupBorder: "#6c757d",
+    puzzleGroupHeaderBackground: "#495057",
+    puzzleGroupHeaderHoverBackground: "#565e65",
     guess: {
       correct: {
         background: "#155724",
