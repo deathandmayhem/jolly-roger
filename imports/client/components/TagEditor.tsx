@@ -14,7 +14,7 @@ const TagEditorSpan = styled.span`
   display: inline;
   min-width: 200px;
   flex-basis: 100%;
-  margin: 2px 0;
+  margin: 4px 0;
   background-color: ${({ theme }) => theme.colors.background};
 `;
 

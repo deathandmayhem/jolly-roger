@@ -117,7 +117,7 @@ const TagListColumn = styled(TagList)`
   padding: 0 2px;
   display: inline-block;
   flex: 3;
-  margin: -2px -4px -2px 0;
+  margin: -4px -4px -4px 0;
   ${mediaBreakpointDown(
     "xs",
     css`
