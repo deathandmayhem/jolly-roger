@@ -1,16 +1,8 @@
 import { useTracker } from "meteor/react-meteor-data";
-import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faTags } from "@fortawesome/free-solid-svg-icons/faTags";
 import { faTimes } from "@fortawesome/free-solid-svg-icons/faTimes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, {
-  type ChangeEvent,
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FormProps } from "react-router";
 import { useParams } from "react-router";
@@ -38,9 +30,9 @@ import FormCheck from "../rigging/FormCheck";
 import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
-import InputGroup from "../rigging/InputGroup";
 import Table from "../rigging/Table";
 import { compilePuzzleMatcher } from "../search";
+import SearchInput from "./SearchInput";
 import { mediaBreakpointDown } from "./styling/responsive";
 import TagList from "./TagList";
 
@@ -407,8 +399,6 @@ const BulkAddRemoveSection = ({
   // Selected puzzles will be listed with a checkmark.
   const [selectedPuzzleIds, setSelectedPuzzleIds] = useState(new Set<string>());
 
-  const searchBarRef = useRef<HTMLInputElement>(null);
-
   const setPuzzleSelected = useCallback(
     (puzzleId: string, isSelected: boolean) => {
       setSelectedPuzzleIds((prevSelected) => {
@@ -467,17 +457,6 @@ const BulkAddRemoveSection = ({
         ),
     [allTags],
   );
-
-  const onSearchStringChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      setSearchString(e.currentTarget.value);
-    },
-    [],
-  );
-
-  const clearSearch = useCallback(() => {
-    setSearchString("");
-  }, []);
 
   const onSelectedTagsChanged = useCallback(
     (
@@ -595,19 +574,12 @@ const BulkAddRemoveSection = ({
         )}
       </p>
       <SearchFormGroup controlId={`${idPrefix}-puzzle-search`}>
-        <InputGroup>
-          <FormControl
-            as="input"
-            type="text"
-            ref={searchBarRef}
-            placeholder={t("tags.filterBy", "Filter by title, answer, or tag")}
-            value={searchString}
-            onChange={onSearchStringChange}
-          />
-          <Button variant="secondary" onClick={clearSearch}>
-            <FontAwesomeIcon icon={faEraser} />
-          </Button>
-        </InputGroup>
+        <SearchInput
+          aria-label={t("common.search", "Search")}
+          placeholder={t("tags.filterBy", "Filter by title, answer, or tag")}
+          value={searchString}
+          onChange={setSearchString}
+        />
       </SearchFormGroup>
       <PuzzleListToolbar>
         <span>

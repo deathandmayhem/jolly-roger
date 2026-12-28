@@ -1,7 +1,10 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect } from "react";
 
-function useFocusRefOnFindHotkey(nodeRef: RefObject<HTMLInputElement | null>) {
+function useFocusRefOnFindHotkey(
+  nodeRef: RefObject<HTMLInputElement | null>,
+  enabled: boolean,
+) {
   const maybeStealCtrlF = useCallback(
     (e: KeyboardEvent) => {
       const isMac = navigator.userAgent.includes("Mac");
@@ -19,11 +22,14 @@ function useFocusRefOnFindHotkey(nodeRef: RefObject<HTMLInputElement | null>) {
     [nodeRef],
   );
   useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
     window.addEventListener("keydown", maybeStealCtrlF);
     return () => {
       window.removeEventListener("keydown", maybeStealCtrlF);
     };
-  }, [maybeStealCtrlF]);
+  }, [enabled, maybeStealCtrlF]);
 }
 
 export default useFocusRefOnFindHotkey;

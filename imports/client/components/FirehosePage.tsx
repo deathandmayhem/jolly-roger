@@ -1,16 +1,7 @@
 import { useTracker } from "meteor/react-meteor-data";
-import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { TFunction } from "i18next";
 import type { UIEvent } from "react";
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import styled from "styled-components";
@@ -24,7 +15,6 @@ import puzzlesForHunt from "../../lib/publications/puzzlesForHunt";
 import flattenChatContent from "../flattenChatContent";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import useFirehoseMessages from "../hooks/useFirehoseMessages";
-import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import useHoldPlace from "../hooks/useHoldPlace";
 import useObservedFind from "../hooks/useObservedFind";
 import useSearchString from "../hooks/useSearchString";
@@ -32,12 +22,9 @@ import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
-import Button from "../rigging/Button";
-import type { FormControlProps } from "../rigging/FormControl";
-import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
-import InputGroup from "../rigging/InputGroup";
 import CalendarTime from "./CalendarTime";
+import SearchInput from "./SearchInput";
 import FixedLayout from "./styling/FixedLayout";
 
 const SEARCH_DEBOUNCE = 300; // milliseconds
@@ -196,22 +183,6 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
     scrollToBottom();
   }, [shownSearch, scrollToBottom]);
 
-  const searchBarRef = useRef<HTMLInputElement>(null);
-
-  useFocusRefOnFindHotkey(searchBarRef);
-
-  const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
-    useCallback(
-      (e) => {
-        setSearchString(e.currentTarget.value);
-      },
-      [setSearchString],
-    );
-
-  const clearSearch = useCallback(() => {
-    setSearchString("");
-  }, [setSearchString]);
-
   const shownCount = messages.length;
   const isSearch = search !== "";
   const searchPending = searching || search !== debouncedSearch;
@@ -273,22 +244,16 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
           )}
         </p>
         <FormGroup controlId={searchId}>
-          <InputGroup>
-            <FormControl
-              as="input"
-              type="text"
-              ref={searchBarRef}
-              placeholder={t(
-                "chat.firehose.filterBy",
-                "Filter by message contents",
-              )}
-              value={searchString}
-              onChange={onSearchStringChange}
-            />
-            <Button variant="secondary" onClick={clearSearch}>
-              <FontAwesomeIcon icon={faEraser} />
-            </Button>
-          </InputGroup>
+          <SearchInput
+            aria-label={t("common.search", "Search")}
+            placeholder={t(
+              "chat.firehose.filterBy",
+              "Filter by message contents",
+            )}
+            captureFind
+            value={searchString}
+            onChange={setSearchString}
+          />
         </FormGroup>
         <StatusLine>{status}</StatusLine>
         <MessagesPane ref={scrollRef} onScroll={onScroll}>

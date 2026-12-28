@@ -16,6 +16,7 @@
     "saveSuccess": "已保存更改。",
     "saveFailed": "保存失败",
     "search": "搜索",
+    "clearSearch": "清除搜索",
     "copy": "复制",
     "copyToClipboard": "复制到剪贴板",
     "copied": "复制成功！",

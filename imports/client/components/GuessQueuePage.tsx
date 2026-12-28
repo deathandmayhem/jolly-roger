@@ -1,16 +1,9 @@
 import { useTracker } from "meteor/react-meteor-data";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
-import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSkullCrossbones } from "@fortawesome/free-solid-svg-icons/faSkullCrossbones";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, {
-  useCallback,
-  useDeferredValue,
-  useId,
-  useMemo,
-  useRef,
-} from "react";
+import React, { useCallback, useDeferredValue, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import styled, { css } from "styled-components";
@@ -27,7 +20,6 @@ import setGuessState from "../../methods/setGuessState";
 import { guessURL } from "../../model-helpers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useGuessQueueNotificationsForHunt } from "../hooks/persisted-state";
-import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
 import useSearchString from "../hooks/useSearchString";
@@ -35,11 +27,8 @@ import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
 import Button from "../rigging/Button";
 import ButtonToolbar from "../rigging/ButtonToolbar";
-import type { FormControlProps } from "../rigging/FormControl";
-import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
-import InputGroup from "../rigging/InputGroup";
 import OverlayTrigger from "../rigging/OverlayTrigger";
 import ToggleButton from "../rigging/ToggleButton";
 import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
@@ -55,6 +44,7 @@ import {
 } from "./guessDetails";
 import Markdown from "./Markdown";
 import PuzzleAnswer from "./PuzzleAnswer";
+import SearchInput from "./SearchInput";
 import Breakable from "./styling/Breakable";
 import type { Breakpoint } from "./styling/responsive";
 import { mediaBreakpointDown } from "./styling/responsive";
@@ -428,21 +418,6 @@ const GuessQueuePage = () => {
   const canEdit = userHasPermissionForAction(user, hunt, "operateGuessQueue");
   const showNotifications = explicitShowNotifications ?? canEdit;
 
-  const searchBarRef = useRef<HTMLInputElement>(null);
-  useFocusRefOnFindHotkey(searchBarRef);
-
-  const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
-    useCallback(
-      (e) => {
-        setSearchString(e.currentTarget.value);
-      },
-      [setSearchString],
-    );
-
-  const clearSearch = useCallback(() => {
-    setSearchString("");
-  }, [setSearchString]);
-
   const filteredGuesses = useCallback(
     (allGuesses: GuessType[], puzzleMap: Map<string, PuzzleType>) => {
       const searchKeys = deferredSearchString.split(" ");
@@ -527,22 +502,16 @@ const GuessQueuePage = () => {
         ) : undefined}
       </HeaderRow>
       <FormGroup controlId={`${idPrefix}-guess-search`} style={{ flex: "1" }}>
-        <InputGroup>
-          <FormControl
-            as="input"
-            type="text"
-            ref={searchBarRef}
-            placeholder={t(
-              "guessQueue.filterBy",
-              "Filter by title, answer, or submitter",
-            )}
-            value={searchString}
-            onChange={onSearchStringChange}
-          />
-          <Button variant="secondary" onClick={clearSearch}>
-            <FontAwesomeIcon icon={faEraser} />
-          </Button>
-        </InputGroup>
+        <SearchInput
+          aria-label={t("common.search", "Search")}
+          placeholder={t(
+            "guessQueue.filterBy",
+            "Filter by title, answer, or submitter",
+          )}
+          captureFind
+          value={searchString}
+          onChange={setSearchString}
+        />
       </FormGroup>
       <StyledTable $hasGuessQueue={hunt.hasGuessQueue}>
         <StyledHeaderRow>

@@ -1,6 +1,5 @@
 import { Meteor } from "meteor/meteor";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
-import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
@@ -29,7 +28,6 @@ import clearHuntInvitationCode from "../../methods/clearHuntInvitationCode";
 import generateHuntInvitationCode from "../../methods/generateHuntInvitationCode";
 import setHuntRole from "../../methods/setHuntRole";
 import syncHuntDiscordRole from "../../methods/syncHuntDiscordRole";
-import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import Alert from "../rigging/Alert";
 import Badge from "../rigging/Badge";
@@ -38,17 +36,15 @@ import Dropdown from "../rigging/Dropdown";
 import DropdownItem from "../rigging/DropdownItem";
 import DropdownMenu from "../rigging/DropdownMenu";
 import DropdownToggle from "../rigging/DropdownToggle";
-import type { FormControlProps } from "../rigging/FormControl";
-import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
 import FormText from "../rigging/FormText";
-import InputGroup from "../rigging/InputGroup";
 import ListGroup from "../rigging/ListGroup";
 import ListGroupItem from "../rigging/ListGroupItem";
 import Modal from "../rigging/Modal";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
+import SearchInput from "./SearchInput";
 
 const ProfilesSummary = styled.div`
   text-align: right;
@@ -440,16 +436,6 @@ const ProfileList = ({
 }) => {
   const [searchString, setSearchString] = useState("");
 
-  const searchBarRef = useRef<HTMLInputElement>(null); // Wrong type but I should fix it
-  useFocusRefOnFindHotkey(searchBarRef);
-
-  // The type annotation on FormControl is wrong here - the event is from the
-  // input element, not the FormControl React component
-  const onSearchStringChange: NonNullable<FormControlProps["onChange"]> =
-    useCallback((e) => {
-      setSearchString(e.currentTarget.value);
-    }, []);
-
   const matcher = useMemo(() => {
     const searchKeys = searchString.split(" ");
     const toMatch = searchKeys.filter(Boolean).map((s) => s.toLowerCase());
@@ -476,10 +462,6 @@ const ProfileList = ({
 
     return isInteresting;
   }, [searchString, roles]);
-
-  const clearSearch = useCallback(() => {
-    setSearchString("");
-  }, []);
 
   const syncDiscord = useCallback(() => {
     if (!hunt) {
@@ -713,21 +695,15 @@ const ProfileList = ({
 
       <FormGroup controlId={searchId}>
         <FormLabel>{t("common.search", "Search")}</FormLabel>
-        <InputGroup>
-          <FormControl
-            type="text"
-            ref={searchBarRef}
-            placeholder={t(
-              "hunterList.searchBy",
-              "search by name, email, phone, Discord...",
-            )}
-            value={searchString}
-            onChange={onSearchStringChange}
-          />
-          <Button variant="secondary" onClick={clearSearch}>
-            <FontAwesomeIcon icon={faEraser} />
-          </Button>
-        </InputGroup>
+        <SearchInput
+          placeholder={t(
+            "hunterList.searchBy",
+            "search by name, email, phone, Discord...",
+          )}
+          captureFind
+          value={searchString}
+          onChange={setSearchString}
+        />
       </FormGroup>
 
       {globalInfo}
