@@ -48,6 +48,8 @@ class RefCountedJoinedObjectObserverMap<T extends { _id: string }> {
 
   observers: Map<string, RefCountedJoinedObjectObserverMap<any>>;
 
+  stopped = false;
+
   constructor(
     sub: Subscription,
     spec: PublishSpec<T>,
@@ -58,22 +60,29 @@ class RefCountedJoinedObjectObserverMap<T extends { _id: string }> {
     this.observers = observers;
   }
 
-  async incref(id: string) {
-    if (this.subscribers.has(id)) {
-      this.subscribers.get(id)!.refCount += 1;
-    } else {
-      const subscriber = new JoinedObjectObserver(
-        this.sub,
-        this.spec,
-        id,
-        this.observers,
-      );
-      this.subscribers.set(id, {
-        refCount: 1,
-        subscriber,
-      });
-      await subscriber.readyPromise();
+  // Takes the reference synchronously. The caller should wait for the returned
+  // observer to be ready before publishing anything that refers to it.
+  incref(id: string): JoinedObjectObserver<T> | undefined {
+    // Queries that were still starting when we shut down can report results
+    // afterwards
+    if (this.stopped) {
+      return undefined;
     }
+
+    const record = this.subscribers.get(id);
+    if (record) {
+      record.refCount += 1;
+      return record.subscriber;
+    }
+
+    const subscriber = new JoinedObjectObserver(
+      this.sub,
+      this.spec,
+      id,
+      this.observers,
+    );
+    this.subscribers.set(id, { refCount: 1, subscriber });
+    return subscriber;
   }
 
   decref(id: string) {
@@ -89,6 +98,7 @@ class RefCountedJoinedObjectObserverMap<T extends { _id: string }> {
   }
 
   shutdown() {
+    this.stopped = true;
     this.subscribers.forEach((v) => v.subscriber.destroy());
     this.subscribers = new Map();
   }
@@ -105,6 +115,22 @@ const finder = (
     : model.find.bind(model);
 };
 
+const toIds = (val: unknown): string[] => {
+  if (!val) {
+    return [];
+  }
+  return (Array.isArray(val) ? val : [val]) as string[];
+};
+
+// Publishes a single document, along with everything its foreign keys refer to.
+//
+// Before publishing a new foreign key we wait for the document it refers to, and
+// Meteor doesn't wait for us before delivering the next event. To keep things
+// consistent:
+//
+// - Events run one at a time, in the order we receive them.
+// - `refs` is updated synchronously with incref, so that destroy() can release
+//   references that we're still waiting on.
 class JoinedObjectObserver<T extends { _id: string }> {
   sub: Subscription;
 
@@ -112,18 +138,26 @@ class JoinedObjectObserver<T extends { _id: string }> {
 
   modelName: string;
 
-  foreignKeys?: PublishSpec<T>["foreignKeys"];
-
-  initialBlockers: Promise<void>[];
+  foreignKeys: NonNullable<PublishSpec<T>["foreignKeys"]>;
 
   watcherPromise: Promise<Meteor.LiveQueryHandle>;
 
+  // Resolves once the document and everything it refers to has been published.
+  // Never rejects, since errors are reported to the subscription.
+  ready: Promise<void>;
+
   exists = false;
+
+  destroyed = false;
 
   observers: Map<string, RefCountedJoinedObjectObserverMap<any>>;
 
-  // key: document ID.  value: map of foreign key field name to list of values
-  values: Map<string, Map<string, string[]>> = new Map();
+  // The references we currently hold, by foreign key field name
+  refs: Map<string, string[]> = new Map();
+
+  events: Promise<void> = Promise.resolve();
+
+  waitingOn: Set<JoinedObjectObserver<any>> = new Set();
 
   constructor(
     sub: Subscription,
@@ -136,189 +170,135 @@ class JoinedObjectObserver<T extends { _id: string }> {
     this.sub = sub;
     this.id = id;
     this.modelName = modelName(model);
-    this.foreignKeys = foreignKeys;
+    this.foreignKeys = foreignKeys ?? [];
     this.observers = observers;
 
-    let observeReady = false;
-    this.initialBlockers = [];
     this.watcherPromise = finder(model, allowDeleted)(id, {
       projection: projection as Mongo.FieldSpecifier,
     }).observeChangesAsync({
       added: (_, fields) => {
-        const fkValues = new Map<string, string[]>();
-        const promises: Promise<void>[] = [];
-        foreignKeys?.forEach(({ field, join }) => {
-          let val = fields[field] as unknown as undefined | string | string[];
-          if (!val) {
-            return;
-          }
-
-          if (!Array.isArray(val)) {
-            val = [val];
-          }
-
-          const observer = this.observers.get(modelName(join.model))!;
-          val.forEach((v) => {
-            const promise = observer.incref(v);
-            // Ensure we don't .added() until the join incref()s are done
-            promises.push(promise);
-            // Also ensure we don't mark ourself as ready until the increfs are done
-            if (!observeReady) {
-              this.initialBlockers.push(promise);
-            }
-          });
-          fkValues.set(field, val);
-        });
-
-        void Promise.all(promises).then(
-          () => {
-            // console.log(`added ${this.modelName} ${this.id}`);
+        this.enqueue(() =>
+          this.updateRefs(fields, () => {
             this.sub.added(this.modelName, id, fields);
             this.exists = true;
-            this.values.set(id, fkValues);
-          },
-          (err) => {
-            // oxlint-disable-next-line no-console
-            console.log("incref promise rejected:", err);
-          },
+          }),
         );
       },
       changed: (_, fields) => {
-        // add new foreign keys first
-        const promises: Promise<void>[] = [];
-        foreignKeys?.forEach(({ field, join }) => {
-          let val = fields[field] as unknown as undefined | string | string[];
-          if (!val) {
-            // no change to foreign key for `field`
-            return;
-          }
-
-          if (!Array.isArray(val)) {
-            val = [val];
-          }
-
-          const observer = this.observers.get(modelName(join.model))!;
-          val.forEach((v) => {
-            promises.push(observer.incref(v));
-          });
-        });
-        void Promise.all(promises).then(
-          () => {
+        this.enqueue(() =>
+          this.updateRefs(fields, () => {
             this.sub.changed(this.modelName, id, fields);
-
-            // then remove old foreign key values
-            const fkValues = this.values.get(id)!;
-            foreignKeys?.forEach(({ field, join }) => {
-              // Only remove foreign key values that actually got updated to undefined
-              if (Object.hasOwn(fields, field)) {
-                const val = fkValues.get(field);
-                if (!val) {
-                  // Nothing to decref -- foreign key was absent previously.
-                  return;
-                }
-
-                const observer = this.observers.get(modelName(join.model))!;
-                if (join.lingerTime !== undefined) {
-                  Meteor.setTimeout(() => {
-                    val.forEach((v) => observer.decref(v));
-                  }, join.lingerTime);
-                } else {
-                  val.forEach((v) => observer.decref(v));
-                }
-              }
-            });
-
-            // finally update this.values (through inner object fkValues)
-            foreignKeys?.forEach(({ field }) => {
-              if (Object.hasOwn(fields, field)) {
-                const val = fields[field] as unknown as
-                  | undefined
-                  | string
-                  | string[];
-                if (!val) {
-                  fkValues.delete(field);
-                } else {
-                  fkValues.set(field, Array.isArray(val) ? val : [val]);
-                }
-              }
-            });
-          },
-          (err) => {
-            // oxlint-disable-next-line no-console
-            console.log("incref promise rejected:", err);
-          },
+          }),
         );
       },
       removed: (_) => {
-        // remove the object first, then decref its foreign keys
-        this.sub.removed(this.modelName, id);
-        this.exists = false;
-
-        const fkValues = this.values.get(id)!;
-        foreignKeys?.forEach(({ field, join }) => {
-          const val = fkValues.get(field);
-          if (!val) {
-            return;
-          }
-
-          const observer = this.observers.get(modelName(join.model))!;
-          val.forEach((v) => observer.decref(v));
-        });
-        this.values.delete(id);
+        this.enqueue(() => this.unpublish());
       },
     });
-    void this.watcherPromise.then(
-      () => {
-        observeReady = true;
-      },
-      (error) => {
-        Logger.error("JoinedObjectObserver watcherPromise error", {
-          error,
-          model: this.modelName,
-          id: this.id,
-        });
-        this.sub.error(error);
-      },
+    this.ready = this.watcherPromise.then(
+      // The initial added() has been enqueued by the time the watcher resolves
+      () => this.events,
+      (error) => this.reportError(error),
     );
   }
 
-  async readyPromise() {
-    await this.watcherPromise;
-    // We must not read this.initialBlockers until this.watcherPromise has
-    // resolved, or it might not yet be fully populated with all the promises
-    // we need to block on.
-    return Promise.all(this.initialBlockers).then(() => {
-      // Just a void promise
+  reportError(error: Error) {
+    Logger.error("JoinedObjectObserver error", {
+      error,
+      model: this.modelName,
+      id: this.id,
+    });
+    this.sub.error(error);
+  }
+
+  enqueue(event: () => void | Promise<void>) {
+    this.events = this.events
+      .then(() => (this.destroyed ? undefined : event()))
+      .catch((error) => this.reportError(error));
+  }
+
+  // Takes references to any new foreign key values, calls publish once they've
+  // been published, and then releases the values they replaced.
+  async updateRefs(fields: Partial<T>, publish: () => void) {
+    const added: JoinedObjectObserver<any>[] = [];
+    const replaced: (() => void)[] = [];
+    this.foreignKeys.forEach(({ field, join }) => {
+      // Fields that didn't change are absent, but fields that were removed are
+      // present and undefined
+      if (!Object.hasOwn(fields, field)) {
+        return;
+      }
+
+      const observer = this.observers.get(modelName(join.model))!;
+      const oldIds = this.refs.get(field) ?? [];
+      const newIds = toIds(fields[field]);
+      newIds.forEach((id) => {
+        const subscriber = observer.incref(id);
+        if (subscriber) {
+          added.push(subscriber);
+        }
+      });
+      this.refs.set(field, newIds);
+
+      replaced.push(() => {
+        if (join.lingerTime !== undefined) {
+          Meteor.setTimeout(() => {
+            oldIds.forEach((id) => observer.decref(id));
+          }, join.lingerTime);
+        } else {
+          oldIds.forEach((id) => observer.decref(id));
+        }
+      });
+    });
+
+    await this.waitFor(added);
+
+    if (!this.destroyed) {
+      publish();
+    }
+    replaced.forEach((release) => release());
+  }
+
+  async waitFor(others: JoinedObjectObserver<any>[]) {
+    // Documents can refer to each other in a cycle, and would deadlock if they
+    // all waited
+    const waits = others.filter((other) => !other.isWaitingOn(this));
+    this.waitingOn = new Set(waits);
+    await Promise.all(waits.map((other) => other.ready));
+    this.waitingOn.clear();
+  }
+
+  isWaitingOn(other: JoinedObjectObserver<any>): boolean {
+    return (
+      this === other || [...this.waitingOn].some((o) => o.isWaitingOn(other))
+    );
+  }
+
+  unpublish() {
+    // remove the object first, then decref its foreign keys
+    if (this.exists) {
+      this.sub.removed(this.modelName, this.id);
+      this.exists = false;
+    }
+    const { refs } = this;
+    this.refs = new Map();
+    this.foreignKeys.forEach(({ field, join }) => {
+      const observer = this.observers.get(modelName(join.model))!;
+      refs.get(field)?.forEach((id) => observer.decref(id));
     });
   }
 
   destroy() {
+    this.destroyed = true;
     void this.watcherPromise.then(
       (watcher) => {
         watcher.stop();
       },
-      (error) => {
-        Logger.error("JoinedObjectObserver watcherPromise error in teardown", {
-          error,
-          model: this.modelName,
-          id: this.id,
-        });
-        this.sub.error(error);
+      () => {
+        // already reported by this.ready
       },
     );
-    if (this.exists) {
-      this.sub.removed(this.modelName, this.id);
-      const fkValues = this.values.get(this.id)!;
-      this.foreignKeys?.forEach(({ field, join }) => {
-        const val = fkValues.get(field);
-        if (!val) {
-          return;
-        }
-
-        const observer = this.observers.get(modelName(join.model))!;
-        val.forEach((v) => observer.decref(v));
-      });
-    }
+    this.unpublish();
   }
 }
 
@@ -390,15 +370,15 @@ export default async function publishJoinedQuery<T extends { _id: string }>(
 
   const observer = observers.get(name)!;
 
-  const promises: Promise<void>[] = [];
+  const initial: Promise<void>[] = [];
   let ready = false;
   const watcher = await finder(model, allowDeleted)(query, {
     projection: { _id: 1 },
   }).observeChangesAsync({
     added: (id) => {
-      const promise = observer.incref(id);
-      if (!ready) {
-        promises.push(promise);
+      const subscriber = observer.incref(id);
+      if (subscriber && !ready) {
+        initial.push(subscriber.ready);
       }
     },
     removed: (id) => {
@@ -412,7 +392,6 @@ export default async function publishJoinedQuery<T extends { _id: string }>(
     },
   });
   ready = true;
-  // The increfs and decrefs all proceed asynchronously.
-  await Promise.all(promises);
   sub.onStop(() => watcher.stop());
+  await Promise.all(initial);
 }
