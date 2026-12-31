@@ -40,15 +40,12 @@ function createFallbackQuery(query: string): LiqeQuery {
 function normalizeQuery(ast: ParserAst) {
   switch (ast.type) {
     case "Tag":
-      {
-        const { expression } = ast;
-        if (expression.type === "RegexExpression") {
-          expression.value = makeRegexCaseInsensitive(expression.value);
-          // force liqe to instantiate (and cache) regexes so that we get an error
-          // now instead of when searching.
-          test(ast, {});
-        }
+      if (ast.expression.type === "RegexExpression") {
+        ast.expression.value = makeRegexCaseInsensitive(ast.expression.value);
       }
+      // force liqe to instantiate the term so we get errors like invalid
+      // regexes or non-numeric :> values now instead of at search time.
+      test(ast, {});
       break;
     case "LogicalExpression":
       normalizeQuery(ast.left);
