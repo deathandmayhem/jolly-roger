@@ -1,10 +1,4 @@
-import {
-  type LiqeQuery,
-  type ParserAst,
-  parse,
-  type TagToken,
-  test,
-} from "liqe";
+import { type LiqeQuery, type ParserAst, parse, test } from "liqe";
 import type { GuessType } from "../lib/models/Guesses";
 import type { PuzzleType } from "../lib/models/Puzzles";
 import type { TagType } from "../lib/models/Tags";
@@ -20,37 +14,38 @@ type ParsedSearchQuery =
   | { kind: "ok"; ast: LiqeQuery }
   | { kind: "error"; message: string };
 
-// A document in which the term's field holds an empty string, so that testing
-// the term against it reaches the term's value test.
-function probeDocumentFor(tag: TagToken): Record<string, unknown> {
-  if (tag.field.type === "ImplicitField") {
-    return { probe: "" };
-  }
-  const path = tag.field.path ?? [tag.field.name];
-  return path.reduceRight<unknown>(
-    (inner, key) => ({ [key]: inner }),
-    "",
-  ) as Record<string, unknown>;
+// Parse query as a space-separated list of search terms. Each term will be added as a case-insensitive regex.
+function createFallbackQuery(query: string): LiqeQuery {
+  return parse(
+    query
+      .trim()
+      .split(/\s/)
+      .map((value) => `/${value.replaceAll("/", "\\/")}/i`)
+      .join(" "),
+  );
 }
 
-// liqe only compiles regexes (`answer:/x/`) and type-checks comparisons
-// (`confidence:>x`) when a term is first tested against a document, so a query
-// that parses can still throw mid-search. Test every term once against a probe
-// document so those errors surface here instead.
-function validateTerms(ast: ParserAst) {
+function normalizeQuery(ast: ParserAst) {
   switch (ast.type) {
     case "Tag":
-      test(ast, probeDocumentFor(ast));
+      {
+        const { expression } = ast;
+        if (expression.type === "RegexExpression") {
+          // force liqe to instantiate (and cache) regexes so that we get an error
+          // now instead of when searching.
+          test(ast, {});
+        }
+      }
       break;
     case "LogicalExpression":
-      validateTerms(ast.left);
-      validateTerms(ast.right);
+      normalizeQuery(ast.left);
+      normalizeQuery(ast.right);
       break;
     case "UnaryOperator":
-      validateTerms(ast.operand);
+      normalizeQuery(ast.operand);
       break;
     case "ParenthesizedExpression":
-      validateTerms(ast.expression);
+      normalizeQuery(ast.expression);
       break;
     case "EmptyExpression":
       break;
@@ -63,24 +58,23 @@ function parseSearchQuery(query: string): ParsedSearchQuery {
   if (query.trim() === "") {
     return { kind: "empty" };
   }
+  let ast: LiqeQuery;
   try {
-    const ast = parse(query);
-    validateTerms(ast);
-    return { kind: "ok", ast };
+    ast = parse(query);
+  } catch {
+    // unparseable -> parse as space-separated individual terms
+    ast = createFallbackQuery(query);
+  }
+  try {
+    normalizeQuery(ast);
   } catch (error) {
-    // liqe throws its own SyntaxError for malformed input, a plain Error ("Found
-    // no parsings.") for input that ends early, and TypeError for bad range
-    // bounds or non-numeric comparisons. Invalid regexes throw the built-in
-    // SyntaxError.
     const message = error instanceof Error ? error.message : String(error);
     return {
       kind: "error",
-      message:
-        message === "Found no parsings."
-          ? "Incomplete query (check for an unclosed quote, parenthesis, or trailing operator)"
-          : message,
+      message: message,
     };
   }
+  return { kind: "ok", ast };
 }
 
 const corePuzzleFields = new Set(["title", "answer", "tag", "solved"]);
