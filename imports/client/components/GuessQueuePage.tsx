@@ -406,14 +406,14 @@ const GuessQueuePage = () => {
 
   useBreadcrumb({ title: pageTitle, path: `/hunts/${huntId}/guesses` });
 
-  const guesses = useObservedFind<GuessType>(
+  const guesses = useObservedFind(
     () =>
       loading
         ? undefined
         : Guesses.find({ hunt: huntId }, { sort: { createdAt: -1 } }),
     [huntId, loading],
   );
-  const allPuzzles = useObservedFind<PuzzleType>(
+  const allPuzzles = useObservedFind(
     () => (loading ? undefined : Puzzles.find({ hunt: huntId })),
     [huntId, loading],
   );
