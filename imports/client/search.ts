@@ -26,14 +26,39 @@ function makeRegexCaseInsensitive(regex: string): string {
   return regex;
 }
 
-// Parse query as a space-separated list of search terms. Each term will be added as a case-insensitive regex.
+// Parse query as a space-separated list of search terms. Each term matches its
+// literal text, case-insensitively, anywhere in the document, and every term
+// must match. The AST is built directly rather than by generating query text,
+// so that no input can trip liqe's grammar.
 function createFallbackQuery(query: string): LiqeQuery {
-  return parse(
-    query
-      .trim()
-      .split(/\s/)
-      .map((value) => `/${value.replaceAll("/", "\\/")}/i`)
-      .join(" "),
+  const location = { start: 0, end: query.length };
+  const terms = query
+    .split(/\s+/)
+    .filter((term) => term !== "")
+    .map(
+      (term): ParserAst => ({
+        type: "Tag",
+        location,
+        field: { type: "ImplicitField" },
+        operator: { type: "ComparisonOperator", operator: ":", location },
+        expression: {
+          type: "RegexExpression",
+          location,
+          value: `/${term.replaceAll(/[.*+?^${}()|[\]\\/]/g, "\\$&")}/i`,
+        },
+      }),
+    );
+  if (terms.length === 0) {
+    return { type: "EmptyExpression", location };
+  }
+  return terms.reduce(
+    (left, right): ParserAst => ({
+      type: "LogicalExpression",
+      location,
+      operator: { type: "ImplicitBooleanOperator", operator: "AND" },
+      left,
+      right,
+    }),
   );
 }
 
