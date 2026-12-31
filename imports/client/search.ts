@@ -14,6 +14,18 @@ type ParsedSearchQuery =
   | { kind: "ok"; ast: LiqeQuery }
   | { kind: "error"; message: string };
 
+// Add the "i" flag to a regex if it isn't already there.
+function makeRegexCaseInsensitive(regex: string): string {
+  const match = regex.match(/^\/(.*)\/([a-z]*)$/);
+  if (match) {
+    const [, pattern, flags] = match;
+    if (!flags!.includes("i")) {
+      return `/${pattern}/${flags}i`;
+    }
+  }
+  return regex;
+}
+
 // Parse query as a space-separated list of search terms. Each term will be added as a case-insensitive regex.
 function createFallbackQuery(query: string): LiqeQuery {
   return parse(
@@ -31,6 +43,7 @@ function normalizeQuery(ast: ParserAst) {
       {
         const { expression } = ast;
         if (expression.type === "RegexExpression") {
+          expression.value = makeRegexCaseInsensitive(expression.value);
           // force liqe to instantiate (and cache) regexes so that we get an error
           // now instead of when searching.
           test(ast, {});
