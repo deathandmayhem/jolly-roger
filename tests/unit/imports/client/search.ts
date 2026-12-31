@@ -1,4 +1,5 @@
 import { assert } from "chai";
+import { test } from "liqe";
 import {
   compileGuessMatcher,
   compilePuzzleMatcher,
@@ -83,8 +84,8 @@ describe("parseSearchQuery", function () {
     assert.equal(parseSearchQuery("group:foo -answer:*").kind, "ok");
   });
 
-  it("reports incomplete and malformed queries", function () {
-    for (const query of ['title:"unclosed', "(crossword", "foo AND"]) {
+  it("reports bad regexes and values", function () {
+    for (const query of ["title:/?/", "size:>three"]) {
       const parsed = parseSearchQuery(query);
       assert.equal(parsed.kind, "error", query);
       if (parsed.kind === "error") {
@@ -118,6 +119,27 @@ describe("parseSearchQuery", function () {
     ]) {
       assert.equal(parseSearchQuery(query).kind, "ok", query);
     }
+  });
+
+  it("falls back to literal, case-insensitive terms when the query doesn't parse", function () {
+    const matches = (query: string, doc: object) => {
+      const parsed = parseSearchQuery(query);
+      assert.equal(parsed.kind, "ok", query);
+      return parsed.kind === "ok" && test(parsed.ast, doc);
+    };
+    const doc = {
+      title: "Say FOO! Loudly",
+      answer: ["BAR"],
+      tag: ["*", "baz"],
+    };
+    assert.isTrue(matches("foo! bar * baz", doc));
+    assert.isTrue(matches("  FOO!\tbar   *  baz ", doc));
+    // Every term must match, and `*` is a literal asterisk, not a wildcard.
+    assert.isFalse(matches("foo! bar * baz", { title: "foo bar baz" }));
+    // Regex metacharacters and backslashes match literally.
+    assert.isTrue(matches("(a+b", { answer: ["(A+B)"] }));
+    assert.isFalse(matches("(a+b", { answer: ["aab"] }));
+    assert.isTrue(matches("c:\\path/", { tag: ["C:\\path/to"] }));
   });
 });
 
