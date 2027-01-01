@@ -1,20 +1,16 @@
-import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useId, useRef } from "react";
+import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 import type { PuzzleListState } from "../hooks/persisted-state";
-import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import Button from "../rigging/Button";
 import ButtonToolbar from "../rigging/ButtonToolbar";
-import type { FormControlProps } from "../rigging/FormControl";
-import FormControl from "../rigging/FormControl";
 import FormGroup from "../rigging/FormGroup";
 import FormLabel from "../rigging/FormLabel";
-import InputGroup from "../rigging/InputGroup";
 import ToggleButton from "../rigging/ToggleButton";
 import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
+import SearchInput from "./SearchInput";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const ViewControls = styled.div<{ $canUpdate?: boolean }>`
@@ -126,28 +122,12 @@ const PuzzleListControls = ({
   onSearchStringChange: (value: string) => void;
   onAddPuzzle: () => void;
 }) => {
-  const searchBarRef = useRef<HTMLInputElement>(null);
-
-  useFocusRefOnFindHotkey(searchBarRef);
-
   const setOperatorActionsHiddenString = useCallback(
     (value: string) => {
       onOperatorActionsHiddenChange(value === "hide");
     },
     [onOperatorActionsHiddenChange],
   );
-
-  const onSearchInputChange: NonNullable<FormControlProps["onChange"]> =
-    useCallback(
-      (e) => {
-        onSearchStringChange(e.currentTarget.value);
-      },
-      [onSearchStringChange],
-    );
-
-  const clearSearch = useCallback(() => {
-    onSearchStringChange("");
-  }, [onSearchStringChange]);
 
   const setShowSolvedString = useCallback(
     (value: string) => {
@@ -261,22 +241,15 @@ const PuzzleListControls = ({
         <SearchFormLabel $canUpdate={canManagePuzzles}>
           {t("common.search", "Search")}
         </SearchFormLabel>
-        <InputGroup>
-          <FormControl
-            as="input"
-            type="text"
-            ref={searchBarRef}
-            placeholder={t(
-              "puzzleList.filterByPlaceholder",
-              "Filter by title, answer, or tag",
-            )}
-            value={searchString}
-            onChange={onSearchInputChange}
-          />
-          <Button variant="secondary" onClick={clearSearch}>
-            <FontAwesomeIcon icon={faEraser} />
-          </Button>
-        </InputGroup>
+        <SearchInput
+          placeholder={t(
+            "puzzleList.filterByPlaceholder",
+            "Filter by title, answer, or tag",
+          )}
+          captureFind
+          value={searchString}
+          onChange={onSearchStringChange}
+        />
       </SearchFormGroup>
     </ViewControls>
   );

@@ -41,6 +41,23 @@ describe("Forms", function () {
     );
   });
 
+  it("offers checkboxes, radio buttons, and switches", function () {
+    render(
+      <>
+        <FormCheck id="a" label="Checkbox" />
+        <FormCheck id="b" type="radio" label="Radio" />
+        <FormCheck id="c" type="switch" label="Switch" />
+      </>,
+    );
+    screen.getByRole("checkbox", { name: "Checkbox" });
+    screen.getByRole("radio", { name: "Radio" });
+    const toggle = screen.getByRole<HTMLInputElement>("switch", {
+      name: "Switch",
+    });
+    fireEvent.click(toggle);
+    assert.isTrue(toggle.checked);
+  });
+
   it("toggles between buttons", function () {
     const Example = () => {
       const [side, setSide] = useState<"port" | "starboard">("port");

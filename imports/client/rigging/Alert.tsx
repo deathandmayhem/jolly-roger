@@ -3,12 +3,13 @@ import styled from "styled-components";
 import CloseButton from "./CloseButton";
 import { type Color, radius, tokens, variants } from "./styling/tokens";
 
+// Including the border, the height is a multiple of 8px
 const StyledAlert = styled.div<{ $color: Color }>`
   display: flex;
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 16px;
-  padding: 16px;
+  padding: 15px;
   border: 1px solid;
   border-radius: ${radius.md};
   ${({ $color }) => {

@@ -12,6 +12,7 @@ import { AuthenticatedRouteList } from "./AuthenticatedRoutes";
 import EnrollForm from "./EnrollForm";
 import FirstUserForm from "./FirstUserForm";
 import ForgotPasswordForm from "./ForgotPasswordForm";
+import GridOverlay from "./GridOverlay";
 import JoinHunt from "./JoinHunt";
 import Loading from "./Loading";
 import LoginForm from "./LoginForm";
@@ -69,6 +70,7 @@ const Routes = React.memo(() => {
 
   return (
     <ThemeProvider theme={theme}>
+      <GridOverlay />
       <BreadcrumbsProvider>
         <AttentionReporter>
           <Suspense fallback={<Loading />}>{routes}</Suspense>

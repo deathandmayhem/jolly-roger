@@ -801,7 +801,7 @@ const StyledToastContainer = styled.div`
   /* I like these toasts packed a little more efficiently */
   gap: 0.5rem;
   max-height: calc(
-    100dvh - env(safe-area-inset-top, 0px) - ${NavBarHeight} - 1px
+    100dvh - env(safe-area-inset-top, 0px) - ${NavBarHeight}
   );
   overflow: hidden;
 

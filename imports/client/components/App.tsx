@@ -33,23 +33,23 @@ import ConnectionStatus from "./ConnectionStatus";
 import HuntNav from "./HuntNav";
 import Loading from "./Loading";
 import NotificationCenter from "./NotificationCenter";
-import { NavBarHeight } from "./styling/constants";
+import { NavBarContentHeight } from "./styling/constants";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const Breadcrumb = styled.nav`
   margin-left: 16px;
   display: flex;
   align-items: center;
-  height: ${NavBarHeight};
+  height: ${NavBarContentHeight};
   flex: 1 1 auto;
   min-width: 0;
 `;
 
 const ContentContainer = styled.div`
-  padding: /* top right bottom left */ max(env(safe-area-inset-top, 0px), 15px)
-    max(env(safe-area-inset-right, 0px), 15px)
-    max(env(safe-area-inset-bottom, 0px), 20px)
-    max(env(safe-area-inset-left, 0px), 15px);
+  padding: /* top right bottom left */ max(env(safe-area-inset-top, 0px), 16px)
+    max(env(safe-area-inset-right, 0px), 16px)
+    max(env(safe-area-inset-bottom, 0px), 16px)
+    max(env(safe-area-inset-left, 0px), 16px);
 `;
 
 /* Using some prefixed styles with widespread support and graceful failure */
@@ -109,8 +109,8 @@ const NavUsername = styled.span`
 `;
 
 const Brand = styled.img`
-  width: ${NavBarHeight};
-  height: ${NavBarHeight};
+  width: ${NavBarContentHeight};
+  height: ${NavBarContentHeight};
 `;
 
 const HuntNavWrapper = styled.div`

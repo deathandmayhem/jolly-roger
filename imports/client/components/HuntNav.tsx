@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useParams } from "react-router";
 import styled, { css } from "styled-components";
 import Hunts from "../../lib/models/Hunts";
+import { NavBarContentHeight } from "./styling/constants";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const JRLinkList = styled.nav`
@@ -24,6 +25,7 @@ const JRLinkList = styled.nav`
     css`
       justify-content: space-between;
       align-items: stretch;
+      height: 40px;
       border: 1px solid #0d6efd;
       margin-right: 0;
       padding-right: 0;
@@ -35,7 +37,7 @@ const StyledPuzzleListLinkAnchor = styled(NavLink)`
   display: flex;
   align-items: center;
   justify-content: center;
-  max-height: 50px;
+  max-height: ${NavBarContentHeight};
   overflow: hidden;
   flex-direction: column;
   padding: 0 12px;

@@ -367,7 +367,9 @@ const PuzzleContent = styled.div`
 
 const PuzzleMetadata = styled.div`
   flex: none;
-  padding: ${PUZZLE_PAGE_PADDING - 2}px 8px;
+
+  /* With the border and the margins around tags, leaves 8px on each side */
+  padding: 8px 8px 3px;
   border-bottom: 1px solid #dadce0;
   background-color: ${({ theme }) => theme.colors.background};
 `;
@@ -380,7 +382,7 @@ const PuzzleMetadataAnswer = styled.span`
   display: inline-flex;
   align-items: center;
   line-height: 24px;
-  margin: 2px 4px 2px 0;
+  margin: 4px 4px 4px 0;
   padding: 0 6px;
   border-radius: 4px;
 `;
@@ -410,6 +412,7 @@ const PuzzleMetadataRow = styled.div`
 const PuzzleMetadataActionRow = styled(PuzzleMetadataRow)`
   align-items: center;
   flex-wrap: nowrap;
+  margin-bottom: 4px;
 
   a {
     margin-right: 8px;
@@ -420,7 +423,7 @@ const PuzzleMetadataButtons = styled.div`
   margin-left: auto;
 
   button {
-    margin: 2px 0 2px 8px;
+    margin-left: 8px;
   }
 `;
 

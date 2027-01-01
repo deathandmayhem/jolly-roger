@@ -1,5 +1,6 @@
 import type { Placement } from "@floating-ui/react";
 import {
+  FloatingFocusManager,
   FloatingPortal,
   safePolygon,
   useClick,
@@ -74,12 +75,23 @@ const OverlayTrigger = ({
     [refs, floatingStyles, context, arrowRef, getFloatingProps],
   );
 
+  const content = (
+    <OverlayContext value={overlayContext}>{overlay}</OverlayContext>
+  );
+
   return (
     <>
       {cloneElement(children, getReferenceProps({ ...children.props, ref }))}
       {open && (
         <FloatingPortal>
-          <OverlayContext value={overlayContext}>{overlay}</OverlayContext>
+          {/* Don't steal focus just because the mouse passed by */}
+          {interactive && !trigger.includes("hover") ? (
+            <FloatingFocusManager context={context} modal={false}>
+              {content}
+            </FloatingFocusManager>
+          ) : (
+            content
+          )}
         </FloatingPortal>
       )}
     </>

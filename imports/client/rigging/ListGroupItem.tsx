@@ -6,8 +6,15 @@ const ListGroupItem = styled.div.withConfig({
   shouldForwardProp: (prop) => prop !== "action",
 })<{ action?: boolean }>`
   display: block;
-  padding: 8px 16px;
+
+  /* Leaves room for borders: the list's own at the top of the first item, and
+     either a divider or the list's own at the bottom of the rest */
+  padding: 8px 16px 7px;
   color: ${tokens.text};
+
+  &:first-child {
+    padding-top: 7px;
+  }
 
   &:not(:last-child) {
     border-bottom: 1px solid ${tokens.border};

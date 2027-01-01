@@ -22,7 +22,7 @@ const TagListEmptyLabel = styled.span`
 const TagModifyButton = styled(Button)`
   line-height: 22px;
   padding: 0 6px;
-  margin: 2px 0;
+  margin: 4px 0;
   position: relative;
 `;
 interface BaseTagListProps {

@@ -58,7 +58,7 @@ const TagDiv = styled.div<{
   display: inline-flex;
   align-items: center;
   line-height: 24px;
-  margin: 2px 4px 2px 0;
+  margin: 4px 4px 4px 0;
   padding: 0 6px;
   border-radius: 4px;
   background-color: #ddd;

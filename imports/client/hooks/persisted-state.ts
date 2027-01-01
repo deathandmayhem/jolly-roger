@@ -7,6 +7,10 @@ export const useAppThemeState = () => {
   return useLocalStorage<AppThemeState>("appTheme", "auto");
 };
 
+export const useGridOverlayState = () => {
+  return useLocalStorage<boolean>("gridOverlay", false);
+};
+
 export type OperatorActionsHiddenState = Record<string /* huntId */, boolean>;
 
 export const useOperatorActionsHidden = () => {
