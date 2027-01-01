@@ -5,8 +5,6 @@
     "and": "及",
     "off": "关",
     "on": "开",
-    "hidden": "隐藏",
-    "shown": "显示",
     "expandAll": "全部展开",
     "close": "关闭",
     "confirmSubmit": "确认提交",
@@ -184,7 +182,7 @@
       "editButtonText": "编辑"
     },
     "delete": {
-      "modalTitle": "删除谜题",
+      "modalTitle": "删除“{{title}}”？",
       "areYouSure": "你确定要删除此谜题吗？任何人都将无法继续进行编辑或发表评论。",
       "specifyReplacement": "你可以选择另一谜题来取代此谜题，并且将此题的表格复制过去。",
       "copyTheSheets": "将 {{title}} 的表格复制进上面的谜题",
@@ -249,12 +247,22 @@
   },
   "puzzleList": {
     "maybeMatchWarning": "没有未解谜题符合搜索条件，下面显示符合条件的已解谜题",
-    "solvedPuzzles": "已解谜题",
-    "privilegedActions": "谜题管理界面",
+    "showSolvedPuzzles": "显示已解谜题",
+    "showPrivilegedActions": "显示谜题管理界面",
+    "viewSettings": "显示设置",
+    "viewSettingsSolvedHidden": "显示设置（已隐藏已解谜题）",
     "organizeBy": "排序方式",
     "byGroup": "按分区",
     "byUnlock": "按解锁",
-    "filteredPuzzleCountMessage": "共有 {{allPuzzlesCount}} 道谜题，显示 {{retainedCount}} 道",
+    "solvedCountMessage": "已解 {{solvedCount}}/{{solvableCount}} 道 • 显示 {{shownCount}} 道",
+    "solved": "已解",
+    "groupStatus": {
+      "complete": "已完成",
+      "solved": "已解 {{solvedCount}}/{{solvableCount}}",
+      "metaSolved": "Meta 已解",
+      "allMetasSolved": "所有 Meta 已解",
+      "metas": "Meta {{solvedMetaCount}}/{{metaCount}}"
+    },
     "bookmarked": "已关注",
     "noGroupSpecified": "未指定分区",
     "deletedPuzzlesGroup": {

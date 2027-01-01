@@ -1,8 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { assert } from "chai";
 import sinon from "sinon";
+import { ThemeProvider } from "styled-components";
 import PuzzleSection from "../../../../../imports/client/components/PuzzleSection";
 import type { PuzzleListCollapse } from "../../../../../imports/client/hooks/usePuzzleListCollapse";
+import { lightTheme } from "../../../../../imports/client/theme";
 import type { PuzzleListSection } from "../../../../../imports/lib/buildPuzzleList";
 import type { TagType } from "../../../../../imports/lib/models/Tags";
 
@@ -61,16 +63,18 @@ function renderSection(
     expandAll: sinon.spy(),
   };
   render(
-    <PuzzleSection
-      section={section}
-      collapse={collapse}
-      bookmarked={new Set()}
-      allTags={allTags}
-      canUpdate
-      canDestroy={false}
-      requiredPermissionLevelToDestroy="operator"
-      onAddPuzzle={onAddPuzzle}
-    />,
+    <ThemeProvider theme={lightTheme}>
+      <PuzzleSection
+        section={section}
+        collapse={collapse}
+        bookmarked={new Set()}
+        allTags={allTags}
+        canUpdate
+        canDestroy={false}
+        requiredPermissionLevelToDestroy="operator"
+        onAddPuzzle={onAddPuzzle}
+      />
+    </ThemeProvider>,
   );
   return { toggle };
 }
@@ -96,6 +100,13 @@ describe("PuzzleSection", function () {
       [["group:outer", "group:inner-a", "group:inner-b"]],
     ]);
     assert.isTrue(toggle.notCalled);
+  });
+
+  it("toggles once from the header or its collapse button", function () {
+    const { toggle } = renderSection(ungroupedSection);
+    fireEvent.click(screen.getByText("(no group specified)"));
+    fireEvent.click(screen.getByRole("button", { expanded: true }));
+    assert.deepEqual(toggle.args, [["ungrouped"], ["ungrouped"]]);
   });
 
   it("only offers to add puzzles to tag groups", function () {

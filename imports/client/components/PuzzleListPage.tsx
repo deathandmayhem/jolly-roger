@@ -1,5 +1,6 @@
 import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
+import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useDeferredValue, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -47,9 +48,34 @@ import { mediaBreakpointDown } from "./styling/responsive";
 
 const PuzzleListToolbar = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.5em;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 8px;
+`;
+
+const SolvedMatchesAlert = styled(Alert)`
+  margin-bottom: 8px;
+  padding: 7px 11px;
+`;
+
+const ExpandAllButton = styled(Button)`
+  flex: none;
+`;
+
+const AddPuzzleButton = styled(Button)`
+  flex: none;
+  margin-left: auto;
+`;
+
+const AddPuzzleButtonText = styled.span`
+  margin-left: 4px;
+  ${mediaBreakpointDown(
+    "xs",
+    css`
+      display: none;
+    `,
+  )}
 `;
 
 const HuntNavWrapper = styled.div`
@@ -188,6 +214,7 @@ const PuzzleListView = ({
   }, []);
 
   const { t } = useTranslation();
+  const addPuzzleText = t("puzzle.edit.addPuzzle", "Add a puzzle");
 
   return (
     <div>
@@ -200,8 +227,7 @@ const PuzzleListView = ({
         />
       )}
       <PuzzleListControls
-        canUpdate={canUpdate}
-        canDestroy={canDestroy}
+        canManagePuzzles={canUpdate || canDestroy}
         displayMode={displayMode}
         onDisplayModeChange={setDisplayMode}
         showSolved={showSolved}
@@ -210,42 +236,50 @@ const PuzzleListView = ({
         onOperatorActionsHiddenChange={setOperatorActionsHidden}
         searchString={searchString}
         onSearchStringChange={setSearchString}
-        onAddPuzzle={showAddModal}
       />
       <div>
+        <PuzzleListToolbar>
+          <div>
+            {t(
+              "puzzleList.solvedCountMessage",
+              "{{solvedCount}}/{{solvableCount}} solved • {{shownCount}} shown",
+              {
+                solvedCount: list.solvedCount,
+                solvableCount: list.solvableCount,
+                shownCount: list.shownCount,
+              },
+            )}
+          </div>
+          {canExpandAllGroups && (
+            <ExpandAllButton
+              variant="outline-secondary"
+              size="sm"
+              onClick={collapse.expandAll}
+            >
+              <FontAwesomeIcon icon={faCaretDown} />{" "}
+              {t("common.expandAll", "Expand all")}
+            </ExpandAllButton>
+          )}
+          {canUpdate && !operatorActionsHidden && (
+            <AddPuzzleButton
+              size="sm"
+              onClick={showAddModal}
+              aria-label={addPuzzleText}
+              title={addPuzzleText}
+            >
+              <FontAwesomeIcon icon={faPlus} />
+              <AddPuzzleButtonText>{addPuzzleText}</AddPuzzleButtonText>
+            </AddPuzzleButton>
+          )}
+        </PuzzleListToolbar>
         {list.fellBackToSolved && (
-          <Alert variant="info">
+          <SolvedMatchesAlert variant="info">
             {t(
               "puzzleList.maybeMatchWarning",
               "No matches found in unsolved puzzles; showing matches from solved puzzles",
             )}
-          </Alert>
+          </SolvedMatchesAlert>
         )}
-        <PuzzleListToolbar>
-          <div>
-            {displayMode === "group" && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!canExpandAllGroups}
-                onClick={collapse.expandAll}
-              >
-                <FontAwesomeIcon icon={faCaretDown} />{" "}
-                {t("common.expandAll", "Expand all")}
-              </Button>
-            )}
-          </div>
-          <div>
-            {t(
-              "puzzleList.filteredPuzzleCountMessage",
-              "Showing {{retainedCount}} of {{allPuzzlesCount}} items",
-              {
-                retainedCount: list.shownCount,
-                allPuzzlesCount: list.totalCount,
-              },
-            )}
-          </div>
-        </PuzzleListToolbar>
         {list.sections.map((section) => (
           <PuzzleSection
             key={section.key}

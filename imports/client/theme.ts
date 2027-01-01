@@ -49,6 +49,22 @@ export interface Theme {
     setupPageHeaderBackground: string;
     setupPageCircuitBreakerHeaderBackground: string;
     jumbotronBackground: string;
+    puzzleGroupBorder: string;
+    puzzleRow: {
+      noAnswers: string;
+      unsolved: string;
+      solved: string;
+    };
+    puzzleGroupHeader: {
+      noAnswers: string;
+      unsolved: string;
+      solved: string;
+    };
+    puzzleStripe: {
+      noAnswers: string;
+      unsolved: string;
+      solved: string;
+    };
     guess: {
       correct: {
         background: string;
@@ -130,6 +146,22 @@ export const lightTheme: Theme = {
     setupPageHeaderBackground: "#f0f0f0",
     setupPageCircuitBreakerHeaderBackground: "#eef",
     jumbotronBackground: "#e9ecef",
+    puzzleGroupBorder: "#adb5bd",
+    puzzleRow: {
+      noAnswers: tokens.body,
+      unsolved: "#fffaeb",
+      solved: tokens.body,
+    },
+    puzzleGroupHeader: {
+      noAnswers: "#e9ecef",
+      unsolved: "#ffecb5",
+      solved: "#d6f0dd",
+    },
+    puzzleStripe: {
+      noAnswers: "#8a8ae6",
+      unsolved: variants.warning.base,
+      solved: `color-mix(in srgb, ${variants.success.base} 18%, ${tokens.body})`,
+    },
     guess: {
       correct: {
         background: "#f0fff0",
@@ -239,6 +271,22 @@ export const darkTheme: Theme = {
     setupPageHeaderBackground: "#333333",
     setupPageCircuitBreakerHeaderBackground: "#333355",
     jumbotronBackground: "inherit",
+    puzzleGroupBorder: "#6c757d",
+    puzzleRow: {
+      noAnswers: tokens.body,
+      unsolved: tokens.body,
+      solved: "#0f1113",
+    },
+    puzzleGroupHeader: {
+      noAnswers: "#343a40",
+      unsolved: "#5c4a14",
+      solved: "#23402d",
+    },
+    puzzleStripe: {
+      noAnswers: "#8a8ae6",
+      unsolved: variants.warning.base,
+      solved: `color-mix(in srgb, ${variants.success.base} 35%, ${tokens.sunken})`,
+    },
     guess: {
       correct: {
         background: "#155724",

@@ -8,11 +8,25 @@ import {
 } from "./puzzle-sort-and-group";
 import { computeSolvedness } from "./solvedness";
 
+// This covers everything in a group, including its nested groups and any puzzles
+// that aren't currently shown.
+export interface PuzzleGroupProgress {
+  // Puzzles with no expected answer aren't included in these
+  solvedCount: number;
+  solvableCount: number;
+  solvedMetaCount: number;
+  metaCount: number;
+  // If the group has any metas, then solving all of them completes it.
+  // Otherwise, it takes solving every puzzle.
+  complete: boolean;
+}
+
 export type PuzzleListSection = {
   key: string;
   puzzles: PuzzleType[];
   subsections: PuzzleListSection[];
   suppressedTagIds: string[];
+  progress?: PuzzleGroupProgress;
 } & (
   | { kind: "tag"; tags: [TagType, ...TagType[]] }
   | { kind: "bookmarked" | "ungrouped" | "deleted" | "all" }
@@ -31,7 +45,9 @@ export interface PuzzleListInput {
 export interface PuzzleListContents {
   sections: PuzzleListSection[];
   shownCount: number;
-  totalCount: number;
+  solvedCount: number;
+  // Puzzles with an expected answer
+  solvableCount: number;
   fellBackToSolved: boolean;
 }
 
@@ -39,6 +55,51 @@ export interface PuzzleListContents {
 // pinned administrivia.
 function isUnsolved(puzzle: PuzzleType) {
   return computeSolvedness(puzzle) !== "solved";
+}
+
+function countSolved(puzzles: Iterable<PuzzleType>) {
+  let solvedCount = 0;
+  let solvableCount = 0;
+  for (const puzzle of puzzles) {
+    const solvedness = computeSolvedness(puzzle);
+    if (solvedness === "noAnswers") continue;
+    solvableCount += 1;
+    if (solvedness === "solved") solvedCount += 1;
+  }
+  return { solvedCount, solvableCount };
+}
+
+function puzzlesInGroup(group: PuzzleGroup): PuzzleType[] {
+  return [...group.puzzles, ...group.subgroups.flatMap(puzzlesInGroup)];
+}
+
+function groupProgress(
+  group: PuzzleGroup,
+  tagsById: Map<string, TagType>,
+): PuzzleGroupProgress | undefined {
+  // A puzzle can be in more than one of the nested groups
+  const puzzles = new Set(puzzlesInGroup(group));
+  const metaTagNames = new Set(
+    group.sharedTags
+      .filter((tag) => tag.name.startsWith("group:"))
+      .map((tag) => `meta-for:${tag.name.slice("group:".length)}`),
+  );
+  const metas = [...puzzles].filter((puzzle) =>
+    puzzle.tags.some((id) => metaTagNames.has(tagsById.get(id)?.name ?? "")),
+  );
+  const { solvedCount, solvableCount } = countSolved(puzzles);
+  if (solvableCount === 0) return undefined;
+  const solvedMetaCount = metas.filter((meta) => !isUnsolved(meta)).length;
+  return {
+    solvedCount,
+    solvableCount,
+    solvedMetaCount,
+    metaCount: metas.length,
+    complete:
+      metas.length > 0
+        ? solvedMetaCount === metas.length
+        : solvedCount === solvableCount,
+  };
 }
 
 function groupSection(
@@ -65,6 +126,7 @@ function groupSection(
   if (puzzles.length === 0 && subsections.length === 0) {
     return undefined;
   }
+  const progress = groupProgress(group, tagsById);
   const [oldestTag, ...otherTags] = sharedTags;
   return oldestTag
     ? {
@@ -74,6 +136,7 @@ function groupSection(
         puzzles,
         subsections,
         suppressedTagIds,
+        progress,
       }
     : {
         kind: "ungrouped",
@@ -81,6 +144,7 @@ function groupSection(
         puzzles,
         subsections,
         suppressedTagIds,
+        progress,
       };
 }
 
@@ -170,7 +234,7 @@ export function buildPuzzleList({
       (section) => section.puzzles.length > 0 || section.subsections.length > 0,
     ),
     shownCount: shown.length,
-    totalCount: puzzles.length,
+    ...countSolved(puzzles),
     fellBackToSolved,
   };
 }
