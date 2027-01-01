@@ -72,7 +72,7 @@
     "react-select": "^5.10.2",
     "react-sparklines": "^1.7.0",
     "react-textarea-autosize": "^8.5.9",
-    "slate": "^0.148.3",
+    "slate": "^0.148.4",
     "slate-history": "^0.148.1",
     "slate-react": "^0.148.2",
     "stacktrace-js": "^2.0.2",
