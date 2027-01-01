@@ -1,34 +1,33 @@
 import { faEraser } from "@fortawesome/free-solid-svg-icons/faEraser";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  type ComponentPropsWithRef,
-  type FC,
-  useCallback,
-  useId,
-  useRef,
-} from "react";
-import Button from "react-bootstrap/Button";
-import ButtonToolbar from "react-bootstrap/ButtonToolbar";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import InputGroup from "react-bootstrap/InputGroup";
-import ToggleButton from "react-bootstrap/ToggleButton";
-import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
+import { useCallback, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css } from "styled-components";
 import type { PuzzleListState } from "../hooks/persisted-state";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
+import Button from "../rigging/Button";
+import ButtonToolbar from "../rigging/ButtonToolbar";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import InputGroup from "../rigging/InputGroup";
+import ToggleButton from "../rigging/ToggleButton";
+import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
 import { mediaBreakpointDown } from "./styling/responsive";
 
 const ViewControls = styled.div<{ $canUpdate?: boolean }>`
   display: grid;
   grid-template-columns: auto auto auto 1fr;
   align-items: end;
-  gap: 1em;
-  margin-bottom: 1em;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  > * {
+    margin-bottom: 0;
+  }
+
   ${(props) =>
     props.$canUpdate &&
     mediaBreakpointDown(
@@ -41,12 +40,6 @@ const ViewControls = styled.div<{ $canUpdate?: boolean }>`
   @media (width < 360px) {
     /* For very narrow viewports (like iPad Split View) */
     grid-template-columns: 100%;
-  }
-
-  .btn {
-    /* Inputs and Button Toolbars are not quite the same height */
-    padding-top: 7px;
-    padding-bottom: 7px;
   }
 `;
 
@@ -94,13 +87,15 @@ const AddPuzzleFormGroup = styled(FormGroup)`
   }
 `;
 
-const StyledToggleButtonGroup = styled(ToggleButtonGroup)`
+const StyledButtonToolbar = styled(ButtonToolbar)`
   @media (width < 360px) {
-    width: 100%;
+    > * {
+      width: 100%;
+    }
   }
 `;
 
-const StyledButton: FC<ComponentPropsWithRef<typeof Button>> = styled(Button)`
+const StyledButton = styled(Button)`
   @media (width < 360px) {
     width: 100%;
   }
@@ -172,11 +167,9 @@ const PuzzleListControls = ({
         <FormLabel>
           {t("puzzleList.privilegedActions", "Puzzle management UI")}
         </FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="operator-actions"
-            defaultValue="show"
             value={operatorActionsHidden ? "hide" : "show"}
             onChange={setOperatorActionsHiddenString}
           >
@@ -194,8 +187,8 @@ const PuzzleListControls = ({
             >
               {t("common.on", "On")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </OperatorActionsFormGroup>
       {!operatorActionsHidden && canUpdate ? (
         <AddPuzzleFormGroup>
@@ -212,11 +205,9 @@ const PuzzleListControls = ({
     <ViewControls $canUpdate={canManagePuzzles}>
       <FormGroup>
         <FormLabel>{t("puzzleList.organizeBy", "Organize by")}</FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="puzzle-view"
-            defaultValue="group"
             value={displayMode}
             onChange={onDisplayModeChange}
           >
@@ -234,16 +225,14 @@ const PuzzleListControls = ({
             >
               {t("puzzleList.byUnlock", "Unlock")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </FormGroup>
       <FormGroup>
         <FormLabel>{t("puzzleList.solvedPuzzles", "Solved puzzles")}</FormLabel>
-        <ButtonToolbar>
-          <StyledToggleButtonGroup
-            type="radio"
+        <StyledButtonToolbar>
+          <ToggleButtonGroup
             name="show-solved"
-            defaultValue="show"
             value={showSolved ? "show" : "hide"}
             onChange={setShowSolvedString}
           >
@@ -261,8 +250,8 @@ const PuzzleListControls = ({
             >
               {t("common.shown", "Shown")}
             </ToggleButton>
-          </StyledToggleButtonGroup>
-        </ButtonToolbar>
+          </ToggleButtonGroup>
+        </StyledButtonToolbar>
       </FormGroup>
       {addPuzzleContent}
       <SearchFormGroup

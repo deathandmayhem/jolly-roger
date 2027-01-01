@@ -1,10 +1,11 @@
 import type { ThemeConfig } from "react-select";
+import { tokens, variants } from "./rigging/styling/tokens";
 
 export type GuessState = keyof Theme["colors"]["guess"];
 export type SolvednessState = keyof Theme["colors"]["solvedness"];
 
 export interface Theme {
-  basicMode: string;
+  basicMode: "light" | "dark";
   colors: {
     background: string;
     text: string;
@@ -87,11 +88,11 @@ export interface Theme {
 export const lightTheme: Theme = {
   basicMode: "light",
   colors: {
-    background: "var(--bs-body-bg)",
-    text: "var(--bs-body-color)",
-    border: "var(--bs-border-color)",
-    primary: "var(--bs-primary)",
-    secondary: "var(--bs-secondary)",
+    background: tokens.body,
+    text: tokens.text,
+    border: tokens.border,
+    primary: variants.primary.base,
+    secondary: variants.secondary.base,
     callStateIcon: "#dc3545",
     mutedIconBorder: "#0d6efd",
     deafenedIconBorder: "#0d6efd",
@@ -187,7 +188,7 @@ export const lightTheme: Theme = {
     },
     spacing: {
       baseUnit: 4,
-      controlHeight: 38,
+      controlHeight: 40,
       menuGutter: 8,
     },
   },
@@ -196,11 +197,11 @@ export const lightTheme: Theme = {
 export const darkTheme: Theme = {
   basicMode: "dark",
   colors: {
-    background: "var(--bs-dark-bg-subtle)",
-    text: "var(--bs-body-color)",
-    border: "var(--bs-border-color)",
-    primary: "var(--bs-primary)",
-    secondary: "var(--bs-secondary)",
+    background: tokens.sunken,
+    text: tokens.text,
+    border: tokens.border,
+    primary: variants.primary.base,
+    secondary: variants.secondary.base,
     callStateIcon: "#f8d7da",
     mutedIconBorder: "#6fa8dc",
     deafenedIconBorder: "#6fa8dc",
@@ -296,7 +297,7 @@ export const darkTheme: Theme = {
     },
     spacing: {
       baseUnit: 4,
-      controlHeight: 38,
+      controlHeight: 40,
       menuGutter: 8,
     },
   },

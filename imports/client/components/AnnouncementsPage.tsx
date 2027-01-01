@@ -1,9 +1,6 @@
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useCallback, useId, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import ReactTextareaAutosize from "react-textarea-autosize";
@@ -17,6 +14,12 @@ import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import formControlStyle from "../rigging/styling/formControlStyle";
+import { ToastWidth } from "../rigging/Toast";
 import ActionButtonRow from "./ActionButtonRow";
 import AnnouncementToast from "./AnnouncementToast";
 
@@ -29,10 +32,12 @@ enum AnnouncementFormSubmitState {
 // Toasts are bounded in width, so the announcement log will only be about this wide.
 // Rather than have the input box be much wider than the rest of the page
 // content, set the input form width to match.
-const BoundedForm = styled(Form)`
-  width: ${window
-    .getComputedStyle(document.body)
-    .getPropertyValue("--bs-toast-max-width")};
+const StyledTextarea = styled(ReactTextareaAutosize)`
+  ${formControlStyle}
+`;
+
+const BoundedForm = styled.form`
+  width: ${ToastWidth};
 `;
 
 const AnnouncementFormInput = ({
@@ -82,30 +87,29 @@ const AnnouncementFormInput = ({
       ) : null}
       {message && (
         <AnnouncementToast
-          className="mb-2"
+          style={{ marginBottom: 8 }}
           displayName={`${selfDisplayName} (preview)`}
           message={message}
           // oxlint-disable-next-line react/purity -- the preview is stamped with the current time
           createdAt={new Date()}
         />
       )}
-      <Form.Group className="mb-2" controlId={id}>
-        <Form.Label>
+      <FormGroup controlId={id}>
+        <FormLabel>
           {t(
             "announcements.writeAnAnnouncement",
             "Write an announcement: (try to keep it brief and on-point)",
           )}
-        </Form.Label>
-        <ReactTextareaAutosize
+        </FormLabel>
+        <StyledTextarea
           id={id}
           minRows={4}
-          className="form-control"
           autoFocus
           disabled={disabled}
           value={message}
           onChange={onMessageChanged}
         />
-      </Form.Group>
+      </FormGroup>
       <ActionButtonRow>
         <Button
           variant="primary"
@@ -177,7 +181,7 @@ const AnnouncementsPage = () => {
         {announcements.map((announcement) => {
           return (
             <AnnouncementToast
-              className="mb-2"
+              style={{ marginBottom: 8 }}
               key={announcement._id}
               createdAt={announcement.createdAt}
               displayName={displayNames.get(announcement.createdBy) ?? "???"}

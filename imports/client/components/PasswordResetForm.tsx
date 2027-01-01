@@ -2,8 +2,9 @@ import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import type { SubmitEvent } from "react";
 import { useCallback, useState } from "react";
-import Button from "react-bootstrap/Button";
 import { useParams } from "react-router";
+import Button from "../rigging/Button";
+import Stack from "../rigging/Stack";
 import {
   AccountFormFrame,
   AccountFormSubmitState,
@@ -57,7 +58,7 @@ const PasswordResetForm = () => {
       successMessage={successMessage}
     >
       {passwordField}
-      <div className="d-grid gap-2">
+      <Stack>
         <Button
           size="lg"
           variant={submitDisabled ? "secondary" : "primary"}
@@ -66,7 +67,7 @@ const PasswordResetForm = () => {
         >
           Set password
         </Button>
-      </div>
+      </Stack>
     </AccountFormFrame>
   );
 };

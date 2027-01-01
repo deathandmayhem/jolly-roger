@@ -1,10 +1,10 @@
 import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import { useEffect, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Container from "react-bootstrap/Container";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
+import Alert from "../rigging/Alert";
+import Container from "../rigging/Container";
 
 const VerifyEmailPage = () => {
   const { t } = useTranslation();

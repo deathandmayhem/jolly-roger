@@ -1,13 +1,13 @@
 import { Meteor } from "meteor/meteor";
 import type React from "react";
 import { useCallback, useId, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
 import provisionFirstUser from "../../methods/provisionFirstUser";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
 
 enum SubmitState {
   IDLE = "idle",
@@ -90,7 +90,7 @@ const FirstUserForm = () => {
           Saving failed: {submitError}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3" controlId={`${idPrefix}-email`}>
+      <FormGroup controlId={`${idPrefix}-email`}>
         <FormLabel>Email</FormLabel>
         <FormControl
           type="text"
@@ -99,7 +99,7 @@ const FirstUserForm = () => {
           onChange={onEmailChange}
         />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${idPrefix}-password`}>
+      <FormGroup controlId={`${idPrefix}-password`}>
         <FormLabel>Password</FormLabel>
         <FormControl
           type="password"

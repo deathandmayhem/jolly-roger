@@ -10,10 +10,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import ButtonGroup from "react-bootstrap/ButtonGroup";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -29,6 +25,10 @@ import createFixtureHunt from "../../methods/createFixtureHunt";
 import destroyHunt from "../../methods/destroyHunt";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import ButtonGroup from "../rigging/ButtonGroup";
+import Modal from "../rigging/Modal";
 import HuntPurgeModal from "./HuntPurgeModal";
 import type { ModalFormHandle } from "./ModalForm";
 import ModalForm from "./ModalForm";
@@ -82,20 +82,23 @@ const Hunt = React.memo(({ hunt }: { hunt: HuntType }) => {
         )}
       </ModalForm>
       <HuntPurgeModal ref={purgeModalRef} hunt={hunt} />
-      <ButtonGroup size="sm">
+      <ButtonGroup>
         {canUpdate ? (
-          <Link
+          <Button
+            as={Link}
             to={`/hunts/${huntId}/edit`}
-            className="btn btn-outline-secondary"
+            variant="outline-secondary"
+            size="sm"
             title={`${t("huntList.edit.title", "Edit hunt")}...`}
           >
             <FontAwesomeIcon icon={faEdit} />
-          </Link>
+          </Button>
         ) : undefined}
         {canPurge ? (
           <Button
             onClick={showPurgeModal}
             variant="danger"
+            size="sm"
             title={`${t("huntList.purge.title", "Purge hunt contents")}...`}
           >
             <FontAwesomeIcon icon={faBomb} />
@@ -105,6 +108,7 @@ const Hunt = React.memo(({ hunt }: { hunt: HuntType }) => {
           <Button
             onClick={showDeleteModal}
             variant="danger"
+            size="sm"
             title={`${t("huntList.delete.title", "Delete hunt")}...`}
           >
             <FontAwesomeIcon icon={faMinus} />
@@ -266,9 +270,9 @@ const HuntListPage = () => {
       <h1>{t("huntList.title", "Hunts")}</h1>
       {canAdd && (
         <>
-          <Link to="/hunts/new" className="btn btn-success btn-sm">
+          <Button as={Link} to="/hunts/new" variant="success" size="sm">
             {t("huntList.newHunt", "New hunt")}...
-          </Link>
+          </Button>
           {!loading && hunts.length === 0 && (
             <>
               {" "}

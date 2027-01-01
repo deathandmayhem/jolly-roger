@@ -8,7 +8,6 @@ babel-runtime@1.5.2
 base64@1.0.15
 binary-heap@1.0.14
 boilerplate-generator@2.2.0
-caching-compiler@2.0.1
 callback-hook@1.8.1
 check@1.5.2
 core-runtime@1.0.0
@@ -29,7 +28,6 @@ email@3.2.1
 es5-shim@4.8.1
 facts-base@1.0.3
 fetch@0.2.1
-fourseven:scss@5.0.0-beta.1
 geojson-utils@1.0.13
 google-oauth@1.5.1
 hot-code-push@1.0.5

@@ -13,19 +13,6 @@ import {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Badge from "react-bootstrap/Badge";
-import Button from "react-bootstrap/Button";
-import Dropdown from "react-bootstrap/Dropdown";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormText from "react-bootstrap/FormText";
-import InputGroup from "react-bootstrap/InputGroup";
-import ListGroup from "react-bootstrap/ListGroup";
-import ListGroupItem from "react-bootstrap/ListGroupItem";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -38,13 +25,28 @@ import {
   huntRolesUserMayAssign,
 } from "../../lib/permission_stubs";
 import type { ConfiguredPermissionLevel } from "../../lib/permissions";
-import { ConfiguredPermissionLevelEnum } from "../../lib/permissions";
 import clearHuntInvitationCode from "../../methods/clearHuntInvitationCode";
 import generateHuntInvitationCode from "../../methods/generateHuntInvitationCode";
 import setHuntRole from "../../methods/setHuntRole";
 import syncHuntDiscordRole from "../../methods/syncHuntDiscordRole";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
+import Alert from "../rigging/Alert";
+import Badge from "../rigging/Badge";
+import Button, { type ButtonVariant } from "../rigging/Button";
+import Dropdown from "../rigging/Dropdown";
+import DropdownItem from "../rigging/DropdownItem";
+import DropdownMenu from "../rigging/DropdownMenu";
+import DropdownToggle from "../rigging/DropdownToggle";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormText from "../rigging/FormText";
+import InputGroup from "../rigging/InputGroup";
+import ListGroup from "../rigging/ListGroup";
+import ListGroupItem from "../rigging/ListGroupItem";
+import Modal from "../rigging/Modal";
 import Avatar from "./Avatar";
 import CopyToClipboardButton from "./CopyToClipboardButton";
 
@@ -103,7 +105,7 @@ const ConfirmationModal = ({
   body: string | React.JSX.Element;
   action: string;
   performAction: (callback: (e?: Error) => void) => void;
-  variant?: string;
+  variant?: ButtonVariant;
   ref: React.Ref<ModalHandle>;
 }) => {
   const [visible, setVisible] = useState(true);
@@ -261,12 +263,11 @@ const HuntRoleControl = ({
   const [pendingRole, setPendingRole] = useState<ConfiguredPermissionLevel>();
   const modalRef = useRef<ModalHandle>(null);
   const onSelect = useCallback(
-    (eventKey: string | null) => {
-      const parsed = ConfiguredPermissionLevelEnum.safeParse(eventKey);
-      if (!parsed.success || parsed.data === role) {
+    (newRole: ConfiguredPermissionLevel) => {
+      if (newRole === role) {
         return;
       }
-      setPendingRole(parsed.data);
+      setPendingRole(newRole);
       modalRef.current?.show();
     },
     [role],
@@ -287,17 +288,21 @@ const HuntRoleControl = ({
   let roleDisplay;
   if (assignableRoles.length > 0) {
     roleDisplay = (
-      <Dropdown onSelect={onSelect}>
-        <Dropdown.Toggle size="sm" variant="outline-secondary">
+      <Dropdown>
+        <DropdownToggle size="sm" variant="outline-secondary">
           {roleLabels[role]}
-        </Dropdown.Toggle>
-        <Dropdown.Menu>
+        </DropdownToggle>
+        <DropdownMenu>
           {assignableRoles.map((r) => (
-            <Dropdown.Item key={r} as="button" eventKey={r} active={r === role}>
+            <DropdownItem
+              key={r}
+              active={r === role}
+              onClick={() => onSelect(r)}
+            >
               {roleLabels[r]}
-            </Dropdown.Item>
+            </DropdownItem>
           ))}
-        </Dropdown.Menu>
+        </DropdownMenu>
       </Dropdown>
     );
   } else if (role !== "member") {
@@ -492,7 +497,7 @@ const ProfileList = ({
     }
 
     return (
-      <FormGroup className="mb-3">
+      <FormGroup>
         <div>
           <Button variant="warning" onClick={syncDiscord}>
             {t(
@@ -583,7 +588,7 @@ const ProfileList = ({
     }
 
     return (
-      <FormGroup className="mb-3">
+      <FormGroup>
         <h4>{t("hunterList.invitationLink.title", "Invite via link")}</h4>
         {invitationLink}
         {renderGenerateInvitationLinkModal && (
@@ -599,7 +604,7 @@ const ProfileList = ({
             huntId={hunt._id}
           />
         )}
-        <div className="mt-1">
+        <div style={{ marginTop: 4 }}>
           <Button
             variant={invitationCode ? "warning" : "info"}
             size="sm"
@@ -618,7 +623,7 @@ const ProfileList = ({
           {invitationCode && (
             <Button
               variant="danger"
-              className="ms-1"
+              style={{ marginLeft: 4 }}
               size="sm"
               onClick={showDisableInvitationLinkModal}
             >
@@ -664,7 +669,7 @@ const ProfileList = ({
         action
         as={Link}
         to={`/hunts/${hunt._id}/hunters/invite`}
-        className="p-1"
+        style={{ padding: 4 }}
       >
         <ListItemContainer>
           <ImageBlock>
@@ -706,7 +711,7 @@ const ProfileList = ({
 
       {invitationLinkManagement}
 
-      <FormGroup className="mb-3" controlId={searchId}>
+      <FormGroup controlId={searchId}>
         <FormLabel>{t("common.search", "Search")}</FormLabel>
         <InputGroup>
           <FormControl
@@ -741,7 +746,7 @@ const ProfileList = ({
                   ? `/hunts/${hunt._id}/hunters/${user._id}`
                   : `/users/${user._id}`
               }
-              className="p-1"
+              style={{ padding: 4 }}
             >
               <ListItemContainer>
                 <ImageBlock>

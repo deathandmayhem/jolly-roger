@@ -1,8 +1,6 @@
 import type { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { useId } from "react";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { formatDiscordName } from "../../lib/discord";
@@ -12,15 +10,9 @@ import Hunts from "../../lib/models/Hunts";
 import { primaryEmail } from "../../lib/models/User";
 import huntsAll from "../../lib/publications/huntsAll";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import Tooltip from "../rigging/Tooltip";
 import Avatar from "./Avatar";
-
-const AvatarTooltip = styled(Tooltip)`
-  opacity: 1 !important;
-
-  .tooltip-inner {
-    max-width: 300px;
-  }
-`;
 
 const ProfileTable = styled.table`
   td,
@@ -54,9 +46,9 @@ const OthersProfilePage = ({ user }: { user: Meteor.User }) => {
         <OverlayTrigger
           placement="bottom-start"
           overlay={
-            <AvatarTooltip id={tooltipId}>
+            <Tooltip id={tooltipId}>
               <Avatar {...user} size={128} />
-            </AvatarTooltip>
+            </Tooltip>
           }
         >
           <Avatar {...user} size={64} />

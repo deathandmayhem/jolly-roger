@@ -2,10 +2,10 @@ import type { DDP } from "meteor/ddp";
 import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import { useEffect, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
 import styled from "styled-components";
 import Logger from "../../Logger";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
 
 const WaitingAlert = ({
   retryTime,
@@ -44,7 +44,7 @@ const ConnectionStatusContainer = styled.div`
   left: 0;
   right: 0;
 
-  /* This z-index is chosen to be higher than any z-index used by Bootstrap
+  /* This z-index is chosen to be higher than any z-index used by rigging
      (which are all in the 1000-1100 range) */
   z-index: 10000;
 `;

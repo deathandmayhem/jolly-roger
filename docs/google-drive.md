@@ -36,7 +36,7 @@ files:
   - imports/server/retrieveOAuthCredential.ts
   - private/google-script/cookie-test.html
   - private/google-script/main.js
-updated: 2026-12-27T09:38:40-08:00
+updated: 2026-12-28T00:15:42-08:00
 ---
 
 # Google Drive Integration

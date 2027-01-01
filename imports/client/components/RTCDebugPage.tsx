@@ -21,16 +21,6 @@ import { faVolumeUp } from "@fortawesome/free-solid-svg-icons/faVolumeUp";
 import { faWifi } from "@fortawesome/free-solid-svg-icons/faWifi";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
-import Accordion from "react-bootstrap/Accordion";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import Container from "react-bootstrap/Container";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import ProgressBar from "react-bootstrap/ProgressBar";
-import Row from "react-bootstrap/Row";
-import Table from "react-bootstrap/Table";
-import Tooltip from "react-bootstrap/Tooltip";
 import { Link } from "react-router";
 import styled, { css } from "styled-components";
 import { RECENT_ACTIVITY_TIME_WINDOW_MS } from "../../lib/config/webrtc";
@@ -65,6 +55,13 @@ import mediasoupGetTurnConfig from "../../methods/mediasoupGetTurnConfig";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import Details from "../rigging/Details";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import ProgressBar from "../rigging/ProgressBar";
+import Table from "../rigging/Table";
+import Tooltip from "../rigging/Tooltip";
 import type { TurnTestResult } from "../testTurnServer";
 import testTurnServer from "../testTurnServer";
 import Avatar from "./Avatar";
@@ -101,7 +98,7 @@ const CopyableInput = ({ value }: { value: string }) => {
         ref.current.select();
         e.preventDefault();
         // We want to prevent the click from bubbling up to any of the
-        // AccordionHeader <button> elements above us, lest the accordion
+        // <summary> elements above us, lest the section
         // toggle as the user attempts to select this input.
         e.stopPropagation();
       }
@@ -155,24 +152,28 @@ const UserDisplay = ({ userId }: { userId: string }) => {
   );
 };
 
-const StyledJSONDisplayContainer = styled(Container)`
-  padding-left: 0;
-  padding-top: 0;
+const DetailList = styled.dl`
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  gap: 8px 24px;
+
+  > * {
+    min-width: 0;
+    margin: 0;
+  }
 `;
 
-const StyledJSONDisplayButtonCol = styled(Col)`
-  padding-right: 0;
-`;
-
-const StyledJSONDisplayTextCol = styled(Col)`
-  padding-left: 0;
-  padding-right: 0;
+const StyledJSONDisplay = styled.div`
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+
+  > :first-child {
+    flex: 0 0 auto;
+  }
 `;
 
 const StyledJSONDisplayPre = styled.pre<{ $collapsed?: boolean }>`
+  min-width: 0;
   margin-bottom: 0;
   ${({ $collapsed }) =>
     $collapsed &&
@@ -187,27 +188,21 @@ const JSONDisplay = ({ json }: { json: string }) => {
   const [collapse, setCollapse] = useState(true);
 
   return (
-    <StyledJSONDisplayContainer fluid>
-      <Row>
-        <StyledJSONDisplayButtonCol xs="auto">
-          <ClipButton text={json} />
-          <Button variant="link" onClick={() => setCollapse(!collapse)}>
-            <FontAwesomeIcon icon={collapse ? faCaretRight : faCaretDown} />
-          </Button>
-        </StyledJSONDisplayButtonCol>
-        <StyledJSONDisplayTextCol xs={11}>
-          {collapse ? (
-            <StyledJSONDisplayPre $collapsed className="text-truncate">
-              {json}
-            </StyledJSONDisplayPre>
-          ) : (
-            <StyledJSONDisplayPre>
-              {JSON.stringify(JSON.parse(json), null, 2)}
-            </StyledJSONDisplayPre>
-          )}
-        </StyledJSONDisplayTextCol>
-      </Row>
-    </StyledJSONDisplayContainer>
+    <StyledJSONDisplay>
+      <div>
+        <ClipButton text={json} />
+        <Button variant="link" onClick={() => setCollapse(!collapse)}>
+          <FontAwesomeIcon icon={collapse ? faCaretRight : faCaretDown} />
+        </Button>
+      </div>
+      {collapse ? (
+        <StyledJSONDisplayPre $collapsed>{json}</StyledJSONDisplayPre>
+      ) : (
+        <StyledJSONDisplayPre>
+          {JSON.stringify(JSON.parse(json), null, 2)}
+        </StyledJSONDisplayPre>
+      )}
+    </StyledJSONDisplay>
   );
 };
 
@@ -236,79 +231,73 @@ const Producer = ({ producer }: { producer: ProducerClientType }) => {
   const tooltipIdPrefix = useId();
 
   return (
-    <Accordion.Item eventKey={producer._id}>
-      <Accordion.Header>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-kind`}>
-              {producer.kind === "audio" ? "Audio" : "Video"}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon
-            icon={producer.kind === "audio" ? faMicrophone : faVideo}
-          />
-        </OverlayTrigger>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-status`}>{statusTooltip}</Tooltip>
-          }
-        >
-          {statusIcon}
-        </OverlayTrigger>
-        {" ("}
-        <CopyableInput value={producer._id} />)
-      </Accordion.Header>
+    <Details
+      summary={
+        <>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-kind`}>
+                {producer.kind === "audio" ? "Audio" : "Video"}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon
+              icon={producer.kind === "audio" ? faMicrophone : faVideo}
+            />
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-status`}>
+                {statusTooltip}
+              </Tooltip>
+            }
+          >
+            {statusIcon}
+          </OverlayTrigger>
+          {" ("}
+          <CopyableInput value={producer._id} />)
+        </>
+      }
+    >
+      {!producerServer && (
+        <Alert variant="warning">
+          <p>
+            <FontAwesomeIcon icon={faExclamationTriangle} /> Producer has not
+            been acknowledged by the Mediasoup server. This can happen
+            transiently when the producer is being created, but if it persists,
+            it indicates a problem.
+          </p>
+        </Alert>
+      )}
 
-      <Accordion.Body>
-        {!producerServer && (
-          <Alert variant="warning">
-            <p>
-              <FontAwesomeIcon icon={faExclamationTriangle} /> Producer has not
-              been acknowledged by the Mediasoup server. This can happen
-              transiently when the producer is being created, but if it
-              persists, it indicates a problem.
-            </p>
-          </Alert>
+      <DetailList>
+        {producerServer && (
+          <>
+            <dt>Producer ID (Meteor server-side)</dt>
+            <dd>
+              <ClipButton text={producerServer._id} />
+              <code>{producerServer._id}</code>
+            </dd>
+            <dt>Producer ID (Mediasoup)</dt>
+            <dd>
+              <ClipButton text={producerServer.producerId} />
+              <code>{producerServer.producerId}</code>
+            </dd>
+          </>
         )}
-
-        <Row as="dl">
-          {producerServer && (
-            <>
-              <Col as="dt" xs={2}>
-                Producer ID (Meteor server-side)
-              </Col>
-              <Col as="dd" xs={10}>
-                <ClipButton text={producerServer._id} />
-                <code>{producerServer._id}</code>
-              </Col>
-              <Col as="dt" xs={2}>
-                Producer ID (Mediasoup)
-              </Col>
-              <Col as="dd" xs={10}>
-                <ClipButton text={producerServer.producerId} />
-                <code>{producerServer.producerId}</code>
-              </Col>
-            </>
-          )}
-          <Col as="dt" xs={2}>
-            Track ID (client-side)
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={producer.trackId} />
-            <code>{producer.trackId}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            RTP parameters
-          </Col>
-          <Col as="dd" xs={10}>
-            <JSONDisplay json={producer.rtpParameters} />
-          </Col>
-        </Row>
-      </Accordion.Body>
-    </Accordion.Item>
+        <dt>Track ID (client-side)</dt>
+        <dd>
+          <ClipButton text={producer.trackId} />
+          <code>{producer.trackId}</code>
+        </dd>
+        <dt>RTP parameters</dt>
+        <dd>
+          <JSONDisplay json={producer.rtpParameters} />
+        </dd>
+      </DetailList>
+    </Details>
   );
 };
 
@@ -339,66 +328,64 @@ const Consumer = ({ consumer }: { consumer: ConsumerType }) => {
   const tooltipIdPrefix = useId();
 
   return (
-    <Accordion.Item eventKey={consumer._id}>
-      <Accordion.Header>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-kind`}>
-              {consumer.kind === "audio" ? "Audio" : "Video"}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon
-            icon={consumer.kind === "audio" ? faMicrophone : faVideo}
-          />
-        </OverlayTrigger>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-status`}>{statusTooltip}</Tooltip>
-          }
-        >
-          {statusIcon}
-        </OverlayTrigger>
-        {" ("}
-        <CopyableInput value={consumer._id} />
-        {") "}
-        <FontAwesomeIcon icon={faArrowCircleLeft} />
-        {producerPeer && <UserDisplay userId={producerPeer?.createdBy} />}
-        {" ("}
-        <CopyableInput value={consumer.producerPeer} />)
-      </Accordion.Header>
+    <Details
+      summary={
+        <>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-kind`}>
+                {consumer.kind === "audio" ? "Audio" : "Video"}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon
+              icon={consumer.kind === "audio" ? faMicrophone : faVideo}
+            />
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-status`}>
+                {statusTooltip}
+              </Tooltip>
+            }
+          >
+            {statusIcon}
+          </OverlayTrigger>
+          {" ("}
+          <CopyableInput value={consumer._id} />
+          {") "}
+          <FontAwesomeIcon icon={faArrowCircleLeft} />
+          {producerPeer && <UserDisplay userId={producerPeer?.createdBy} />}
+          {" ("}
+          <CopyableInput value={consumer.producerPeer} />)
+        </>
+      }
+    >
+      {!consumerAcked && (
+        <Alert variant="warning">
+          <p>
+            <FontAwesomeIcon icon={faExclamationTriangle} /> Client has not
+            acknowledged creation of the consumer. This can happen transiently
+            but if it persists, it indicates that the client is not creating the
+            local copy of the consumer.
+          </p>
+        </Alert>
+      )}
 
-      <Accordion.Body>
-        {!consumerAcked && (
-          <Alert variant="warning">
-            <p>
-              <FontAwesomeIcon icon={faExclamationTriangle} /> Client has not
-              acknowledged creation of the consumer. This can happen transiently
-              but if it persists, it indicates that the client is not creating
-              the local copy of the consumer.
-            </p>
-          </Alert>
-        )}
-
-        <Row as="dl">
-          <Col as="dt" xs={2}>
-            Consumer ID (Mediasoup)
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={consumer.consumerId} />
-            <code>{consumer.consumerId}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            RTP parameters
-          </Col>
-          <Col as="dd" xs={10}>
-            <JSONDisplay json={consumer.rtpParameters} />
-          </Col>
-        </Row>
-      </Accordion.Body>
-    </Accordion.Item>
+      <DetailList>
+        <dt>Consumer ID (Mediasoup)</dt>
+        <dd>
+          <ClipButton text={consumer.consumerId} />
+          <code>{consumer.consumerId}</code>
+        </dd>
+        <dt>RTP parameters</dt>
+        <dd>
+          <JSONDisplay json={consumer.rtpParameters} />
+        </dd>
+      </DetailList>
+    </Details>
   );
 };
 
@@ -466,130 +453,117 @@ const Transport = ({ transport }: { transport: TransportType }) => {
   const tooltipIdPrefix = useId();
 
   return (
-    <Accordion.Item eventKey={transport._id}>
-      <Accordion.Header>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-status`}>{statusTooltip}</Tooltip>
-          }
-        >
-          {statusIcon}
-        </OverlayTrigger>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-direction`}>
-              {directionTooltip}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon icon={directionIcon} />
-        </OverlayTrigger>
-        {" ("}
-        <CopyableInput value={transport._id} />)
-      </Accordion.Header>
-      <Accordion.Body>
-        {connectionStarted && !connectionCompleted && (
-          <Alert variant="warning">
-            <p>
-              <FontAwesomeIcon icon={faExclamationTriangle} /> The client has
-              initiated a connection but the server has not acknowledged it yet.
-              This will happen transiently, but if it sticks around, it
-              indicates a problem with the connection handshake.
-            </p>
-          </Alert>
-        )}
+    <Details
+      summary={
+        <>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-status`}>
+                {statusTooltip}
+              </Tooltip>
+            }
+          >
+            {statusIcon}
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-direction`}>
+                {directionTooltip}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon icon={directionIcon} />
+          </OverlayTrigger>
+          {" ("}
+          <CopyableInput value={transport._id} />)
+        </>
+      }
+    >
+      {connectionStarted && !connectionCompleted && (
+        <Alert variant="warning">
+          <p>
+            <FontAwesomeIcon icon={faExclamationTriangle} /> The client has
+            initiated a connection but the server has not acknowledged it yet.
+            This will happen transiently, but if it sticks around, it indicates
+            a problem with the connection handshake.
+          </p>
+        </Alert>
+      )}
 
-        <Row as="dl">
-          <Col as="dt" xs={2}>
-            Transport ID (Mediasoup)
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={transport.transportId} />
-            <code>{transport.transportId}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            ICE Parameters
-          </Col>
-          <Col as="dd" xs={10}>
-            <JSONDisplay json={transport.iceParameters} />
-          </Col>
-          <Col as="dt" xs={2}>
-            ICE Candidates
-          </Col>
-          <Col as="dd" xs={10}>
-            <JSONDisplay json={transport.iceCandidates} />
-          </Col>
-          <Col as="dt" xs={2}>
-            Server DTLS Parameters
-          </Col>
-          <Col as="dd" xs={10}>
-            <JSONDisplay json={transport.dtlsParameters} />
-          </Col>
-          {connectionParams && (
-            <>
-              <Col as="dt" xs={2}>
-                Client DTLS Parameters
-              </Col>
-              <Col as="dd" xs={10}>
-                <JSONDisplay json={connectionParams.dtlsParameters} />
-              </Col>
-            </>
-          )}
-          {transportState && (
-            <>
-              <Col as="dt" xs={2}>
-                ICE State
-              </Col>
-              <Col as="dd" xs={10}>
-                <code>{transportState.iceState ?? "undefined"}</code>
-              </Col>
-              <Col as="dt" xs={2}>
-                ICE Selected Tuple
-              </Col>
-              <Col as="dd" xs={10}>
-                {transportState.iceSelectedTuple ? (
-                  <JSONDisplay json={transportState.iceSelectedTuple} />
-                ) : (
-                  <code>undefined</code>
-                )}
-              </Col>
-              <Col as="dt" xs={2}>
-                DTLS State
-              </Col>
-              <Col as="dd" xs={10}>
-                <code>{transportState.dtlsState ?? "undefined"}</code>
-              </Col>
-            </>
-          )}
-        </Row>
-
-        {producers.length > 0 && (
+      <DetailList>
+        <dt>Transport ID (Mediasoup)</dt>
+        <dd>
+          <ClipButton text={transport.transportId} />
+          <code>{transport.transportId}</code>
+        </dd>
+        <dt>ICE Parameters</dt>
+        <dd>
+          <JSONDisplay json={transport.iceParameters} />
+        </dd>
+        <dt>ICE Candidates</dt>
+        <dd>
+          <JSONDisplay json={transport.iceCandidates} />
+        </dd>
+        <dt>Server DTLS Parameters</dt>
+        <dd>
+          <JSONDisplay json={transport.dtlsParameters} />
+        </dd>
+        {connectionParams && (
           <>
-            <h5>Producers ({producers.length})</h5>
-
-            <Accordion>
-              {producers.map((p) => (
-                <Producer key={p._id} producer={p} />
-              ))}
-            </Accordion>
+            <dt>Client DTLS Parameters</dt>
+            <dd>
+              <JSONDisplay json={connectionParams.dtlsParameters} />
+            </dd>
           </>
         )}
-
-        {consumers.length > 0 && (
+        {transportState && (
           <>
-            <h5>Consumers ({consumers.length})</h5>
-
-            <Accordion>
-              {consumers.map((c) => (
-                <Consumer key={c._id} consumer={c} />
-              ))}
-            </Accordion>
+            <dt>ICE State</dt>
+            <dd>
+              <code>{transportState.iceState ?? "undefined"}</code>
+            </dd>
+            <dt>ICE Selected Tuple</dt>
+            <dd>
+              {transportState.iceSelectedTuple ? (
+                <JSONDisplay json={transportState.iceSelectedTuple} />
+              ) : (
+                <code>undefined</code>
+              )}
+            </dd>
+            <dt>DTLS State</dt>
+            <dd>
+              <code>{transportState.dtlsState ?? "undefined"}</code>
+            </dd>
           </>
         )}
-      </Accordion.Body>
-    </Accordion.Item>
+      </DetailList>
+
+      {producers.length > 0 && (
+        <>
+          <h5>Producers ({producers.length})</h5>
+
+          <div>
+            {producers.map((p) => (
+              <Producer key={p._id} producer={p} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {consumers.length > 0 && (
+        <>
+          <h5>Consumers ({consumers.length})</h5>
+
+          <div>
+            {consumers.map((c) => (
+              <Consumer key={c._id} consumer={c} />
+            ))}
+          </div>
+        </>
+      )}
+    </Details>
   );
 };
 
@@ -615,138 +589,127 @@ const Peer = ({ peer }: { peer: PeerType }) => {
   const tooltipIdPrefix = useId();
 
   return (
-    <Accordion.Item eventKey={peer._id}>
-      <Accordion.Header>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-muted`}>
-              {peer.muted ? "Muted" : "Unmuted"}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon
-            icon={peer.muted ? faMicrophoneSlash : faMicrophone}
-          />
-        </OverlayTrigger>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-deafened`}>
-              {peer.deafened ? "Deafened" : "Undeafened"}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon icon={peer.deafened ? faVolumeMute : faVolumeUp} />
-        </OverlayTrigger>
-        <UserDisplay userId={peer.createdBy} />
-        {" ("}
-        <CopyableInput value={peer._id} />)
-      </Accordion.Header>
-      <Accordion.Body>
-        {transportRequests.length === 0 && (
-          <Alert variant="warning">
-            <p>
-              <FontAwesomeIcon icon={faExclamationTriangle} /> This peer has no
-              transport requests. This will happen transiently when a peer first
-              connects, but if it sticks around, it indicates that the client
-              got stuck in the middle of the handshake.
-            </p>
-          </Alert>
-        )}
-        {transportRequests.length > 1 && (
-          <Alert variant="warning">
-            <p>
-              <FontAwesomeIcon icon={faExclamationTriangle} /> This peer has
-              multiple transport requests. It shouldn&apos;t be possible for one
-              peer to subscribe to <code>mediasoupTransports</code> more than
-              once, so this is a likely bug or leak. We&apos;re only showing the
-              RTP capabilities for the first one.
-            </p>
-            <p>The complete list of IDs is:</p>
-            <ul>
-              {transportRequests.map(({ _id: id }) => (
-                <li key={id}>
-                  <ClipButton text={id} />
-                  <code>{id}</code>
-                </li>
-              ))}
-            </ul>
-          </Alert>
-        )}
-        <Row as="dl">
-          <Col as="dt" xs={2}>
-            Meteor Server
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={peer.createdServer} />
-            <code>{peer.createdServer}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            Tab
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={peer.tab} />
-            <code>{peer.tab}</code>
-          </Col>
-          {transportRequests.length > 0 && (
-            <>
-              <Col as="dt" xs={2}>
-                RTP capabilities
-              </Col>
-              <Col as="dd" xs={10}>
-                <JSONDisplay json={transportRequests[0]!.rtpCapabilities} />
-              </Col>
-            </>
-          )}
-        </Row>
-
-        {transports.length > 0 && (
+    <Details
+      summary={
+        <>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-muted`}>
+                {peer.muted ? "Muted" : "Unmuted"}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon
+              icon={peer.muted ? faMicrophoneSlash : faMicrophone}
+            />
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-deafened`}>
+                {peer.deafened ? "Deafened" : "Undeafened"}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon icon={peer.deafened ? faVolumeMute : faVolumeUp} />
+          </OverlayTrigger>
+          <UserDisplay userId={peer.createdBy} />
+          {" ("}
+          <CopyableInput value={peer._id} />)
+        </>
+      }
+    >
+      {transportRequests.length === 0 && (
+        <Alert variant="warning">
+          <p>
+            <FontAwesomeIcon icon={faExclamationTriangle} /> This peer has no
+            transport requests. This will happen transiently when a peer first
+            connects, but if it sticks around, it indicates that the client got
+            stuck in the middle of the handshake.
+          </p>
+        </Alert>
+      )}
+      {transportRequests.length > 1 && (
+        <Alert variant="warning">
+          <p>
+            <FontAwesomeIcon icon={faExclamationTriangle} /> This peer has
+            multiple transport requests. It shouldn&apos;t be possible for one
+            peer to subscribe to <code>mediasoupTransports</code> more than
+            once, so this is a likely bug or leak. We&apos;re only showing the
+            RTP capabilities for the first one.
+          </p>
+          <p>The complete list of IDs is:</p>
+          <ul>
+            {transportRequests.map(({ _id: id }) => (
+              <li key={id}>
+                <ClipButton text={id} />
+                <code>{id}</code>
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+      <DetailList>
+        <dt>Meteor Server</dt>
+        <dd>
+          <ClipButton text={peer.createdServer} />
+          <code>{peer.createdServer}</code>
+        </dd>
+        <dt>Tab</dt>
+        <dd>
+          <ClipButton text={peer.tab} />
+          <code>{peer.tab}</code>
+        </dd>
+        {transportRequests.length > 0 && (
           <>
-            <h4>
-              Transports ({transports.length}
-              {", "}
-              {producerCount}
-              {" producers, "}
-              {consumerCount}
-              {" consumers)"}
-            </h4>
-
-            <Accordion>
-              {transports.map((t) => (
-                <Transport key={t._id} transport={t} />
-              ))}
-            </Accordion>
+            <dt>RTP capabilities</dt>
+            <dd>
+              <JSONDisplay json={transportRequests[0]!.rtpCapabilities} />
+            </dd>
           </>
         )}
-      </Accordion.Body>
-    </Accordion.Item>
+      </DetailList>
+
+      {transports.length > 0 && (
+        <>
+          <h4>
+            Transports ({transports.length}
+            {", "}
+            {producerCount}
+            {" producers, "}
+            {consumerCount}
+            {" consumers)"}
+          </h4>
+
+          <div>
+            {transports.map((t) => (
+              <Transport key={t._id} transport={t} />
+            ))}
+          </div>
+        </>
+      )}
+    </Details>
   );
 };
 
 const RouterDetails = ({ router }: { router: RouterType }) => {
   return (
     <>
-      <Col as="dt" xs={2}>
-        Router ID (Meteor)
-      </Col>
-      <Col as="dd" xs={10}>
+      <dt>Router ID (Meteor)</dt>
+      <dd>
         <ClipButton text={router._id} />
         <code>{router._id}</code>
-      </Col>
-      <Col as="dt" xs={2}>
-        Router ID (Mediasoup)
-      </Col>
-      <Col as="dd" xs={10}>
+      </dd>
+      <dt>Router ID (Mediasoup)</dt>
+      <dd>
         <ClipButton text={router.routerId} />
         <code>{router.routerId}</code>
-      </Col>
-      <Col as="dt" xs={2}>
-        RTP capabilities
-      </Col>
-      <Col as="dd" xs={10}>
+      </dd>
+      <dt>RTP capabilities</dt>
+      <dd>
         <JSONDisplay json={router.rtpCapabilities} />
-      </Col>
+      </dd>
     </>
   );
 };
@@ -784,84 +747,71 @@ const Room = ({ room }: { room: RoomType }) => {
   );
   const tooltipIdPrefix = useId();
   return (
-    <Accordion.Item eventKey={room._id}>
-      <Accordion.Header>
-        <OverlayTrigger
-          placement="top"
-          overlay={
-            <Tooltip id={`${tooltipIdPrefix}-active`}>
-              {recentActivity
-                ? `Recent activity in the last ${
-                    RECENT_ACTIVITY_TIME_WINDOW_MS / 1000
-                  } seconds`
-                : "No recent activity"}
-            </Tooltip>
-          }
-        >
-          <FontAwesomeIcon icon={recentActivity ? faVolumeUp : faVolumeOff} />
-        </OverlayTrigger>
-        <CallDisplay call={room.call} />
-      </Accordion.Header>
+    <Details
+      summary={
+        <>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip id={`${tooltipIdPrefix}-active`}>
+                {recentActivity
+                  ? `Recent activity in the last ${
+                      RECENT_ACTIVITY_TIME_WINDOW_MS / 1000
+                    } seconds`
+                  : "No recent activity"}
+              </Tooltip>
+            }
+          >
+            <FontAwesomeIcon icon={recentActivity ? faVolumeUp : faVolumeOff} />
+          </OverlayTrigger>
+          <CallDisplay call={room.call} />
+        </>
+      }
+    >
+      {!router && (
+        <Alert variant="warning">
+          <FontAwesomeIcon icon={faExclamationTriangle} /> No router found for
+          this room. This will happen transiently when the room record is first
+          created, but if it persists, it indicates that the observer on the
+          server-side failed to create the router that corresponds to this room.
+        </Alert>
+      )}
+      <DetailList>
+        <dt>Room ID</dt>
+        <dd>
+          <ClipButton text={room._id} />
+          <code>{room._id}</code>
+        </dd>
+        <dt>Created</dt>
+        <dd>{room.createdAt.toISOString()}</dd>
+        <dt>Server</dt>
+        <dd>
+          <ClipButton text={room.routedServer} />
+          <code>{room.routedServer}</code>
+        </dd>
+        <dt>Last activity</dt>
+        <dd>{lastActivity?.toISOString() ?? "Never"}</dd>
+        {router && <RouterDetails router={router} />}
+      </DetailList>
 
-      <Accordion.Body>
-        {!router && (
-          <Alert variant="warning">
-            <FontAwesomeIcon icon={faExclamationTriangle} /> No router found for
-            this room. This will happen transiently when the room record is
-            first created, but if it persists, it indicates that the observer on
-            the server-side failed to create the router that corresponds to this
-            room.
-          </Alert>
-        )}
-        <Row as="dl">
-          <Col as="dt" xs={2}>
-            Room ID
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={room._id} />
-            <code>{room._id}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            Created
-          </Col>
-          <Col as="dd" xs={10}>
-            {room.createdAt.toISOString()}
-          </Col>
-          <Col as="dt" xs={2}>
-            Server
-          </Col>
-          <Col as="dd" xs={10}>
-            <ClipButton text={room.routedServer} />
-            <code>{room.routedServer}</code>
-          </Col>
-          <Col as="dt" xs={2}>
-            Last activity
-          </Col>
-          <Col as="dd" xs={10}>
-            {lastActivity?.toISOString() ?? "Never"}
-          </Col>
-          {router && <RouterDetails router={router} />}
-        </Row>
+      <h3>Peers ({peers.length})</h3>
 
-        <h3>Peers ({peers.length})</h3>
-
-        <Accordion>
-          {peers.map((peer) => (
-            <Peer key={peer._id} peer={peer} />
-          ))}
-        </Accordion>
-      </Accordion.Body>
-    </Accordion.Item>
+      <div>
+        {peers.map((peer) => (
+          <Peer key={peer._id} peer={peer} />
+        ))}
+      </div>
+    </Details>
   );
 };
 
 const RoomList = ({ rooms }: { rooms: RoomType[] }) => {
   return (
-    <Accordion>
+    <div>
       {rooms.map((room) => (
         <Room key={room._id} room={room} />
       ))}
-    </Accordion>
+    </div>
   );
 };
 

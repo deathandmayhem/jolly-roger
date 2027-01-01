@@ -11,17 +11,6 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import Button from "react-bootstrap/Button";
-import ButtonToolbar from "react-bootstrap/ButtonToolbar";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import InputGroup from "react-bootstrap/InputGroup";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import ToggleButton from "react-bootstrap/ToggleButton";
-import ToggleButtonGroup from "react-bootstrap/ToggleButtonGroup";
-import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import styled, { css } from "styled-components";
@@ -44,6 +33,17 @@ import useObservedFind from "../hooks/useObservedFind";
 import useSearchString from "../hooks/useSearchString";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Button from "../rigging/Button";
+import ButtonToolbar from "../rigging/ButtonToolbar";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import InputGroup from "../rigging/InputGroup";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import ToggleButton from "../rigging/ToggleButton";
+import ToggleButtonGroup from "../rigging/ToggleButtonGroup";
+import Tooltip from "../rigging/Tooltip";
 import { compileGuessMatcher } from "../search";
 import CalendarTime from "./CalendarTime";
 import CopyToClipboardButton from "./CopyToClipboardButton";
@@ -497,13 +497,12 @@ const GuessQueuePage = () => {
       <HeaderRow>
         <h1>{pageTitle}</h1>
         {hunt?.hasGuessQueue ? (
-          <FormGroup className="mb-3">
+          <FormGroup>
             <FormLabel>
               {t("guessQueue.notifications", "Guess queue notifications")}
             </FormLabel>
             <ButtonToolbar>
               <ToggleButtonGroup
-                type="radio"
                 name="guess-queue-shown"
                 value={showNotifications ? "show" : "hide"}
                 onChange={setShowNotificationsString}
@@ -527,11 +526,7 @@ const GuessQueuePage = () => {
           </FormGroup>
         ) : undefined}
       </HeaderRow>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-guess-search`}
-        style={{ flex: "1" }}
-      >
+      <FormGroup controlId={`${idPrefix}-guess-search`} style={{ flex: "1" }}>
         <InputGroup>
           <FormControl
             as="input"

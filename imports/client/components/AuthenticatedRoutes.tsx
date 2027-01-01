@@ -22,6 +22,7 @@ import UsersApp from "./UsersApp";
 const HuntEditPage = React.lazy(() => import("./HuntEditPage"));
 const SetupPage = React.lazy(() => import("./SetupPage"));
 const RTCDebugPage = React.lazy(() => import("./RTCDebugPage"));
+const SailPage = React.lazy(() => import("./SailPage"));
 
 /* Authenticated routes - if user not logged in, get redirected to /login */
 export const AuthenticatedRouteList: RouteObject[] = [
@@ -67,6 +68,7 @@ export const AuthenticatedRouteList: RouteObject[] = [
   },
   { path: "/setup", element: <SetupPage /> },
   { path: "/rtcdebug", element: <RTCDebugPage /> },
+  { path: "/sail", element: <SailPage /> },
 ].map((r) => {
   return Object.assign(r, {
     element: <AuthenticatedPage>{r.element}</AuthenticatedPage>,

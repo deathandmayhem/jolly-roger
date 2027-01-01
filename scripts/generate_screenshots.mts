@@ -361,7 +361,9 @@ async function captureScreenshot(
  * Close all notification toasts by clicking their close buttons.
  */
 async function dismissAllNotifications(page: Page): Promise<void> {
-  for (const btn of await page.$$(".toast .btn-close")) {
+  for (const btn of await page.$$(
+    '[class*="StyledToastContainer"] button[aria-label="Close"]',
+  )) {
     await btn.click();
   }
 }
@@ -371,7 +373,7 @@ async function dismissAllNotifications(page: Page): Promise<void> {
  */
 async function dismissNonAnnouncementNotifications(page: Page): Promise<void> {
   for (const btn of await page.$$(
-    '.toast:not([class*="AnnouncementToast__StyledToast"]) .btn-close',
+    '[class*="StyledToastContainer"] [role="alert"]:not([class*="AnnouncementToast__StyledToast"]) button[aria-label="Close"]',
   )) {
     await btn.click();
   }
@@ -770,12 +772,12 @@ async function main() {
           await dismissAllNotifications(p);
           const tag = p.locator(`[data-tag-name="${TAG_HOVER_TAG}"]`);
           await tag.hover();
-          await p.waitForSelector('div[role="tooltip"]', { timeout: 5_000 });
+          await p.waitForSelector('[role="dialog"]', { timeout: 5_000 });
           // Wait for the hover tooltip animation to finish
           await p.waitForTimeout(500);
         },
         element: {
-          locator: (p) => p.locator('div[role="tooltip"]'),
+          locator: (p) => p.locator('[role="dialog"]'),
           padding: 40,
         },
       },
@@ -827,16 +829,16 @@ async function main() {
           await dismissAllNotifications(p);
           const guessBtn = p.locator("button", { hasText: "Guess" });
           await guessBtn.click();
-          await p.waitForSelector(".modal-dialog", { timeout: 5_000 });
+          await p.waitForSelector('[role="dialog"]', { timeout: 5_000 });
           await p.locator("[id$='-guess']").fill("BRAZENLY EVIL");
           await p.locator("[id$='-guess-direction']").fill("10");
           await p.locator("[id$='-guess-confidence']").fill("100");
           // Click the modal title to dismiss any slider tooltip
-          await p.locator(".modal-title").click();
+          await p.locator('[role="dialog"] h4').click();
           await p.waitForTimeout(300);
         },
         element: {
-          locator: (p) => p.locator(".modal-dialog"),
+          locator: (p) => p.locator('[role="dialog"]'),
           padding: 24,
         },
       },
@@ -878,10 +880,12 @@ async function main() {
           await secondary.context.close();
 
           // Wait for the dingword notification toast to appear
-          await p.locator(".toast").waitFor({ timeout: 10_000 });
+          await p
+            .locator('[class*="DingwordDigest__StyledDigest"]')
+            .waitFor({ timeout: 10_000 });
         },
         element: {
-          locator: (p) => p.locator(".toast-container"),
+          locator: (p) => p.locator('[class*="StyledToastContainer"]'),
           padding: 16,
         },
         teardown: async (p) => {
@@ -925,8 +929,8 @@ async function main() {
         setup: async (p) => {
           await dismissAllNotifications(p);
           // Switch language to Chinese via the navbar dropdown
-          await p.locator(".nav-link", { has: p.locator(".fa-user") }).click();
-          await p.locator(".dropdown-item", { hasText: "中文" }).click();
+          await p.locator("button", { has: p.locator(".fa-user") }).click();
+          await p.locator('[role="menuitem"]', { hasText: "中文" }).click();
           await p.waitForTimeout(500);
         },
       },

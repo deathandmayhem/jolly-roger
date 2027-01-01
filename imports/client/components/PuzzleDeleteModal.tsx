@@ -6,9 +6,6 @@ import React, {
   useImperativeHandle,
   useState,
 } from "react";
-import Button from "react-bootstrap/Button";
-import FormCheck from "react-bootstrap/FormCheck";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "styled-components";
@@ -24,6 +21,9 @@ import destroyPuzzle from "../../methods/destroyPuzzle";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Button from "../rigging/Button";
+import FormCheck from "../rigging/FormCheck";
+import Modal from "../rigging/Modal";
 import { Subscribers } from "../subscribers";
 import Loading from "./Loading";
 
@@ -214,10 +214,9 @@ const PuzzleDeleteModal = ({
                 "Copy the sheets to the replacement puzzle",
                 { title: puzzle.title },
               )}
-              type="checkbox"
               defaultChecked
               onChange={onCopySheetsToReplacementChange}
-              className="mt-1"
+              style={{ marginTop: 4 }}
             />
           )}
           <p>

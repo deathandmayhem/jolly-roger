@@ -2,9 +2,10 @@ import { Accounts } from "meteor/accounts-base";
 import { Meteor } from "meteor/meteor";
 import type { SubmitEvent } from "react";
 import { useCallback, useState } from "react";
-import Button from "react-bootstrap/Button";
 import { useParams } from "react-router";
 import updateProfile from "../../methods/updateProfile";
+import Button from "../rigging/Button";
+import Stack from "../rigging/Stack";
 import {
   AccountFormFrame,
   AccountFormSubmitState,
@@ -115,7 +116,7 @@ const EnrollForm = () => {
       {passwordField}
       {displayNameField}
       {phoneNumberField}
-      <div className="d-grid gap-2">
+      <Stack>
         <Button
           size="lg"
           variant={formIsValid ? "primary" : "secondary"}
@@ -124,7 +125,7 @@ const EnrollForm = () => {
         >
           Register
         </Button>
-      </div>
+      </Stack>
     </AccountFormFrame>
   );
 };

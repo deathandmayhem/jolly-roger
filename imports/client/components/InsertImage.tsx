@@ -12,16 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormSelect from "react-bootstrap/FormSelect";
-import Modal from "react-bootstrap/Modal";
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import googleScriptInfo from "../../lib/publications/googleScriptInfo";
@@ -32,6 +22,15 @@ import type { Sheet } from "../../methods/listDocumentSheets";
 import listDocumentSheets from "../../methods/listDocumentSheets";
 import GoogleScriptInfo from "../GoogleScriptInfo";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormSelect from "../rigging/FormSelect";
+import Modal from "../rigging/Modal";
+import Tab from "../rigging/Tab";
+import Tabs from "../rigging/Tabs";
 
 type ImageInsertModalHandle = {
   show: () => void;
@@ -251,12 +250,6 @@ const InsertImageModal = ({
   }, [sheets]);
 
   const [imageSource, setImageSource] = useState("upload");
-  const onSelectTab = useCallback((k: string | null) => {
-    if (k) {
-      setImageSource(k);
-    }
-  }, []);
-
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [fileInvalid, setFileInvalid] = useState(false);
@@ -324,9 +317,9 @@ const InsertImageModal = ({
       <Modal.Header closeButton>
         {t("puzzle.insertImage.insertImage", "Insert image")}
       </Modal.Header>
-      <Form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
         <Modal.Body>
-          <FormGroup className="mb-3" controlId={`${idPrefix}-sheet-select`}>
+          <FormGroup controlId={`${idPrefix}-sheet-select`}>
             <FormLabel>
               {t("puzzle.insertImage.chooseSheet", "Choose a sheet")}
             </FormLabel>
@@ -338,7 +331,7 @@ const InsertImageModal = ({
               {sheetOptions}
             </FormSelect>
           </FormGroup>
-          <Tabs activeKey={imageSource} onSelect={onSelectTab} className="mb-3">
+          <Tabs activeKey={imageSource} onSelect={setImageSource}>
             <Tab
               eventKey="upload"
               title={t("puzzle.insertImage.Upload", "Upload")}
@@ -353,7 +346,7 @@ const InsertImageModal = ({
               />
             </Tab>
             <Tab eventKey="link" title={t("puzzle.insertImage.link", "Link")}>
-              <FormGroup className="mb-3" controlId={`${idPrefix}-image-link`}>
+              <FormGroup controlId={`${idPrefix}-image-link`}>
                 <FormLabel>
                   {t("puzzle.insertImage.imageUrl", "Image URL")}
                 </FormLabel>
@@ -368,7 +361,7 @@ const InsertImageModal = ({
           </Tabs>
         </Modal.Body>
         <Modal.Footer>
-          <div className="mb-3">
+          <div style={{ marginBottom: 16 }}>
             <Button variant="primary" type="submit" disabled={submitDisabled}>
               {t("puzzle.insertImage.insert", "Insert")}
             </Button>
@@ -379,7 +372,7 @@ const InsertImageModal = ({
             </Alert>
           ) : null}
         </Modal.Footer>
-      </Form>
+      </form>
     </Modal>
   );
 

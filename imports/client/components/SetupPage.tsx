@@ -5,15 +5,14 @@ import { useTracker } from "meteor/react-meteor-data";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import type React from "react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Badge from "react-bootstrap/Badge";
-import Button from "react-bootstrap/Button";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormText from "react-bootstrap/FormText";
+import {
+  type ChangeEventHandler,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import Creatable from "react-select/creatable";
 import styled, { useTheme } from "styled-components";
@@ -49,6 +48,15 @@ import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import lookupUrl from "../lookupUrl";
+import Alert from "../rigging/Alert";
+import Badge from "../rigging/Badge";
+import Button from "../rigging/Button";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormSelect from "../rigging/FormSelect";
+import FormText from "../rigging/FormText";
 import ActionButtonRow from "./ActionButtonRow";
 
 const PageContainer = styled.div`
@@ -223,7 +231,7 @@ const GoogleOAuthForm = ({
           {t("common.saveFailed", "Saving failed")}: {state.submitError}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3" controlId={`${idPrefix}-client-id`}>
+      <FormGroup controlId={`${idPrefix}-client-id`}>
         <FormLabel>Client ID</FormLabel>
         <FormControl
           type="text"
@@ -232,7 +240,7 @@ const GoogleOAuthForm = ({
           onChange={onClientIdChange}
         />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${idPrefix}-client-secret`}>
+      <FormGroup controlId={`${idPrefix}-client-secret`}>
         <FormLabel>Client secret</FormLabel>
         <FormControl
           type="text"
@@ -426,7 +434,7 @@ const GoogleDriveRootForm = ({ initialRootId }: { initialRootId?: string }) => {
           {t("common.saveFailed", "Saving failed")}: {state.error.message}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3" controlId={`${idPrefix}-google-drive-root`}>
+      <FormGroup controlId={`${idPrefix}-google-drive-root`}>
         <FormLabel>Google Drive root folder ID</FormLabel>
         <FormControl
           type="text"
@@ -444,10 +452,7 @@ const GoogleDriveRootForm = ({ initialRootId }: { initialRootId?: string }) => {
           {t("common.save", "Save")}
         </Button>
       </ActionButtonRow>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-google-drive-reorganize`}
-      >
+      <FormGroup controlId={`${idPrefix}-google-drive-reorganize`}>
         <FormLabel>
           Changing this setting does not automatically reorganize any existing
           files or folders under the new root folder, but if you want to do
@@ -556,10 +561,7 @@ const GoogleDriveTemplateForm = ({
           {t("common.saveFailed", "Saving failed")}: {state.error.message}
         </Alert>
       ) : null}
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-gdrive-sheet-template`}
-      >
+      <FormGroup controlId={`${idPrefix}-gdrive-sheet-template`}>
         <FormLabel>Spreadsheet template doc id</FormLabel>
         <FormControl
           type="text"
@@ -568,7 +570,7 @@ const GoogleDriveTemplateForm = ({
           onChange={onSpreadsheetTemplateChange}
         />
       </FormGroup>
-      <FormGroup className="mb-3" controlId={`${idPrefix}-gdrive-doc-template`}>
+      <FormGroup controlId={`${idPrefix}-gdrive-doc-template`}>
         <FormLabel>Document template doc id</FormLabel>
         <FormControl
           type="text"
@@ -763,10 +765,7 @@ const GoogleScriptForm = ({
               app&quot;, paste it below, and click the Save button:
             </li>
           </ol>
-          <FormGroup
-            className="mb-3"
-            controlId={`${idPrefix}-google-script-url`}
-          >
+          <FormGroup controlId={`${idPrefix}-google-script-url`}>
             <FormLabel>Google Apps Script Web app URL</FormLabel>
             <FormControl
               type="text"
@@ -835,11 +834,13 @@ const LanguageSection = () => {
     setSubmitState(SubmitState.IDLE);
   }, []);
 
-  const onLanguageChange: NonNullable<FormControlProps["onChange"]> =
-    useCallback((e) => {
+  const onLanguageChange: ChangeEventHandler<HTMLSelectElement> = useCallback(
+    (e) => {
       const newValue = e.currentTarget.value;
       setLanguage(newValue);
-    }, []);
+    },
+    [],
+  );
 
   const shouldDisableForm = submitState === SubmitState.SUBMITTING;
 
@@ -890,19 +891,14 @@ const LanguageSection = () => {
         </Alert>
       ) : null}
       <form onSubmit={onSaveLanguage}>
-        <FormGroup className="mb-3" controlId={`${idPrefix}-language`}>
+        <FormGroup controlId={`${idPrefix}-language`}>
           <FormLabel>
             {t(
               "serverSetup.languageHelp",
               "While clientside text uses i18n as chosen by the user, this is the language that serverside-generated text (e.g. system messages sent by jolly-roger in chat) will be rendered in.",
             )}
           </FormLabel>
-          <FormControl
-            as="select"
-            type="text"
-            value={language}
-            onChange={onLanguageChange}
-          >
+          <FormSelect value={language} onChange={onLanguageChange}>
             {formOptions.map(({ id, name }) => {
               return (
                 <option key={id} value={id}>
@@ -910,7 +906,7 @@ const LanguageSection = () => {
                 </option>
               );
             })}
-          </FormControl>
+          </FormSelect>
         </FormGroup>
         <ActionButtonRow>
           <Button
@@ -1298,7 +1294,7 @@ const S3ImageBucketForm = ({
           {`${t("common.saveFailed", "Saving failed")}: ${submitError}`}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3">
+      <FormGroup>
         <FormLabel htmlFor="jr-setup-edit-s3-image-bucket">S3 bucket</FormLabel>
         <Creatable
           isDisabled={shouldDisableForm}
@@ -1488,7 +1484,7 @@ const EmailConfigForm = ({
           {`${t("common.saveFailed", "Saving failed")}: ${submitError}`}
         </Alert>
       ) : null}
-      <FormGroup className="mb-3" controlId={`${idPrefix}-email-from`}>
+      <FormGroup controlId={`${idPrefix}-email-from`}>
         <FormLabel>Email &quot;From&quot; address</FormLabel>
         <FormControl
           aria-describedby={`${idPrefix}-email-from-description`}
@@ -1502,10 +1498,7 @@ const EmailConfigForm = ({
           to send email as this address.
         </FormText>
       </FormGroup>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-email-enroll-subject`}
-      >
+      <FormGroup controlId={`${idPrefix}-email-enroll-subject`}>
         <FormLabel>New user invite email subject</FormLabel>
         <FormControl
           aria-describedby={`${idPrefix}-email-enroll-subject-description`}
@@ -1514,16 +1507,13 @@ const EmailConfigForm = ({
           disabled={shouldDisableForm}
           onChange={onEnrollSubjectChange}
         />
-        <FormText id={`${idPrefix}-email-enroll-subject-description`} muted>
+        <FormText id={`${idPrefix}-email-enroll-subject-description`}>
           This is a Mustache template. The only variable available is:{" "}
           <code>{"{{siteName}}"}</code>
           {" (domain name)."}
         </FormText>
       </FormGroup>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-email-enroll-message`}
-      >
+      <FormGroup controlId={`${idPrefix}-email-enroll-message`}>
         <FormLabel>New user invite email contents</FormLabel>
         <FormControl
           aria-describedby={`${idPrefix}-email-enroll-message-description`}
@@ -1533,7 +1523,7 @@ const EmailConfigForm = ({
           disabled={shouldDisableForm}
           onChange={onEnrollMessageChange}
         />
-        <FormText id={`${idPrefix}-email-enroll-message-description`} muted>
+        <FormText id={`${idPrefix}-email-enroll-message-description`}>
           This is a Mustache template. Available variables are:
           <ul>
             <li>
@@ -1571,10 +1561,7 @@ const EmailConfigForm = ({
           </ul>
         </FormText>
       </FormGroup>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-email-existing-join-subject`}
-      >
+      <FormGroup controlId={`${idPrefix}-email-existing-join-subject`}>
         <FormLabel>Existing user added-to-hunt email subject</FormLabel>
         <FormControl
           aria-describedby={`${idPrefix}-email-existing-join-subject-description`}
@@ -1583,10 +1570,7 @@ const EmailConfigForm = ({
           disabled={shouldDisableForm}
           onChange={onJoinSubjectChange}
         />
-        <FormText
-          id={`${idPrefix}-email-existing-join-subject-description`}
-          muted
-        >
+        <FormText id={`${idPrefix}-email-existing-join-subject-description`}>
           This is a Mustache template. The following variables are available:
           <ul>
             <li>
@@ -1599,10 +1583,7 @@ const EmailConfigForm = ({
           </ul>
         </FormText>
       </FormGroup>
-      <FormGroup
-        className="mb-3"
-        controlId={`${idPrefix}-email-existing-join-message`}
-      >
+      <FormGroup controlId={`${idPrefix}-email-existing-join-message`}>
         <FormLabel>Existing user added-to-hunt email contents</FormLabel>
         <FormControl
           aria-describedby={`${idPrefix}-email-existing-join-message-description`}
@@ -1612,10 +1593,7 @@ const EmailConfigForm = ({
           disabled={shouldDisableForm}
           onChange={onJoinMessageChange}
         />
-        <FormText
-          id={`${idPrefix}-email-existing-join-message-description`}
-          muted
-        >
+        <FormText id={`${idPrefix}-email-existing-join-message-description`}>
           This is a Mustache template. Available variables are:
           <ul>
             <li>
@@ -1787,7 +1765,7 @@ const DiscordOAuthForm = ({ oauthSettings }: { oauthSettings: any }) => {
 
       {/* TODO: UI for client ID and client secret */}
       <form onSubmit={onSubmitOauthConfiguration}>
-        <FormGroup className="mb-3" controlId={`${idPrefix}-discord-client-id`}>
+        <FormGroup controlId={`${idPrefix}-discord-client-id`}>
           <FormLabel>Client ID</FormLabel>
           <FormControl
             type="text"
@@ -1797,10 +1775,7 @@ const DiscordOAuthForm = ({ oauthSettings }: { oauthSettings: any }) => {
             onChange={onClientIdChange}
           />
         </FormGroup>
-        <FormGroup
-          className="mb-3"
-          controlId={`${idPrefix}-discord-client-secret`}
-        >
+        <FormGroup controlId={`${idPrefix}-discord-client-secret`}>
           <FormLabel>Client Secret</FormLabel>
           <FormControl
             type="text"
@@ -1883,7 +1858,7 @@ const DiscordBotForm = ({
       ) : null}
 
       <form onSubmit={onSubmitBotToken}>
-        <FormGroup className="mb-3" controlId={`${idPrefix}-discord-bot-token`}>
+        <FormGroup controlId={`${idPrefix}-discord-bot-token`}>
           <FormLabel>Bot token</FormLabel>
           <FormControl
             type="text"
@@ -1924,7 +1899,7 @@ const DiscordGuildForm = ({
     setSubmitState(SubmitState.IDLE);
   }, []);
 
-  const onSelectedGuildChange: NonNullable<FormControlProps["onChange"]> =
+  const onSelectedGuildChange: ChangeEventHandler<HTMLSelectElement> =
     useCallback((e) => {
       const newValue =
         e.currentTarget.value === "empty" ? "" : e.currentTarget.value;
@@ -1976,11 +1951,9 @@ const DiscordGuildForm = ({
       ) : null}
 
       <form onSubmit={onSaveGuild}>
-        <FormGroup className="mb-3" controlId={`${idPrefix}-discord-bot-guild`}>
+        <FormGroup controlId={`${idPrefix}-discord-bot-guild`}>
           <FormLabel>Guild</FormLabel>
-          <FormControl
-            as="select"
-            type="text"
+          <FormSelect
             value={guildId}
             disabled={shouldDisableForm}
             onChange={onSelectedGuildChange}
@@ -1992,7 +1965,7 @@ const DiscordGuildForm = ({
                 </option>
               );
             })}
-          </FormControl>
+          </FormSelect>
         </FormGroup>
         <ActionButtonRow>
           <Button variant="primary" type="submit" disabled={shouldDisableForm}>
@@ -2226,10 +2199,7 @@ const BrandingTeamName = () => {
       ) : null}
 
       <form onSubmit={onSubmit}>
-        <FormGroup
-          className="mb-3"
-          controlId={`${idPrefix}-jr-setup-edit-team-name`}
-        >
+        <FormGroup controlId={`${idPrefix}-jr-setup-edit-team-name`}>
           <FormLabel>{t("serverSetup.teamName", "Team name")}</FormLabel>
           <FormControl
             type="text"

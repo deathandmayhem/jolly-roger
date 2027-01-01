@@ -2,14 +2,6 @@ import type { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type React from "react";
 import { useCallback, useId, useMemo, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import Row from "react-bootstrap/Row";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import styled from "styled-components";
@@ -19,9 +11,20 @@ import addHuntUser from "../../methods/addHuntUser";
 import bulkAddHuntUsers from "../../methods/bulkAddHuntUsers";
 import { useBreadcrumb } from "../hooks/breadcrumb";
 import { useMeteorUser } from "../hooks/useMeteorUser";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormRow from "../rigging/FormRow";
 
 const BulkError = styled.p`
   white-space: pre-wrap;
+`;
+
+const Narrow = styled.div`
+  max-width: 800px;
 `;
 
 const UserInvitePage = () => {
@@ -107,37 +110,35 @@ const UserInvitePage = () => {
 
   const bulkInvite = useMemo(() => {
     return canBulkInvite ? (
-      <Row>
-        <Col md={8}>
-          <h2>{t("invite.bulkInvite", "Bulk invite")}</h2>
+      <Narrow>
+        <h2>{t("invite.bulkInvite", "Bulk invite")}</h2>
 
-          {bulkError ? (
-            <Alert variant="danger">
-              <BulkError>{bulkError.reason}</BulkError>
-            </Alert>
-          ) : undefined}
+        {bulkError ? (
+          <Alert variant="danger">
+            <BulkError>{bulkError.reason}</BulkError>
+          </Alert>
+        ) : undefined}
 
-          <form onSubmit={onBulkSubmit} className="form-horizontal">
-            <FormGroup className="mb-3" controlId={`${idPrefix}-invite-bulk`}>
-              <FormLabel>
-                {t("invite.bulkInstruction", "Email addresses (one per line)")}
-              </FormLabel>
-              <FormControl
-                as="textarea"
-                rows={10}
-                value={bulkEmails}
-                onChange={onBulkEmailsChanged}
-              />
-            </FormGroup>
+        <form onSubmit={onBulkSubmit}>
+          <FormGroup controlId={`${idPrefix}-invite-bulk`}>
+            <FormLabel>
+              {t("invite.bulkInstruction", "Email addresses (one per line)")}
+            </FormLabel>
+            <FormControl
+              as="textarea"
+              rows={10}
+              value={bulkEmails}
+              onChange={onBulkEmailsChanged}
+            />
+          </FormGroup>
 
-            <FormGroup className="mb-3">
-              <Button type="submit" variant="primary" disabled={submitting}>
-                {t("invite.sendBulkInvites", "Send bulk invites")}
-              </Button>
-            </FormGroup>
-          </form>
-        </Col>
-      </Row>
+          <FormGroup>
+            <Button type="submit" variant="primary" disabled={submitting}>
+              {t("invite.sendBulkInvites", "Send bulk invites")}
+            </Button>
+          </FormGroup>
+        </form>
+      </Narrow>
     ) : undefined;
   }, [
     idPrefix,
@@ -164,47 +165,36 @@ const UserInvitePage = () => {
             )}
           </p>
 
-          <Row>
-            <Col md={8}>
-              {error ? (
-                <Alert variant="danger">
-                  <p>{error.reason}</p>
-                </Alert>
-              ) : undefined}
+          <Narrow>
+            {error ? (
+              <Alert variant="danger">
+                <p>{error.reason}</p>
+              </Alert>
+            ) : undefined}
 
-              <form onSubmit={onSubmit} className="form-horizontal">
-                <FormGroup
-                  as={Row}
-                  className="mb-3"
-                  controlId={`${idPrefix}-email`}
-                >
-                  <FormLabel column md={3}>
-                    {t("common.email", "Email address")}
-                  </FormLabel>
-                  <Col md={9}>
-                    <FormControl
-                      type="email"
-                      value={email}
-                      onChange={onEmailChanged}
-                      disabled={submitting}
-                    />
-                  </Col>
-                </FormGroup>
+            <form onSubmit={onSubmit}>
+              <FormRow controlId={`${idPrefix}-email`}>
+                <FormLabel>{t("common.email", "Email address")}</FormLabel>
+                <div>
+                  <FormControl
+                    type="email"
+                    value={email}
+                    onChange={onEmailChanged}
+                    disabled={submitting}
+                  />
+                </div>
+              </FormRow>
 
-                <FormGroup className="mb-3">
-                  <Col md={{ offset: 3, span: 9 }}>
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={submitting}
-                    >
-                      {t("invite.sendInvite", "Send invite")}
-                    </Button>
-                  </Col>
-                </FormGroup>
-              </form>
-            </Col>
-          </Row>
+              <FormRow>
+                <span />
+                <div>
+                  <Button type="submit" variant="primary" disabled={submitting}>
+                    {t("invite.sendInvite", "Send invite")}
+                  </Button>
+                </div>
+              </FormRow>
+            </form>
+          </Narrow>
         </div>
       ) : undefined}
       {bulkInvite}

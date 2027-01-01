@@ -1,9 +1,5 @@
 import { useTracker } from "meteor/react-meteor-data";
 import React, { useCallback, useMemo } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import ButtonToolbar from "react-bootstrap/ButtonToolbar";
-import Modal from "react-bootstrap/Modal";
 import { createPortal } from "react-dom";
 import { Outlet, useNavigate, useParams } from "react-router";
 import type { HuntType } from "../../lib/models/Hunts";
@@ -21,6 +17,10 @@ import { useBreadcrumb } from "../hooks/breadcrumb";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import ButtonToolbar from "../rigging/ButtonToolbar";
+import Modal from "../rigging/Modal";
 import Markdown from "./Markdown";
 
 const HuntDeletedError = React.memo(

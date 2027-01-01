@@ -4,15 +4,15 @@ import { OAuth } from "meteor/oauth";
 import { useTracker } from "meteor/react-meteor-data";
 import { ServiceConfiguration } from "meteor/service-configuration";
 import { useCallback, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormText from "react-bootstrap/FormText";
 import { Trans, useTranslation } from "react-i18next";
 import Flags from "../../Flags";
 import linkUserGoogleAccount from "../../methods/linkUserGoogleAccount";
 import unlinkUserGoogleAccount from "../../methods/unlinkUserGoogleAccount";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormText from "../rigging/FormText";
 
 enum GoogleLinkBlockLinkState {
   IDLE = "idle",
@@ -111,7 +111,7 @@ const GoogleLinkBlock = ({ user }: { user: Meteor.User }) => {
   }
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.google.account", "Google Account")}</FormLabel>
       {state.state === GoogleLinkBlockLinkState.ERROR ? (
         <Alert variant="danger" dismissible onClose={dismissAlert}>

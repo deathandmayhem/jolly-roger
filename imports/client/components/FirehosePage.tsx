@@ -11,11 +11,6 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import Button from "react-bootstrap/Button";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import InputGroup from "react-bootstrap/InputGroup";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import styled from "styled-components";
@@ -37,6 +32,11 @@ import useStickToBottom from "../hooks/useStickToBottom";
 import useSubscribeDisplayNames from "../hooks/useSubscribeDisplayNames";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Button from "../rigging/Button";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import InputGroup from "../rigging/InputGroup";
 import CalendarTime from "./CalendarTime";
 import FixedLayout from "./styling/FixedLayout";
 
@@ -272,7 +272,7 @@ const HuntFirehose = ({ huntId }: { huntId: string }) => {
             "This log includes all chat messages hunt-wide. Older messages load as you scroll up.",
           )}
         </p>
-        <FormGroup className="mb-3" controlId={searchId}>
+        <FormGroup controlId={searchId}>
           <InputGroup>
             <FormControl
               as="input"

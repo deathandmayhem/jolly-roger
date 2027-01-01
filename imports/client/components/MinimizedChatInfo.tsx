@@ -7,15 +7,15 @@ import { faPhoneSlash } from "@fortawesome/free-solid-svg-icons/faPhoneSlash";
 import { faUsers } from "@fortawesome/free-solid-svg-icons/faUsers";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useId, useMemo } from "react";
-import Button from "react-bootstrap/Button";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Tooltip from "react-bootstrap/Tooltip";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import Flags from "../../Flags";
 import Peers from "../../lib/models/mediasoup/Peers";
 import type { Action, CallState } from "../hooks/useCallState";
 import { CallJoinState } from "../hooks/useCallState";
+import Button from "../rigging/Button";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import Tooltip from "../rigging/Tooltip";
 import { Subscribers } from "../subscribers";
 
 const MinimizedChatInfoContainer = styled.div`

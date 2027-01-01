@@ -2,8 +2,6 @@ import { useTracker } from "meteor/react-meteor-data";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons/faCaretDown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useDeferredValue, useMemo, useRef } from "react";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import styled, { css } from "styled-components";
@@ -34,6 +32,8 @@ import usePuzzleListCollapse, {
 } from "../hooks/usePuzzleListCollapse";
 import useSearchString from "../hooks/useSearchString";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Button from "../rigging/Button";
 import { compilePuzzleMatcher } from "../search";
 import HuntNav from "./HuntNav";
 import PuzzleListControls from "./PuzzleListControls";

@@ -3,11 +3,8 @@ import { Meteor } from "meteor/meteor";
 import { useTracker } from "meteor/react-meteor-data";
 import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import Button from "react-bootstrap/Button";
-import Col from "react-bootstrap/Col";
-import Form from "react-bootstrap/Form";
-import Row from "react-bootstrap/Row";
 import { Link, useNavigate, useParams } from "react-router";
+import styled from "styled-components";
 import type { LoginOptions } from "../../lib/loginOptions";
 import Hunts from "../../lib/models/Hunts";
 import InvitationCodes from "../../lib/models/InvitationCodes";
@@ -17,6 +14,9 @@ import userLoginOptions from "../../methods/userLoginOptions";
 import useAuthenticated from "../hooks/useAuthenticated";
 import useTeamName from "../hooks/useTeamName";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Button from "../rigging/Button";
+import FormGroup from "../rigging/FormGroup";
+import Stack from "../rigging/Stack";
 import {
   AccountFormFrame,
   AccountFormSubmitState,
@@ -34,6 +34,19 @@ type LoginOptionsResult = { exists: boolean; loginMethods?: string[] };
 // If the user is logged in and not yet part of the hunt, we'll present them
 // with a big clickable button to join the hunt.
 // If they're already in the hunt, we'll just redirect them to the hunt page.
+const Columns = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+
+  > :not(span) {
+    flex: 1 1 200px;
+  }
+`;
+
 const JoinHunt = () => {
   const [authLoading, loggedIn] = useAuthenticated();
 
@@ -310,11 +323,11 @@ const JoinHunt = () => {
             Signed in as{" "}
             <Link to={`/users/${user._id}`}>{user.displayName}</Link>
           </p>
-          <div className="d-grid gap-2">
+          <Stack>
             <Button disabled={submitting} variant="primary" type="submit">
               Join hunt
             </Button>
-          </div>
+          </Stack>
         </AccountFormFrame>
       </SplashPage>
     );
@@ -325,19 +338,17 @@ const JoinHunt = () => {
   ) {
     // Render the option of entering an email or (if enabled) Google login.
     const credentialSection = googleSignInCredentials ? (
-      <Row className="mb-3">Using Google account</Row>
+      <p>Using Google account</p>
     ) : (
-      <Row className="mb-3 align-items-center justify-content-center">
-        <Col>{emailField}</Col>
+      <Columns>
+        {emailField}
         {googleAvailable ? (
           <>
-            <Col md="auto">or</Col>
-            <Col>
-              <Form.Group>{googleSignInCredentialsField}</Form.Group>
-            </Col>
+            <span>or</span>
+            <FormGroup>{googleSignInCredentialsField}</FormGroup>
           </>
         ) : undefined}
-      </Row>
+      </Columns>
     );
     const formIsValid = email.length > 0;
     return (
@@ -351,7 +362,7 @@ const JoinHunt = () => {
           infoMessage={infoMessage}
         >
           {credentialSection}
-          <div className="d-grid gap-2">
+          <Stack>
             <Button
               size="lg"
               variant={formIsValid ? "primary" : "secondary"}
@@ -360,7 +371,7 @@ const JoinHunt = () => {
             >
               Register
             </Button>
-          </div>
+          </Stack>
         </AccountFormFrame>
       </SplashPage>
     );
@@ -372,10 +383,10 @@ const JoinHunt = () => {
     if (methods.includes("password")) {
       const formIsValid = password.length > 0;
       columns.push(
-        <Col key="email">
+        <div key="email">
           {emailField}
           {passwordField}
-          <div className="d-grid gap-2">
+          <Stack>
             <Button
               size="lg"
               variant={formIsValid ? "primary" : "secondary"}
@@ -384,8 +395,8 @@ const JoinHunt = () => {
             >
               Log in
             </Button>
-          </div>
-        </Col>,
+          </Stack>
+        </div>,
       );
     }
     // if google available, show google button
@@ -398,11 +409,7 @@ const JoinHunt = () => {
         </div>
       );
       if (columns.length > 0) {
-        columns.push(
-          <Col key="separator" md="auto">
-            or
-          </Col>,
-        );
+        columns.push(<span key="separator">or</span>);
       }
       columns.push(googleSection);
     }
@@ -431,9 +438,7 @@ const JoinHunt = () => {
           errorMessage={errorMessage}
           infoMessage={infoMessage}
         >
-          <Row className="mb-3 align-items-center justify-content-center">
-            {columns}
-          </Row>
+          <Columns>{columns}</Columns>
         </AccountFormFrame>
       </SplashPage>
     );

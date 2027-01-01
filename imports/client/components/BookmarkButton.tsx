@@ -1,33 +1,21 @@
 import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons/faStar";
 import { faStar as faStarSolid } from "@fortawesome/free-solid-svg-icons/faStar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import type React from "react";
 import { useCallback, useState } from "react";
-import Button from "react-bootstrap/Button";
 import { useTranslation } from "react-i18next";
 import bookmarkPuzzle from "../../methods/bookmarkPuzzle";
+import Button, { type ButtonProps } from "../rigging/Button";
 
-interface BookmarkButtonProps<As extends React.ElementType = React.ElementType>
-  extends React.HTMLAttributes<HTMLElement> {
+interface BookmarkButtonProps extends ButtonProps {
   puzzleId: string;
   bookmarked: boolean;
-  as?: As;
-  ref?: React.Ref<HTMLElement>;
 }
 
-type BookmarkButtonType = <As extends React.ElementType = typeof Button>(
-  props: BookmarkButtonProps<As> &
-    Omit<React.ComponentPropsWithRef<As>, keyof BookmarkButtonProps>,
-  context?: any,
-) => React.ReactNode;
-
-const BookmarkButton: BookmarkButtonType = ({
+const BookmarkButton = ({
   puzzleId,
   bookmarked,
-  ref,
-  as: Component = Button,
   ...props
-}) => {
+}: BookmarkButtonProps) => {
   const { t } = useTranslation();
   const bookmarkText = bookmarked
     ? t("puzzle.unbookmark", "Unbookmark puzzle")
@@ -45,12 +33,7 @@ const BookmarkButton: BookmarkButtonType = ({
   }, [puzzleId, bookmarked]);
 
   return (
-    <Component
-      ref={ref}
-      onClick={toggleBookmark}
-      title={bookmarkText}
-      {...props}
-    >
+    <Button onClick={toggleBookmark} title={bookmarkText} {...props}>
       <FontAwesomeIcon
         icon={bookmarked ? faStarSolid : faStarRegular}
         beat={animateBookmark}
@@ -60,7 +43,7 @@ const BookmarkButton: BookmarkButtonType = ({
           "--fa-animation-duration": "0.2s",
         }}
       />
-    </Component>
+    </Button>
   );
 };
 

@@ -7,12 +7,6 @@ import { faPuzzlePiece } from "@fortawesome/free-solid-svg-icons/faPuzzlePiece";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Toast from "react-bootstrap/Toast";
-import ToastContainer from "react-bootstrap/ToastContainer";
-import Tooltip from "react-bootstrap/Tooltip";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import ReactTextareaAutosize from "react-textarea-autosize";
@@ -58,6 +52,14 @@ import { useBlockReasons } from "../hooks/useBlockUpdate";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
+import Button from "../rigging/Button";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import OverlayTrigger from "../rigging/OverlayTrigger";
+import formControlStyle from "../rigging/styling/formControlStyle";
+import { layers } from "../rigging/styling/tokens";
+import Toast from "../rigging/Toast";
+import Tooltip from "../rigging/Tooltip";
 import AnnouncementToast from "./AnnouncementToast";
 import CalendarTime from "./CalendarTime";
 import ChatMessage from "./ChatMessage";
@@ -221,15 +223,14 @@ const GuessMessage = React.memo(
       case "intermediate":
       case "rejected":
         stageTwoSection = (
-          <Form>
+          <form>
             <StyledNotificationRow>
-              <Form.Group controlId={`${idPrefix}-additional-notes`}>
-                <Form.Label>{stageTwoLabels[nextState]}</Form.Label>
+              <FormGroup controlId={`${idPrefix}-additional-notes`}>
+                <FormLabel>{stageTwoLabels[nextState]}</FormLabel>
                 <StyledNotificationRow>
-                  <ReactTextareaAutosize
+                  <StyledTextarea
                     id={`${idPrefix}-additional-notes`}
                     minRows={1}
-                    className="form-control"
                     autoFocus
                     disabled={disableForms}
                     value={additionalNotes}
@@ -237,7 +238,7 @@ const GuessMessage = React.memo(
                     onKeyDown={onAdditionalNotesKeyDown}
                   />
                 </StyledNotificationRow>
-              </Form.Group>
+              </FormGroup>
             </StyledNotificationRow>
             <StyledNotificationActionBar>
               <StyledNotificationActionItem>
@@ -251,7 +252,7 @@ const GuessMessage = React.memo(
                 </Button>
               </StyledNotificationActionItem>
             </StyledNotificationActionBar>
-          </Form>
+          </form>
         );
         break;
       default:
@@ -294,8 +295,7 @@ const GuessMessage = React.memo(
             <CalendarTime date={guess.createdAt} />
           </StyledNotificationTimestamp>
           {guess.state !== "pending" && (
-            <SpinnerTimer
-              className="ms-3"
+            <StyledSpinnerTimer
               width={16}
               height={16}
               startTime={guess.updatedAt.getTime()}
@@ -348,7 +348,7 @@ const GuessMessage = React.memo(
               <Button
                 variant={correctButtonVariant}
                 size="sm"
-                className="flex-grow-1"
+                style={{ flexGrow: 1 }}
                 disabled={disableForms}
                 onClick={markCorrect}
               >
@@ -359,7 +359,7 @@ const GuessMessage = React.memo(
               <Button
                 variant={intermediateButtonVariant}
                 size="sm"
-                className="flex-grow-1"
+                style={{ flexGrow: 1 }}
                 disabled={disableForms}
                 active={nextState === "intermediate"}
                 onClick={toggleStateIntermediate}
@@ -371,7 +371,7 @@ const GuessMessage = React.memo(
               <Button
                 variant={incorrectButtonVariant}
                 size="sm"
-                className="flex-grow-1"
+                style={{ flexGrow: 1 }}
                 disabled={disableForms}
                 onClick={markIncorrect}
               >
@@ -382,7 +382,7 @@ const GuessMessage = React.memo(
               <Button
                 variant={rejectButtonVariant}
                 size="sm"
-                className="flex-grow-1"
+                style={{ flexGrow: 1 }}
                 disabled={disableForms}
                 active={nextState === "rejected"}
                 onClick={toggleStateRejected}
@@ -478,7 +478,7 @@ const DiscordMessage = React.memo(
     return (
       <Toast onClose={onDismiss}>
         <Toast.Header>
-          <strong className="me-auto">
+          <strong>
             {t("notification.discord.header", "Discord account not linked")}
           </strong>
         </Toast.Header>
@@ -568,7 +568,7 @@ const UpdateGoogleScriptMessage = ({
   return (
     <Toast onClose={onDismiss}>
       <Toast.Header>
-        <strong className="me-auto">Update Google Script</strong>
+        <strong>Update Google Script</strong>
       </Toast.Header>
       <Toast.Body>
         The currently deployed version of Jolly Roger&apos;s Google Apps Script
@@ -601,7 +601,7 @@ const ProfileMissingMessage = ({ onDismiss }: { onDismiss: () => void }) => {
   return (
     <Toast onClose={onDismiss}>
       <Toast.Header>
-        <strong className="me-auto">Profile missing</strong>
+        <strong>Profile missing</strong>
       </Toast.Header>
       <Toast.Body>
         Somehow you don&apos;t seem to have a profile. (This can happen if you
@@ -646,7 +646,7 @@ const ChatNotificationMessage = ({
   return (
     <Toast onClose={dismiss}>
       <Toast.Header>
-        <strong className="me-auto">
+        <strong>
           <Trans
             i18nKey="notification.chatMessage"
             t={t}
@@ -716,7 +716,7 @@ const BookmarkNotificationMessage = ({
   return (
     <Toast onClose={dismiss}>
       <Toast.Header>
-        <strong className="me-auto">
+        <strong>
           <Link
             to={`/hunts/${hunt._id}/puzzles/${puzzle._id}`}
             onClick={dismiss}
@@ -752,7 +752,7 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
   return (
     <Toast>
       <Toast.Header closeButton={false}>
-        <strong className="me-auto">Jolly Roger update pending</strong>
+        <strong>Jolly Roger update pending</strong>
       </Toast.Header>
       <Toast.Body>
         <StyledNotificationRow>
@@ -780,9 +780,21 @@ const ReloadRequiredNotification = ({ reasons }: { reasons: string[] }) => {
   );
 };
 
-const StyledToastContainer = styled(ToastContainer)`
-  /* just below Bootstrap's dropdowns (1000), so an open menu draws over the toasts */
-  z-index: 999;
+const StyledSpinnerTimer = styled(SpinnerTimer)`
+  margin-left: 16px;
+`;
+
+const StyledTextarea = styled(ReactTextareaAutosize)`
+  ${formControlStyle}
+`;
+
+const StyledToastContainer = styled.div`
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  pointer-events: none;
+  z-index: ${layers.toast};
   display: flex;
   flex-direction: column-reverse;
 
@@ -803,10 +815,6 @@ const StyledToastContainer = styled(ToastContainer)`
 
   > *:not(:last-child) {
     margin-bottom: 0;
-  }
-
-  .toast {
-    --bs-toast-bg: var(--bs-body-bg);
   }
 `;
 
@@ -902,7 +910,7 @@ const CookieWarningMessage = ({ onDismiss }: { onDismiss: () => void }) => {
   return (
     <Toast onClose={onDismiss}>
       <Toast.Header>
-        <strong className="me-auto">
+        <strong>
           {t("notification.cookieWarning.header", "Editing anonymously")}
         </strong>
       </Toast.Header>
@@ -911,7 +919,9 @@ const CookieWarningMessage = ({ onDismiss }: { onDismiss: () => void }) => {
           "notification.cookieWarning.body",
           "Either you're not logged into your Google account, or your browser is blocking the cookies that let Google identify you in our embedded spreadsheets. Your edits won't be associated with you, making it harder for everyone to see who's working on what.",
         )}
-        <StyledNotificationRow className="mt-2">{tip}</StyledNotificationRow>
+        <StyledNotificationRow style={{ marginTop: 8 }}>
+          {tip}
+        </StyledNotificationRow>
       </Toast.Body>
     </Toast>
   );
@@ -1264,9 +1274,7 @@ const NotificationCenter = () => {
   return (
     <>
       {cookieCheckFrames}
-      <StyledToastContainer position="bottom-end" className="position-fixed">
-        {messages}
-      </StyledToastContainer>
+      <StyledToastContainer>{messages}</StyledToastContainer>
     </>
   );
 };

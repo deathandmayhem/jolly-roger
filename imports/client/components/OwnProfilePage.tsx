@@ -7,17 +7,6 @@ import { faPencil } from "@fortawesome/free-solid-svg-icons/faPencil";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import Badge from "react-bootstrap/Badge";
-import Button from "react-bootstrap/Button";
-import Container from "react-bootstrap/Container";
-import type { FormControlProps } from "react-bootstrap/FormControl";
-import FormControl from "react-bootstrap/FormControl";
-import FormGroup from "react-bootstrap/FormGroup";
-import FormLabel from "react-bootstrap/FormLabel";
-import FormText from "react-bootstrap/FormText";
-import ListGroup from "react-bootstrap/ListGroup";
-import ListGroupItem from "react-bootstrap/ListGroupItem";
 import { Trans, useTranslation } from "react-i18next";
 import styled from "styled-components";
 import Flags from "../../Flags";
@@ -44,6 +33,18 @@ import { useMeteorUser } from "../hooks/useMeteorUser";
 import useS3ImageBucketConfigured from "../hooks/useS3ImageBucketConfigured";
 import useTeamName from "../hooks/useTeamName";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
+import Alert from "../rigging/Alert";
+import Badge from "../rigging/Badge";
+import Button from "../rigging/Button";
+import Container from "../rigging/Container";
+import type { FormControlProps } from "../rigging/FormControl";
+import FormControl from "../rigging/FormControl";
+import FormGroup from "../rigging/FormGroup";
+import FormLabel from "../rigging/FormLabel";
+import FormText from "../rigging/FormText";
+import ListGroup from "../rigging/ListGroup";
+import ListGroupItem from "../rigging/ListGroupItem";
+import { variants } from "../rigging/styling/tokens";
 import ActionButtonRow from "./ActionButtonRow";
 import APIKeysTable from "./APIKeysTable";
 import AudioConfig from "./AudioConfig";
@@ -162,7 +163,7 @@ const DiscordLinkBlock = ({ user }: { user: Meteor.User }) => {
   }
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.discord.account", "Discord account")}</FormLabel>
       {state.state === DiscordLinkBlockLinkState.ERROR ? (
         <Alert variant="danger" dismissible onClose={dismissAlert}>
@@ -247,18 +248,22 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
   const emails = user.emails ?? [];
 
   return (
-    <FormGroup className="mb-3">
+    <FormGroup>
       <FormLabel>{t("profile.emails.label", "Email addresses")}</FormLabel>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(undefined)}>
           {error}
         </Alert>
       )}
-      <ListGroup className="mb-2">
+      <ListGroup style={{ marginBottom: 8 }}>
         {emails.map((entry, index) => (
           <ListGroupItem
             key={entry.address}
-            className="d-flex justify-content-between align-items-center"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
             <div>
               {entry.address}{" "}
@@ -272,7 +277,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                   {t("profile.emails.verified", "Verified")}
                 </Badge>
               ) : (
-                <Badge bg="warning" text="dark">
+                <Badge bg="warning">
                   {t("profile.emails.unverified", "Unverified")}
                 </Badge>
               )}
@@ -282,7 +287,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                 <Button
                   variant="outline-primary"
                   size="sm"
-                  className="me-1"
+                  style={{ marginRight: 4 }}
                   onClick={() => handleMakePrimary(entry.address)}
                 >
                   {t("profile.emails.makePrimary", "Make primary")}
@@ -292,7 +297,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
                 <Button
                   variant="outline-secondary"
                   size="sm"
-                  className="me-1"
+                  style={{ marginRight: 4 }}
                   onClick={() => handleResendVerification(entry.address)}
                 >
                   {t(
@@ -314,7 +319,7 @@ const EmailSection = ({ user }: { user: Meteor.User }) => {
           </ListGroupItem>
         ))}
       </ListGroup>
-      <div className="d-flex gap-2">
+      <div style={{ display: "flex", gap: 8 }}>
         <FormControl
           id={`${idPrefix}-add-email`}
           type="email"
@@ -478,13 +483,13 @@ const AvatarSection = () => {
   }, []);
 
   return (
-    <div className="mb-3">
+    <div style={{ marginBottom: 16 }}>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(undefined)}>
           {error}
         </Alert>
       )}
-      <div className="d-flex align-items-center">
+      <div style={{ display: "flex", alignItems: "center" }}>
         {s3Configured ? (
           <>
             <input
@@ -512,7 +517,7 @@ const AvatarSection = () => {
               </AvatarOverlay>
             </AvatarButton>
             {user.customAvatar && (
-              <div className="ms-3">
+              <div style={{ marginLeft: 16 }}>
                 <Button
                   variant="outline-danger"
                   size="sm"
@@ -578,7 +583,7 @@ const BookmarkletSection = () => {
   }
 
   return (
-    <section className="mb-4">
+    <section style={{ marginBottom: 24 }}>
       <h3>{t("profile.bookmarklet.title", "Add Puzzle Bookmarklet")}</h3>
       <p>
         {t(
@@ -589,20 +594,20 @@ const BookmarkletSection = () => {
       <div>
         {/* The href is set via ref callback to bypass React's javascript: URL blocking.
             We keep href="#" here so the <a> is valid for a11y linting. */}
-        {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- must be an <a> with href for bookmarklet drag-to-bookmarks-bar; onClick only prevents in-page navigation */}
-        <a
+        <Button
+          as="a"
           ref={setLinkRef}
           href="#"
-          className="btn btn-outline-primary"
+          variant="outline-primary"
           onClick={preventClick}
           title={t(
             "profile.bookmarklet.dragHelp",
             "Drag me to your bookmarks bar!",
           )}
         >
-          <FontAwesomeIcon icon={faBookmark} className="me-2" />
+          <FontAwesomeIcon icon={faBookmark} style={{ marginRight: 8 }} />
           {t("profile.bookmarklet.button", "+ Jolly Roger Puzzle")}
-        </a>
+        </Button>
       </div>
     </section>
   );
@@ -759,7 +764,7 @@ const OwnProfilePage = ({
 
       <DiscordLinkBlock user={initialUser} />
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-display-name`}>
+      <FormGroup controlId={`${idPrefix}-display-name`}>
         <FormLabel>{t("profile.displayName.label", "Display name")}</FormLabel>
         <FormControl
           type="text"
@@ -775,7 +780,7 @@ const OwnProfilePage = ({
         </FormText>
       </FormGroup>
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-phone`}>
+      <FormGroup controlId={`${idPrefix}-phone`}>
         <FormLabel>
           {t("profile.phoneNumber.label", "Phone number (optional)")}
         </FormLabel>
@@ -793,7 +798,7 @@ const OwnProfilePage = ({
         </FormText>
       </FormGroup>
 
-      <FormGroup className="mb-3" controlId={`${idPrefix}-dingwords`}>
+      <FormGroup controlId={`${idPrefix}-dingwords`}>
         <FormLabel>{t("profile.dingwords.label", "Dingwords")}</FormLabel>
         <FormControl
           type="text"
@@ -818,14 +823,14 @@ const OwnProfilePage = ({
           />
         </FormText>
         {dingwordWarnings.map(({ dingword, warning }) => (
-          <FormText key={dingword} as="div" className="text-warning-emphasis">
+          <FormText key={dingword} style={{ color: variants.warning.accent }}>
             <DingwordWarningText dingword={dingword} warning={warning} />
           </FormText>
         ))}
       </FormGroup>
 
       <ActionButtonRow>
-        <FormGroup className="mb-3">
+        <FormGroup>
           <Button
             type="submit"
             variant="primary"
@@ -839,7 +844,7 @@ const OwnProfilePage = ({
 
       <AudioConfig />
 
-      <section className="mt-3">
+      <section style={{ marginTop: 16 }}>
         <h2>{t("profile.advanced", "Advanced")}</h2>
         <BookmarkletSection />
         <APIKeysSection apiKeys={apiKeys} />

@@ -1,17 +1,12 @@
 import { faMinus } from "@fortawesome/free-solid-svg-icons/faMinus";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, {
-  type ComponentPropsWithRef,
-  type FC,
-  useCallback,
-  useState,
-} from "react";
-import Button from "react-bootstrap/Button";
-import ButtonGroup from "react-bootstrap/ButtonGroup";
+import React, { useCallback, useState } from "react";
 import styled from "styled-components";
 import type { PuzzleType } from "../../lib/models/Puzzles";
 import type { TagType } from "../../lib/models/Tags";
+import Button from "../rigging/Button";
+import ButtonGroup from "../rigging/ButtonGroup";
 import Tag from "./Tag";
 import TagEditor from "./TagEditor";
 
@@ -24,9 +19,7 @@ const TagListEmptyLabel = styled.span`
   margin-right: 4px;
 `;
 
-const TagModifyButton: FC<ComponentPropsWithRef<typeof Button>> = styled(
-  Button,
-)`
+const TagModifyButton = styled(Button)`
   line-height: 22px;
   padding: 0 6px;
   margin: 2px 0;

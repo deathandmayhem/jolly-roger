@@ -2,13 +2,13 @@ import { decodeHTML } from "entities";
 import type { MarkedToken, Token, Tokens } from "marked";
 import { marked } from "marked";
 import { useCallback, useEffect, useRef, useState } from "react";
-import BSImage from "react-bootstrap/Image";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import type { ChatMessageContentType } from "../../lib/models/ChatMessages";
 import nodeIsImage from "../../lib/nodeIsImage";
 import nodeIsMention from "../../lib/nodeIsMention";
 import nodeIsRoleMention from "../../lib/nodeIsRoleMention";
+import { radius, tokens } from "../rigging/styling/tokens";
 import { MentionSpan } from "./FancyEditor";
 
 // This file implements standalone rendering for the MessageElement format
@@ -80,22 +80,26 @@ const ResponsiveImage = ({ src }: { src: string }) => {
     <div ref={containerRef} style={{ width: "100%" }}>
       {isLarge ? (
         <a href={src} target="_blank" rel="noopener noreferrer">
-          <BSImage
+          <img
             ref={imgRef}
             src={src}
             onLoad={handleLoad}
-            className={isLarge ? "img-thumbnail" : ""}
+            alt=""
             style={{
               width: "100%",
               height: "auto",
               display: "block",
+              padding: "4px",
+              border: `1px solid ${tokens.border}`,
+              borderRadius: radius.md,
             }}
           />
         </a>
       ) : (
-        <BSImage
+        <img
           ref={imgRef}
           src={src}
+          alt=""
           onLoad={handleLoad}
           style={{
             display: "block",
