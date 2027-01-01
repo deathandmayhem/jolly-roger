@@ -116,6 +116,7 @@ const PuzzleListControls = ({
   operatorActionsHidden,
   onOperatorActionsHiddenChange,
   searchString,
+  searchError,
   onSearchStringChange,
   onAddPuzzle,
 }: {
@@ -128,6 +129,7 @@ const PuzzleListControls = ({
   operatorActionsHidden: boolean;
   onOperatorActionsHiddenChange: (hidden: boolean) => void;
   searchString: string;
+  searchError?: string;
   onSearchStringChange: (value: string) => void;
   onAddPuzzle: () => void;
 }) => {
@@ -272,21 +274,25 @@ const PuzzleListControls = ({
         <SearchFormLabel $canUpdate={canManagePuzzles}>
           {t("common.search", "Search")}
         </SearchFormLabel>
-        <InputGroup>
+        <InputGroup hasValidation>
           <FormControl
             as="input"
             type="text"
             ref={searchBarRef}
             placeholder={t(
               "puzzleList.filterByPlaceholder",
-              "Filter by title, answer, or tag",
+              "Filter by title, answer, or tag (e.g. group:foo -solved:true)",
             )}
             value={searchString}
             onChange={onSearchInputChange}
+            isInvalid={searchError !== undefined}
           />
           <Button variant="secondary" onClick={clearSearch}>
             <FontAwesomeIcon icon={faEraser} />
           </Button>
+          <FormControl.Feedback type="invalid">
+            {searchError}
+          </FormControl.Feedback>
         </InputGroup>
       </SearchFormGroup>
     </ViewControls>

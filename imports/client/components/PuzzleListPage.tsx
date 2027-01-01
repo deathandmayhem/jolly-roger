@@ -32,6 +32,7 @@ import { useMeteorUser, useMeteorUserId } from "../hooks/useMeteorUser";
 import usePuzzleListCollapse, {
   type PuzzleListCollapse,
 } from "../hooks/usePuzzleListCollapse";
+import useSearchQuery from "../hooks/useSearchQuery";
 import useSearchString from "../hooks/useSearchString";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import { compilePuzzleMatcher } from "../search";
@@ -118,14 +119,14 @@ const PuzzleListView = ({
   const [showSolved, setShowSolved] = useHuntPuzzleListShowSolved(huntId);
   const collapse = usePuzzleListCollapse(huntId, deferredSearchString !== "");
 
+  const { query: searchQuery, error: searchError } =
+    useSearchQuery(deferredSearchString);
+
   const matchesSearch = useMemo(() => {
-    const searchKeys = deferredSearchString
-      .split(" ")
-      .filter((key) => key.length > 0);
-    return searchKeys.length > 0
-      ? compilePuzzleMatcher(allTags, searchKeys)
+    return searchQuery !== undefined
+      ? compilePuzzleMatcher(allTags, searchQuery)
       : undefined;
-  }, [deferredSearchString, allTags]);
+  }, [searchQuery, allTags]);
 
   const list = useMemo(
     () =>
@@ -209,6 +210,7 @@ const PuzzleListView = ({
         operatorActionsHidden={operatorActionsHidden}
         onOperatorActionsHiddenChange={setOperatorActionsHidden}
         searchString={searchString}
+        searchError={searchError}
         onSearchStringChange={setSearchString}
         onAddPuzzle={showAddModal}
       />

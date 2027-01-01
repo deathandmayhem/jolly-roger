@@ -41,6 +41,7 @@ import { useGuessQueueNotificationsForHunt } from "../hooks/persisted-state";
 import useFocusRefOnFindHotkey from "../hooks/useFocusRefOnFindHotkey";
 import { useMeteorUser } from "../hooks/useMeteorUser";
 import useObservedFind from "../hooks/useObservedFind";
+import useSearchQuery from "../hooks/useSearchQuery";
 import useSearchString from "../hooks/useSearchString";
 import useTypedSubscribe from "../hooks/useTypedSubscribe";
 import indexedDisplayNames from "../indexedDisplayNames";
@@ -374,6 +375,8 @@ const GuessQueuePage = () => {
   const huntId = useParams<"huntId">().huntId!;
   const [searchString, setSearchString] = useSearchString();
   const deferredSearchString = useDeferredValue(searchString);
+  const { query: searchQuery, error: searchError } =
+    useSearchQuery(deferredSearchString);
 
   const guessesLoading = useTypedSubscribe(guessesForGuessQueue, { huntId });
   const loading = guessesLoading();
@@ -445,29 +448,17 @@ const GuessQueuePage = () => {
 
   const filteredGuesses = useCallback(
     (allGuesses: GuessType[], puzzleMap: Map<string, PuzzleType>) => {
-      const searchKeys = deferredSearchString.split(" ");
       const guessesForKnownPuzzles = allGuesses.filter((guess) =>
         puzzleMap.has(guess.puzzle),
       );
-      let interestingGuesses;
-
-      if (searchKeys.length === 1 && searchKeys[0] === "") {
-        interestingGuesses = guessesForKnownPuzzles;
-      } else {
-        const searchKeysWithEmptyKeysRemoved = searchKeys.filter((key) => {
-          return key.length > 0;
-        });
-        const isInteresting = compileGuessMatcher(
-          puzzles,
-          displayNames,
-          searchKeysWithEmptyKeysRemoved,
-        );
-        interestingGuesses = guessesForKnownPuzzles.filter(isInteresting);
+      if (!searchQuery) {
+        return guessesForKnownPuzzles;
       }
-
-      return interestingGuesses;
+      return guessesForKnownPuzzles.filter(
+        compileGuessMatcher(puzzles, displayNames, searchQuery),
+      );
     },
-    [deferredSearchString, puzzles, displayNames],
+    [searchQuery, puzzles, displayNames],
   );
 
   const idPrefix = useId();
@@ -532,21 +523,25 @@ const GuessQueuePage = () => {
         controlId={`${idPrefix}-guess-search`}
         style={{ flex: "1" }}
       >
-        <InputGroup>
+        <InputGroup hasValidation>
           <FormControl
             as="input"
             type="text"
             ref={searchBarRef}
             placeholder={t(
               "guessQueue.filterBy",
-              "Filter by title, answer, or submitter",
+              "Filter by title, answer, or submitter (e.g. state:pending confidence:>50)",
             )}
             value={searchString}
             onChange={onSearchStringChange}
+            isInvalid={searchError !== undefined}
           />
           <Button variant="secondary" onClick={clearSearch}>
             <FontAwesomeIcon icon={faEraser} />
           </Button>
+          <FormControl.Feedback type="invalid">
+            {searchError}
+          </FormControl.Feedback>
         </InputGroup>
       </FormGroup>
       <StyledTable $hasGuessQueue={hunt.hasGuessQueue}>
